@@ -1,0 +1,152 @@
+{{!-- Grafik dashboard admin. Data dari server (src/services/salesChart.js).
+      Kalau CDN Chart.js gagal dimuat, tabel data dibuka otomatis sehingga angka
+      tetap terbaca. Warna: biru = Kasir POS, oranye = Pesanan Online. --}}
+<script type="application/json" id="dashboardChartData">{{{json chart}}}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+(function () {
+  var data = JSON.parse(document.getElementById('dashboardChartData').textContent || '{}');
+  var COLORS = { pos: '#2a78d6', online: '#eb6834', product: '#6250d6', grid: '#eef0f3', axis: '#64748b' };
+  var rupiah = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 });
+  function rp(v) { return rupiah.format(Number(v) || 0); }
+  function shortRp(v) {
+    v = Number(v) || 0;
+    if (v >= 1e6) return 'Rp ' + (v / 1e6).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + ' jt';
+    if (v >= 1e3) return 'Rp ' + Math.round(v / 1e3).toLocaleString('id-ID') + ' rb';
+    return 'Rp ' + v;
+  }
+  function tanggal(iso) { return iso.split('-').reverse().join('/'); }
+
+  if (typeof window.Chart === 'undefined') {
+    document.querySelectorAll('details.chart-table').forEach(function (d) { d.open = true; });
+    document.querySelectorAll('canvas').forEach(function (c) { c.parentNode.style.display = 'none'; });
+    return;
+  }
+
+  Chart.defaults.font.family = '"Nunito Sans", sans-serif';
+  Chart.defaults.font.size = 11;
+  Chart.defaults.color = COLORS.axis;
+
+  var tooltipStyle = {
+    backgroundColor: '#0f172a', titleColor: '#ffffff', bodyColor: '#e2e8f0', footerColor: '#ffffff',
+    padding: 10, cornerRadius: 8, boxPadding: 4, usePointStyle: true
+  };
+
+  // ---------- Omzet harian (batang bertumpuk: POS di bawah, Online di atas) ----------
+  var daily = data.daily || [];
+  var dailyCanvas = document.getElementById('chartDailySales');
+  var rowsShown = daily.slice(-30);
+
+  function updateSummary(rows, n) {
+    var s = { pos: 0, online: 0, posCount: 0, onlineCount: 0 };
+    rows.forEach(function (d) { s.pos += d.pos; s.online += d.online; s.posCount += d.posCount; s.onlineCount += d.onlineCount; });
+    var total = s.pos + s.online;
+    var posShare = total > 0 ? Math.round(s.pos / total * 100) : 0;
+    var onlineShare = total > 0 ? 100 - posShare : 0;
+    function set(key, val) { var el = document.querySelector('[data-sum="' + key + '"]'); if (el) el.textContent = val; }
+    set('period', n + ' hari');
+    set('total', rp(total));
+    set('count', s.posCount + s.onlineCount);
+    set('pos', rp(s.pos));
+    set('online', rp(s.online));
+    set('posShare', posShare);
+    set('onlineShare', onlineShare);
+    set('posCount', s.posCount);
+    set('onlineCount', s.onlineCount);
+    document.querySelector('[data-sum="posBar"]').style.width = posShare + '%';
+    document.querySelector('[data-sum="onlineBar"]').style.width = onlineShare + '%';
+    document.getElementById('chartDailyEmpty').classList.toggle('hidden', total > 0);
+  }
+
+  if (dailyCanvas) {
+    var dailyChart = new Chart(dailyCanvas, {
+      type: 'bar',
+      data: {
+        labels: rowsShown.map(function (d) { return d.label; }),
+        datasets: [
+          { label: 'Kasir POS', data: rowsShown.map(function (d) { return d.pos; }), backgroundColor: COLORS.pos,
+            borderColor: '#ffffff', borderWidth: { top: 2 }, borderSkipped: 'bottom', maxBarThickness: 28 },
+          { label: 'Pesanan Online', data: rowsShown.map(function (d) { return d.online; }), backgroundColor: COLORS.online,
+            borderRadius: { topLeft: 4, topRight: 4 }, borderSkipped: 'bottom', maxBarThickness: 28 }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        scales: {
+          x: { stacked: true, grid: { display: false }, ticks: { autoSkip: true, maxRotation: 0, autoSkipPadding: 8 } },
+          y: { stacked: true, beginAtZero: true, border: { display: false }, grid: { color: COLORS.grid },
+               ticks: { maxTicksLimit: 5, callback: function (v) { return shortRp(v); } } }
+        },
+        plugins: {
+          legend: { display: false }, // legenda = kartu ringkasan berwarna di atas grafik
+          tooltip: Object.assign({}, tooltipStyle, {
+            callbacks: {
+              title: function (items) { var d = rowsShown[items[0].dataIndex]; return d ? tanggal(d.date) : ''; },
+              label: function (ctx) {
+                var d = rowsShown[ctx.dataIndex];
+                var count = ctx.datasetIndex === 0 ? d.posCount : d.onlineCount;
+                return ' ' + ctx.dataset.label + ': ' + rp(ctx.parsed.y) + ' (' + count + ' trx)';
+              },
+              footer: function (items) {
+                var t = items.reduce(function (s, i) { return s + i.parsed.y; }, 0);
+                return 'Total: ' + rp(t);
+              }
+            }
+          })
+        }
+      }
+    });
+
+    document.querySelectorAll('.range-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var n = Number(btn.getAttribute('data-range'));
+        rowsShown = daily.slice(-n);
+        dailyChart.data.labels = rowsShown.map(function (d) { return d.label; });
+        dailyChart.data.datasets[0].data = rowsShown.map(function (d) { return d.pos; });
+        dailyChart.data.datasets[1].data = rowsShown.map(function (d) { return d.online; });
+        dailyChart.update();
+        updateSummary(rowsShown, n);
+        document.querySelectorAll('.range-btn').forEach(function (b) {
+          var active = b === btn;
+          b.setAttribute('aria-pressed', active ? 'true' : 'false');
+          b.classList.toggle('bg-slate-900', active);
+          b.classList.toggle('text-white', active);
+          b.classList.toggle('text-slate-500', !active);
+        });
+      });
+    });
+  }
+
+  // ---------- Produk dengan omzet terbesar (batang horizontal) ----------
+  var top = data.topProducts || [];
+  var topCanvas = document.getElementById('chartTopProducts');
+  if (topCanvas && top.length) {
+    new Chart(topCanvas, {
+      type: 'bar',
+      data: {
+        labels: top.map(function (p) { return p.name.length > 22 ? p.name.slice(0, 21) + '...' : p.name; }),
+        datasets: [{ label: 'Omzet', data: top.map(function (p) { return p.amount; }), backgroundColor: COLORS.product,
+          borderRadius: { topRight: 4, bottomRight: 4 }, borderSkipped: 'left', maxBarThickness: 26 }]
+      },
+      options: {
+        indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+        scales: {
+          x: { beginAtZero: true, border: { display: false }, grid: { color: COLORS.grid },
+               ticks: { maxTicksLimit: 4, callback: function (v) { return shortRp(v); } } },
+          y: { grid: { display: false }, ticks: { color: '#334155', font: { weight: '600' } } }
+        },
+        plugins: {
+          legend: { display: false },
+          tooltip: Object.assign({}, tooltipStyle, {
+            callbacks: {
+              title: function (items) { return top[items[0].dataIndex].name; },
+              label: function (ctx) { var p = top[ctx.dataIndex]; return ' Omzet ' + rp(p.amount) + ' - terjual ' + p.qty + ' pcs'; }
+            }
+          })
+        }
+      }
+    });
+  }
+})();
+</script>

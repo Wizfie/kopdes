@@ -6,6 +6,7 @@ const time = require('../utils/time');
 const { validateAccountFields, findIdentityConflict, duplicateKeyMessage } = require('../services/accounts');
 const { userMessage } = require('../utils/http');
 const { removeProductImage } = require('../middleware/upload');
+const salesChart = require('../services/salesChart');
 
 const adminController = {
   // 1. Dashboard Admin
@@ -65,17 +66,9 @@ const adminController = {
          ORDER BY o.created_at DESC LIMIT 5`
       );
 
-      // Produk Terlaris (Best Sellers)
-      const [bestSellers] = await pool.query(
-        `SELECT oi.product_name_snapshot, 
-                SUM(oi.quantity) AS total_sold, 
-                SUM(oi.line_total) AS total_amount
-         FROM order_items oi
-         JOIN orders o ON oi.order_id = o.id
-         WHERE ${revenueCondition('o')}
-         GROUP BY oi.product_name_snapshot
-         ORDER BY total_sold DESC LIMIT 4`
-      );
+      // Data grafik: omzet harian 30 hari (POS vs Online) & produk omzet terbesar
+      const salesSeries = await salesChart.dailySales(30);
+      const topProducts = await salesChart.topProducts(30, 5);
 
       const totalProd = Number(prodRows[0].total_products) || 0;
       const lowStock = Number(prodRows[0].low_stock_count) || 0;
@@ -97,7 +90,12 @@ const adminController = {
         },
         lowStockProducts,
         recentOrders,
-        bestSellers
+        chart: {
+          daily: salesSeries,
+          summary: salesChart.summarize(salesSeries),
+          summary7: salesChart.summarize(salesSeries.slice(-7)),
+          topProducts
+        }
       });
     } catch (err) {
       console.error('Error admin dashboard:', err);

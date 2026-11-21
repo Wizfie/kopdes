@@ -197,6 +197,12 @@ Jalankan perintah berikut untuk membuat database, tabel, serta data sembako dan 
 npm.cmd run db:setup
 ```
 
+`db:setup` juga membuat **riwayat penjualan demo 29 hari** (pesanan lunas bertanda `[RIWAYAT-DEMO]`) agar grafik dashboard admin terisi. Stok produk tidak berubah karena setiap penjualan demo diimbangi mutasi restock. Riwayat ini bisa diperbarui atau dihapus kapan saja (ditolak saat `NODE_ENV=production`):
+```powershell
+npm.cmd run db:riwayat-demo                  # buat / perbarui riwayat demo
+node scripts/seed-riwayat-demo.js --hapus    # hapus riwayat demo
+```
+
 Jika database sudah pernah dibuat sebelumnya dan Anda hanya ingin menambahkan kolom baru (misalnya `bulk_unit` / `bulk_content`), cukup jalankan migrasi:
 ```powershell
 npm.cmd run db:migrate
@@ -278,6 +284,7 @@ Berikut panduan langkah demi langkah saat melakukan demo di hadapan dosen/penguj
 4. **Alur 4: Panel Admin, Manajemen Pengguna, Audit Mutasi Stok, dan Ekspor Laporan (1.5 Menit)**
    - Logout, lalu login sebagai **Admin** (Admin Kopdes).
    - Tinjau **Dashboard Admin**: omzet lunas, jumlah transaksi riil, dan widget peringatan produk dengan stok kritis.
+   - Tunjukkan **Grafik Omzet Harian** (batang biru = kasir POS, oranye = pesanan online; tombol 7/30 hari, arahkan kursor ke batang untuk rincian) dan grafik **Komoditas Terlaris** (5 produk dengan omzet terbesar). Angkanya memakai aturan yang sama dengan laporan: hanya pesanan lunas dan tidak dibatalkan.
    - Buka menu **Manajemen Pengguna** (`/admin/pengguna`): tunjukkan tombol **+ Tambah Pengguna** (buat akun kasir baru), lalu **Edit** untuk mengubah nama/kontak dan **Reset Password**.
    - Tunjukkan bahwa admin **tidak** bisa membuka `/kasir/pos` — sistem menolak dan mengembalikan ke dashboard admin.
    - Buka **Produk**: tunjukkan stok beras yang tampil **"1 karung 2 beras"** dari satu angka stok (7 eceran) — bukti stok & eceran bukan modul terpisah. Buka form tambah/edit produk dan tunjukkan input satuan grosir + isi per grosir dengan preview `stok grosir × isi + sisa`.
