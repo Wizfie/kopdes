@@ -20,13 +20,13 @@
       <div class="mb-6 p-3 bg-red-50 rounded-xl border border-red-200 text-xs">
         <span class="font-bold text-red-900 block mb-1.5">⚡ Coba Akun Demo Cepat:</span>
         <div class="flex flex-wrap gap-2">
-          <button type="button" onclick="fillDemo('081200000001', 'password123')" class="px-2.5 py-1 bg-white text-slate-800 font-semibold rounded border border-red-300 hover:bg-red-600 hover:text-white transition">
+          <button type="button" onclick="fillDemo('admin', 'password123')" class="px-2.5 py-1 bg-white text-slate-800 font-semibold rounded border border-red-300 hover:bg-red-600 hover:text-white transition">
             Admin
           </button>
-          <button type="button" onclick="fillDemo('081200000002', 'password123')" class="px-2.5 py-1 bg-white text-slate-800 font-semibold rounded border border-red-300 hover:bg-red-600 hover:text-white transition">
+          <button type="button" onclick="fillDemo('kasir', 'password123')" class="px-2.5 py-1 bg-white text-slate-800 font-semibold rounded border border-red-300 hover:bg-red-600 hover:text-white transition">
             Kasir
           </button>
-          <button type="button" onclick="fillDemo('081200000003', 'password123')" class="px-2.5 py-1 bg-white text-slate-800 font-semibold rounded border border-red-300 hover:bg-red-600 hover:text-white transition">
+          <button type="button" onclick="fillDemo('budi', 'password123')" class="px-2.5 py-1 bg-white text-slate-800 font-semibold rounded border border-red-300 hover:bg-red-600 hover:text-white transition">
             Pelanggan
           </button>
         </div>
@@ -38,22 +38,31 @@
         <input type="hidden" name="redirect" value="{{redirect}}">
 
         <div>
-          <label for="phone" class="block text-xs font-bold text-slate-700 uppercase tracking-wider">
-            Nomor WhatsApp
+          <label for="identifier" class="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+            Username, Email, atau No. WhatsApp
           </label>
           <div class="mt-1">
-            <input id="phone" name="phone" type="tel" required placeholder="Contoh: 081200000001"
+            {{!-- autocomplete="username": browser/HP bisa menyimpan & mengisi otomatis --}}
+            <input id="identifier" name="identifier" type="text" required
+              autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"
+              placeholder="mis. budi, budi@gmail.com, atau 0812…"
               class="appearance-none block w-full px-3.5 py-2.5 border border-slate-300 rounded-xl shadow-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500 text-sm">
           </div>
+          <p class="mt-1 text-[11px] text-slate-400">Pakai salah satu yang Anda daftarkan.</p>
         </div>
 
         <div>
           <label for="password" class="block text-xs font-bold text-slate-700 uppercase tracking-wider">
             Password
           </label>
-          <div class="mt-1">
+          <div class="mt-1 relative">
             <input id="password" name="password" type="password" required placeholder="••••••••"
-              class="appearance-none block w-full px-3.5 py-2.5 border border-slate-300 rounded-xl shadow-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500 text-sm">
+              autocomplete="current-password"
+              class="appearance-none block w-full pl-3.5 pr-20 py-2.5 border border-slate-300 rounded-xl shadow-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500 text-sm">
+            <button type="button" id="togglePassword" aria-controls="password" aria-pressed="false"
+              class="absolute inset-y-0 right-0 px-3.5 text-xs font-bold text-slate-500 hover:text-red-600 focus:outline-none focus:text-red-600">
+              Lihat
+            </button>
           </div>
         </div>
 
@@ -69,9 +78,23 @@
 </div>
 
 <script>
-  function fillDemo(phone, pass) {
-    document.getElementById('phone').value = phone;
+  function fillDemo(identifier, pass) {
+    document.getElementById('identifier').value = identifier;
     document.getElementById('password').value = pass;
   }
+
+  // Tombol lihat / sembunyikan password
+  (function () {
+    const btn = document.getElementById('togglePassword');
+    const input = document.getElementById('password');
+    if (!btn || !input) return;
+    btn.addEventListener('click', function () {
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      btn.textContent = show ? 'Sembunyikan' : 'Lihat';
+      btn.setAttribute('aria-pressed', String(show));
+      input.focus();
+    });
+  })();
 </script>
 

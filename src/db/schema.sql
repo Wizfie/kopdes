@@ -4,6 +4,7 @@ USE `kopdes_merah_putih`;
 CREATE TABLE IF NOT EXISTS `users` (
   `id` INT AUTO_INCREMENT PRIMARY KEY,
   `name` VARCHAR(100) NOT NULL,
+  `username` VARCHAR(30) NULL,
   `phone` VARCHAR(30) NOT NULL UNIQUE,
   `email` VARCHAR(100) NULL,
   `password_hash` VARCHAR(255) NOT NULL,
@@ -12,7 +13,9 @@ CREATE TABLE IF NOT EXISTS `users` (
   `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   INDEX `idx_users_role` (`role`),
-  INDEX `idx_users_phone` (`phone`)
+  INDEX `idx_users_phone` (`phone`),
+  UNIQUE INDEX `uq_users_username` (`username`),
+  UNIQUE INDEX `uq_users_email` (`email`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `categories` (

@@ -71,6 +71,9 @@
                   </div>
                   <div>
                     <div class="font-bold text-slate-900 text-sm leading-tight">{{this.name}}</div>
+                    {{#if this.username}}
+                    <div class="text-[11px] text-red-600 font-mono font-bold mt-0.5">@{{this.username}}</div>
+                    {{/if}}
                     <div class="text-[11px] text-slate-500 font-mono mt-0.5">WA: {{this.phone}}</div>
                     {{#if this.email}}
                     <div class="text-[11px] text-slate-400 mt-0.5">{{this.email}}</div>
@@ -110,7 +113,7 @@
               <td data-label="Aksi" data-full class="px-5 py-3.5">
                 <div class="flex items-center justify-end gap-2">
                   <button type="button" onclick="openEditModal('{{this.id}}', this.dataset)"
-                    data-name="{{this.name}}" data-phone="{{this.phone}}" data-email="{{this.email}}"
+                    data-name="{{this.name}}" data-phone="{{this.phone}}" data-email="{{this.email}}" data-username="{{this.username}}"
                     class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-900 hover:bg-slate-800 active:bg-slate-700 text-white font-bold rounded-lg text-xs shadow-2xs transition">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
@@ -180,6 +183,14 @@
         </label>
         <input type="tel" id="create_phone" name="phone" required minlength="8" placeholder="Contoh: 081234567890"
           class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm font-mono focus:outline-none focus:ring-2 focus:ring-red-500">
+      </div>
+
+      <div>
+        <label for="create_username" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Username (opsional)</label>
+        <input type="text" id="create_username" name="username" maxlength="30" placeholder="Contoh: kasir.siti"
+          autocapitalize="none" autocorrect="off" spellcheck="false"
+          class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm font-mono focus:outline-none focus:ring-2 focus:ring-red-500">
+        <span class="text-[11px] text-slate-400">Bisa dipakai login selain nomor WA/email. 3–30 karakter, diawali huruf.</span>
       </div>
 
       <div>
@@ -255,6 +266,14 @@
         </label>
         <input type="tel" id="edit_phone" name="phone" required minlength="8"
           class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm font-mono focus:outline-none focus:ring-2 focus:ring-red-500">
+      </div>
+
+      <div>
+        <label for="edit_username" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Username (opsional)</label>
+        <input type="text" id="edit_username" name="username" maxlength="30"
+          autocapitalize="none" autocorrect="off" spellcheck="false"
+          class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm font-mono focus:outline-none focus:ring-2 focus:ring-red-500">
+        <span class="text-[11px] text-slate-400">Kosongkan untuk menghapus username.</span>
       </div>
 
       <div>
@@ -342,6 +361,7 @@
     document.getElementById('edit_name').value = dataset.name || '';
     document.getElementById('edit_phone').value = dataset.phone || '';
     document.getElementById('edit_email').value = dataset.email || '';
+    document.getElementById('edit_username').value = dataset.username || '';
     document.getElementById('editUserModal').classList.remove('hidden');
   }
 

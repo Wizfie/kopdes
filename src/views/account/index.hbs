@@ -1,0 +1,112 @@
+{{!-- Akun Saya: dipakai di layout toko (pelanggan) maupun panel (admin/kasir) --}}
+<div class="max-w-4xl mx-auto {{#if (eq account.role 'customer')}}px-4 sm:px-6 lg:px-8 py-8{{/if}}">
+  <div class="mb-6">
+    <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Akun Saya</h1>
+    <p class="text-sm text-slate-500 mt-1">Atur data diri, cara masuk, dan password Anda.</p>
+  </div>
+
+  <!-- Ringkasan akun & cara masuk -->
+  <div class="rounded-2xl bg-white ring-1 ring-slate-200 p-5 sm:p-6 mb-6">
+    <div class="flex flex-wrap items-center gap-4">
+      <div class="w-12 h-12 rounded-2xl bg-red-600 text-white flex items-center justify-center text-xl font-black uppercase">{{account.name.[0]}}</div>
+      <div class="min-w-0">
+        <div class="text-lg font-black text-slate-900 leading-tight">{{account.name}}</div>
+        <div class="text-xs font-semibold text-slate-500 mt-0.5">
+          {{#if (eq account.role 'admin')}}Admin{{else if (eq account.role 'cashier')}}Kasir{{else}}Pelanggan{{/if}}
+          · terdaftar {{formatDateOnly account.created_at}}
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-5 pt-5 border-t border-slate-100">
+      <div class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Anda bisa masuk dengan</div>
+      <div class="flex flex-wrap gap-2 text-xs">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-800 font-mono font-bold">
+          No. WA: {{account.phone}}
+        </span>
+        {{#if account.username}}
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-800 font-mono font-bold">
+          Username: {{account.username}}
+        </span>
+        {{else}}
+        <span class="inline-flex items-center px-2.5 py-1.5 rounded-lg border border-dashed border-slate-300 text-slate-400 font-semibold">Username belum diatur</span>
+        {{/if}}
+        {{#if account.email}}
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-800 font-mono font-bold break-all">
+          Email: {{account.email}}
+        </span>
+        {{else}}
+        <span class="inline-flex items-center px-2.5 py-1.5 rounded-lg border border-dashed border-slate-300 text-slate-400 font-semibold">Email belum diatur</span>
+        {{/if}}
+      </div>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <!-- Profil -->
+    <form action="/akun/profil" method="POST" class="rounded-2xl bg-white ring-1 ring-slate-200 p-5 sm:p-6 space-y-4">
+      {{> csrf}}
+      <h2 class="text-base font-black text-slate-900">Data Diri</h2>
+
+      <div>
+        <label for="acc_name" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Nama</label>
+        <input id="acc_name" name="name" type="text" required minlength="2" maxlength="100" value="{{account.name}}" autocomplete="name"
+          class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-red-500">
+      </div>
+
+      <div>
+        <label for="acc_username" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Username</label>
+        <input id="acc_username" name="username" type="text" maxlength="30" value="{{account.username}}" placeholder="Contoh: budi.santoso"
+          autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"
+          class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm font-mono focus:outline-none focus:ring-2 focus:ring-red-500">
+        <p class="mt-1 text-[11px] text-slate-400">Opsional. 3–30 karakter, diawali huruf (boleh angka, titik, garis bawah). Kosongkan untuk menghapus.</p>
+      </div>
+
+      <div>
+        <label for="acc_email" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Email</label>
+        <input id="acc_email" name="email" type="email" maxlength="100" value="{{account.email}}" placeholder="nama@email.com" autocomplete="email"
+          class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-red-500">
+        <p class="mt-1 text-[11px] text-slate-400">Opsional. Bisa dipakai untuk masuk.</p>
+      </div>
+
+      <div>
+        <span class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Nomor WhatsApp</span>
+        <div class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 text-sm font-mono text-slate-600 ring-1 ring-slate-200">{{account.phone}}</div>
+        <p class="mt-1 text-[11px] text-slate-400">Untuk mengganti nomor WhatsApp, hubungi admin toko.</p>
+      </div>
+
+      <button type="submit" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-bold transition">
+        Simpan Data Diri
+      </button>
+    </form>
+
+    <!-- Ganti password -->
+    <form action="/akun/password" method="POST" class="rounded-2xl bg-white ring-1 ring-slate-200 p-5 sm:p-6 space-y-4">
+      {{> csrf}}
+      <h2 class="text-base font-black text-slate-900">Ganti Password</h2>
+
+      <div>
+        <label for="current_password" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Password Lama</label>
+        <input id="current_password" name="current_password" type="password" required autocomplete="current-password"
+          class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-red-500">
+      </div>
+
+      <div>
+        <label for="new_password" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Password Baru</label>
+        <input id="new_password" name="new_password" type="password" required minlength="6" autocomplete="new-password"
+          class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-red-500">
+        <p class="mt-1 text-[11px] text-slate-400">Minimal 6 karakter. Hindari tanggal lahir atau "123456".</p>
+      </div>
+
+      <div>
+        <label for="new_password_confirm" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Ulangi Password Baru</label>
+        <input id="new_password_confirm" name="new_password_confirm" type="password" required minlength="6" autocomplete="new-password"
+          class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-red-500">
+      </div>
+
+      <button type="submit" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold transition">
+        Ganti Password
+      </button>
+    </form>
+  </div>
+</div>

@@ -6,7 +6,7 @@ async function attachAuthData(req, res, next) {
   if (req.session.user) {
     try {
       const [rows] = await pool.query(
-        'SELECT id, name, phone, email, role, is_active FROM users WHERE id = ?',
+        'SELECT id, name, username, phone, email, role, is_active FROM users WHERE id = ?',
         [req.session.user.id]
       );
       const fresh = rows[0];
@@ -23,6 +23,7 @@ async function attachAuthData(req, res, next) {
       req.session.user = {
         id: fresh.id,
         name: fresh.name,
+        username: fresh.username,
         phone: fresh.phone,
         email: fresh.email,
         role: fresh.role

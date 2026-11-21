@@ -26,6 +26,8 @@ async function migrate() {
     await migrateOrderUnits(connection);
     const migrateFulfillment = require('./migration-fulfillment');
     await migrateFulfillment(connection);
+    const migrateIdentity = require('./migration-identity');
+    await migrateIdentity(connection);
 
     console.log('Migrasi database berhasil diselesaikan.');
   } catch (err) {

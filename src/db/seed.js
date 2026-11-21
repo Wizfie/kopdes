@@ -20,13 +20,14 @@ async function seed() {
 
     // 2. Buat Akun Demo
     const passwordHash = await bcrypt.hash('password123', 10);
+    // Bisa login pakai username, email, atau nomor HP
     const users = [
-      ['Admin Kopdes', '081200000001', 'admin@kopdes.id', passwordHash, 'admin', 1],
-      ['Kasir Siti', '081200000002', 'kasir@kopdes.id', passwordHash, 'cashier', 1],
-      ['Budi Santoso', '081200000003', 'budi@gmail.com', passwordHash, 'customer', 1]
+      ['Admin Kopdes', 'admin', '081200000001', 'admin@kopdes.id', passwordHash, 'admin', 1],
+      ['Kasir Siti', 'kasir', '081200000002', 'kasir@kopdes.id', passwordHash, 'cashier', 1],
+      ['Budi Santoso', 'budi', '081200000003', 'budi@gmail.com', passwordHash, 'customer', 1]
     ];
     await conn.query(
-      `INSERT INTO users (name, phone, email, password_hash, role, is_active) VALUES ?`,
+      `INSERT INTO users (name, username, phone, email, password_hash, role, is_active) VALUES ?`,
       [users]
     );
     console.log('Akun demo berhasil dibuat (Admin, Kasir, Pelanggan - password: password123)');

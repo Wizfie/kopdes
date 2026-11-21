@@ -1,7 +1,8 @@
 const bcrypt = require('bcryptjs');
 const pool = require('../config/database');
 const throttle = require('../services/loginThrottle');
-const { normalizePhone, isValidPhone } = require('../utils/phone');
+const { findUserByIdentifier, classifyIdentifier } = require('../utils/identity');
+const { validateAccountFields, findIdentityConflict, duplicateKeyMessage } = require('../services/accounts');
 
 // Hash pembanding untuk nomor yang tidak terdaftar (lihat login)
 const DUMMY_HASH = bcrypt.hashSync('nomor-tidak-terdaftar', 10);
@@ -44,50 +45,44 @@ const authController = {
   },
 
   async login(req, res) {
-    const { phone, password } = req.body;
+    // Satu isian: username, email, ATAU nomor HP. `phone` tetap diterima agar
+    // form lama yang masih terbuka di browser tidak rusak.
+    const rawIdentifier = typeof req.body.identifier === 'string' ? req.body.identifier
+      : (typeof req.body.phone === 'string' ? req.body.phone : '');
+    const { password } = req.body;
     const redirect = safeRedirect(req.body.redirect);
     const lockMessage = seconds =>
       `Terlalu banyak percobaan login gagal. Coba lagi dalam ${Math.ceil(seconds / 60)} menit.`;
-
-    if (!phone || !password) {
-      req.session.flash = {
-        type: 'error',
-        message: 'Nomor WhatsApp dan password wajib diisi.'
-      };
-      return req.session.save(() => res.redirect(`/login${redirect ? '?redirect=' + encodeURIComponent(redirect) : ''}`));
-    }
+    const WRONG = 'Username/email/nomor HP atau password salah.';
 
     const backToLogin = () => res.redirect(`/login${redirect ? '?redirect=' + encodeURIComponent(redirect) : ''}`);
 
-    const locked = throttle.lockedSeconds(phone, req.ip);
-    if (locked > 0) {
-      req.session.flash = { type: 'error', message: lockMessage(locked) };
+    if (!rawIdentifier.trim() || !password || typeof password !== 'string') {
+      req.session.flash = { type: 'error', message: 'Username / email / nomor HP dan password wajib diisi.' };
       return req.session.save(backToLogin);
     }
 
     try {
-      const [rows] = await pool.query(
-        // Cari dengan nomor ternormalisasi; nomor mentah tetap dicoba untuk akun
-        // lama yang tersimpan dengan format lain (mis. "62812...").
-        'SELECT id, name, phone, email, password_hash, role, is_active FROM users WHERE phone IN (?, ?) ORDER BY phone = ? DESC LIMIT 1',
-        [normalizePhone(phone), String(phone).trim(), normalizePhone(phone)]
-      );
+      const user = await findUserByIdentifier(pool, rawIdentifier);
+      const accountKey = throttle.accountKeyFor(user, classifyIdentifier(rawIdentifier).value);
 
-      const user = rows[0];
-      // Selalu jalankan bcrypt (hash palsu bila nomor tidak ada) agar waktu
-      // respons tidak membocorkan nomor mana yang terdaftar.
+      const locked = throttle.lockedSeconds(accountKey, req.ip);
+      if (locked > 0) {
+        req.session.flash = { type: 'error', message: lockMessage(locked) };
+        return req.session.save(backToLogin);
+      }
+
+      // Selalu jalankan bcrypt (hash palsu bila akun tidak ada) agar waktu
+      // respons tidak membocorkan username/email/nomor mana yang terdaftar.
       const isMatch = await bcrypt.compare(
         password,
         user ? user.password_hash : DUMMY_HASH
       );
 
       if (!user || !isMatch) {
-        throttle.recordFailure(phone, req.ip);
-        const nowLocked = throttle.lockedSeconds(phone, req.ip);
-        req.session.flash = {
-          type: 'error',
-          message: nowLocked > 0 ? lockMessage(nowLocked) : 'Nomor WhatsApp atau password salah.'
-        };
+        throttle.recordFailure(accountKey, req.ip);
+        const nowLocked = throttle.lockedSeconds(accountKey, req.ip);
+        req.session.flash = { type: 'error', message: nowLocked > 0 ? lockMessage(nowLocked) : WRONG };
         return req.session.save(backToLogin);
       }
 
@@ -99,11 +94,11 @@ const authController = {
         return req.session.save(() => res.redirect('/login'));
       }
 
-      throttle.recordSuccess(phone);
+      throttle.recordSuccess(accountKey);
 
       await startUserSession(
         req,
-        { id: user.id, name: user.name, phone: user.phone, email: user.email, role: user.role },
+        { id: user.id, name: user.name, username: user.username, phone: user.phone, email: user.email, role: user.role },
         { type: 'success', message: `Selamat datang kembali, ${user.name}!` }
       );
 
@@ -128,30 +123,23 @@ const authController = {
   },
 
   async register(req, res) {
-    const { name, phone, email, password, password_confirm } = req.body;
+    const { name, phone, email, username, password, password_confirm } = req.body;
 
     // Pesan error ditampilkan LANGSUNG di halaman yang dirender ulang
     // (sebelumnya disimpan ke sesi sehingga baru muncul di halaman berikutnya).
     const fail = message => res.render('auth/register', {
       title: 'Daftar Akun Pelanggan',
-      formData: { name, phone, email },
+      formData: { name, phone, email, username },
       flash: { type: 'error', message }
     });
 
     if (!name || !phone || !password) {
       return fail('Nama, nomor WhatsApp, dan password wajib diisi.');
     }
-    if (String(name).trim().length < 2) {
-      return fail('Nama minimal 2 karakter.');
-    }
-    const phoneNorm = normalizePhone(phone);
-    if (!isValidPhone(phoneNorm)) {
-      return fail('Nomor WhatsApp tidak valid. Gunakan format 08xxxxxxxxxx (9–15 digit).');
-    }
-    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email).trim())) {
-      return fail('Format email tidak valid.');
-    }
-    if (password.length < 6) {
+    // Username & email opsional; nomor HP wajib (dipakai kasir menghubungi pelanggan)
+    const { error, data } = validateAccountFields({ name, phone, email, username: username || '' });
+    if (error) return fail(error);
+    if (typeof password !== 'string' || password.length < 6) {
       return fail('Password minimal terdiri dari 6 karakter.');
     }
     if (password !== password_confirm) {
@@ -159,32 +147,25 @@ const authController = {
     }
 
     try {
-      // Cek apakah nomor WhatsApp sudah terdaftar (dalam bentuk ternormalisasi)
-      const [existing] = await pool.query('SELECT id FROM users WHERE phone = ?', [phoneNorm]);
-      if (existing.length > 0) {
-        return fail('Nomor WhatsApp sudah terdaftar. Silakan login atau gunakan nomor lain.');
-      }
+      const conflict = await findIdentityConflict(pool, data);
+      if (conflict) return fail(conflict.replace('sudah dipakai akun lain', 'sudah terdaftar. Silakan login atau gunakan yang lain'));
 
       const passwordHash = await bcrypt.hash(password, 10);
       const [result] = await pool.query(
-        'INSERT INTO users (name, phone, email, password_hash, role, is_active) VALUES (?, ?, ?, ?, ?, ?)',
-        [name.trim(), phoneNorm, email ? email.trim() : null, passwordHash, 'customer', 1]
+        'INSERT INTO users (name, username, phone, email, password_hash, role, is_active) VALUES (?, ?, ?, ?, ?, ?, ?)',
+        [data.name, data.username, data.phone, data.email, passwordHash, 'customer', 1]
       );
 
       // Auto login setelah registrasi (dengan ID sesi baru)
       await startUserSession(
         req,
-        {
-          id: result.insertId,
-          name: name.trim(),
-          phone: phoneNorm,
-          email: email ? email.trim() : null,
-          role: 'customer'
-        },
+        { id: result.insertId, name: data.name, username: data.username, phone: data.phone, email: data.email, role: 'customer' },
         { type: 'success', message: 'Pendaftaran berhasil! Selamat berbelanja di Kopdes Merah Putih.' }
       );
       return res.redirect('/katalog');
     } catch (err) {
+      const dup = duplicateKeyMessage(err);
+      if (dup) return fail(dup);
       console.error('Error register:', err);
       return fail('Terjadi kesalahan sistem saat mendaftar.');
     }

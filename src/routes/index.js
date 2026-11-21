@@ -11,6 +11,7 @@ const midtransController = require('../controllers/midtransController');
 router.post('/api/midtrans/notification', midtransController.handleNotification);
 
 router.use('/', authRoutes);
+router.use('/akun', require('./account'));
 router.use('/kasir', cashierRoutes);
 router.use('/admin', adminRoutes);
 router.use('/', customerRoutes);

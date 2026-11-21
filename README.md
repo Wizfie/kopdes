@@ -235,11 +235,13 @@ node scripts/build-panduan.js
 
 Semua akun demo menggunakan password yang sama: **`password123`**
 
-| Role | Nama Pengguna | Nomor WhatsApp (Login ID) | Password | Akses Utama |
-|---|---|---|---|---|
-| **Admin** | Admin Kopdes | `081200000001` | `password123` | `/admin` (Dashboard, CRUD Produk, Manajemen Pengguna, Mutasi Stok, Laporan PDF/Excel). **Tidak bisa** akses POS transaksi |
-| **Kasir** | Kasir Siti | `081200000002` | `password123` | `/kasir` (Mesin POS, Hitung Kembalian, Konfirmasi Pengambilan Pre-order) |
-| **Pelanggan** | Budi Santoso | `081200000003` | `password123` | `/katalog` (Belanja Sembako, Pre-Order, Keranjang, Struk Digital Saya) |
+| Role | Nama Pengguna | Username | Nomor WhatsApp | Password | Akses Utama |
+|---|---|---|---|---|---|
+| **Admin** | Admin Kopdes | `admin` | `081200000001` | `password123` | `/admin` (Dashboard, CRUD Produk, Manajemen Pengguna, Mutasi Stok, Laporan PDF/Excel). **Tidak bisa** akses POS transaksi |
+| **Kasir** | Kasir Siti | `kasir` | `081200000002` | `password123` | `/kasir` (Mesin POS, Hitung Kembalian, Konfirmasi Pengambilan Pre-order) |
+| **Pelanggan** | Budi Santoso | `budi` | `081200000003` | `password123` | `/katalog` (Belanja Sembako, Pre-Order, Keranjang, Struk Digital Saya) |
+
+Masuk bisa memakai **username, email, atau nomor WhatsApp** (pilih salah satu). Username & email opsional dan unik; setiap pengguna bisa mengatur username, email, dan **mengganti password sendiri** di menu **Akun Saya** (`/akun`). Nomor WhatsApp diubah lewat admin.
 
 *(Tersedia tombol satu-klik "Coba Akun Demo Cepat" di halaman `/login` untuk memudahkan demonstrasi).*
 

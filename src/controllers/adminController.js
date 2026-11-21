@@ -3,7 +3,7 @@ const { paginatedQuery } = require('../utils/pagination');
 const bcrypt = require('bcryptjs');
 const { revenueCondition } = require('../services/orderStatus');
 const time = require('../utils/time');
-const { normalizePhone, isValidPhone } = require('../utils/phone');
+const { validateAccountFields, findIdentityConflict, duplicateKeyMessage } = require('../services/accounts');
 const { userMessage } = require('../utils/http');
 const { removeProductImage } = require('../middleware/upload');
 
@@ -573,15 +573,15 @@ const adminController = {
 
     try {
       let query = `
-        SELECT id, name, phone, email, role, is_active, created_at
+        SELECT id, name, username, phone, email, role, is_active, created_at
         FROM users
         WHERE 1=1
       `;
       const params = [];
 
       if (search) {
-        query += ` AND (name LIKE ? OR phone LIKE ?)`;
-        params.push(`%${search}%`, `%${search}%`);
+        query += ` AND (name LIKE ? OR phone LIKE ? OR username LIKE ? OR email LIKE ?)`;
+        params.push(`%${search}%`, `%${search}%`, `%${search}%`, `%${search}%`);
       }
 
       if (roleFilter) {
@@ -693,115 +693,79 @@ const adminController = {
 
   // 13. Tambah Pengguna Baru (Kasir / Pelanggan / Admin) oleh Admin
   async createUser(req, res) {
-    const name = (req.body.name || '').trim();
-    const phone = (req.body.phone || '').trim();
-    const email = (req.body.email || '').trim();
-    const role = (req.body.role || '').trim();
-    const password = (req.body.password || '').trim();
-
+    const role = String(req.body.role || '').trim();
+    const password = String(req.body.password || '').trim();
     const allowedRoles = ['admin', 'cashier', 'customer'];
+    const back = message => {
+      req.session.flash = { type: 'error', message };
+      return res.redirect('/admin/pengguna');
+    };
 
-    if (!name || name.length < 2) {
-      req.session.flash = { type: 'error', message: 'Nama pengguna minimal 2 karakter.' };
-      return res.redirect('/admin/pengguna');
-    }
-    const phoneNorm = normalizePhone(phone);
-    if (!isValidPhone(phoneNorm)) {
-      req.session.flash = { type: 'error', message: 'Nomor WhatsApp tidak valid. Gunakan format 08xxxxxxxxxx (9–15 digit).' };
-      return res.redirect('/admin/pengguna');
-    }
-    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      req.session.flash = { type: 'error', message: 'Format email tidak valid.' };
-      return res.redirect('/admin/pengguna');
-    }
-    if (!allowedRoles.includes(role)) {
-      req.session.flash = { type: 'error', message: 'Role akun tidak valid.' };
-      return res.redirect('/admin/pengguna');
-    }
-    if (!password || password.length < 6) {
-      req.session.flash = { type: 'error', message: 'Password minimal 6 karakter.' };
-      return res.redirect('/admin/pengguna');
-    }
-
+    // Admin boleh memberi username khusus (mis. "kasir", "admin") untuk akun staf
+    const { error, data } = validateAccountFields(
+      { name: req.body.name, phone: req.body.phone, email: req.body.email || '', username: req.body.username || '' },
+      { allowReservedUsername: true }
+    );
+    if (error) return back(error);
+    if (!allowedRoles.includes(role)) return back('Role akun tidak valid.');
+    if (!password || password.length < 6) return back('Password minimal 6 karakter.');
 
     try {
-      const [existing] = await pool.query('SELECT id FROM users WHERE phone = ?', [phoneNorm]);
-      if (existing.length > 0) {
-        req.session.flash = { type: 'error', message: 'Nomor WhatsApp sudah terdaftar. Gunakan nomor lain.' };
-        return res.redirect('/admin/pengguna');
-      }
+      const conflict = await findIdentityConflict(pool, data);
+      if (conflict) return back(conflict);
 
       const passwordHash = await bcrypt.hash(password, 10);
-
       await pool.query(
-        `INSERT INTO users (name, phone, email, password_hash, role, is_active)
-         VALUES (?, ?, ?, ?, ?, 1)`,
-        [name, phoneNorm, email || null, passwordHash, role]
+        `INSERT INTO users (name, username, phone, email, password_hash, role, is_active)
+         VALUES (?, ?, ?, ?, ?, ?, 1)`,
+        [data.name, data.username, data.phone, data.email, passwordHash, role]
       );
 
       const roleLabel = role === 'cashier' ? 'Kasir' : role === 'admin' ? 'Admin' : 'Pelanggan';
-      req.session.flash = { type: 'success', message: `Akun ${roleLabel} "${name}" berhasil dibuat.` };
+      req.session.flash = { type: 'success', message: `Akun ${roleLabel} "${data.name}" berhasil dibuat.` };
       return res.redirect('/admin/pengguna');
     } catch (err) {
+      const dup = duplicateKeyMessage(err);
+      if (dup) return back(dup);
       console.error('Error create user:', err);
-      req.session.flash = { type: 'error', message: 'Gagal membuat akun pengguna baru.' };
-      return res.redirect('/admin/pengguna');
+      return back('Gagal membuat akun pengguna baru.');
     }
   },
 
-  // 14. Edit Nama & Kontak Pengguna (password diubah lewat aksi reset terpisah)
+  // 14. Edit Nama, Username & Kontak Pengguna (password diubah lewat aksi reset terpisah)
   async updateUser(req, res) {
     const userId = parseInt(req.params.id, 10);
-    const name = (req.body.name || '').trim();
-    const phone = (req.body.phone || '').trim();
-    const email = (req.body.email || '').trim();
+    const back = message => {
+      req.session.flash = { type: 'error', message };
+      return res.redirect('/admin/pengguna');
+    };
 
-    if (!Number.isInteger(userId) || userId <= 0) {
-      req.session.flash = { type: 'error', message: 'ID pengguna tidak valid.' };
-      return res.redirect('/admin/pengguna');
-    }
-    if (!name || name.length < 2) {
-      req.session.flash = { type: 'error', message: 'Nama pengguna minimal 2 karakter.' };
-      return res.redirect('/admin/pengguna');
-    }
-    const phoneNorm = normalizePhone(phone);
-    if (!isValidPhone(phoneNorm)) {
-      req.session.flash = { type: 'error', message: 'Nomor WhatsApp tidak valid. Gunakan format 08xxxxxxxxxx (9–15 digit).' };
-      return res.redirect('/admin/pengguna');
-    }
-    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      req.session.flash = { type: 'error', message: 'Format email tidak valid.' };
-      return res.redirect('/admin/pengguna');
-    }
-
+    if (!Number.isInteger(userId) || userId <= 0) return back('ID pengguna tidak valid.');
+    const { error, data } = validateAccountFields(
+      { name: req.body.name, phone: req.body.phone, email: req.body.email || '', username: req.body.username || '' },
+      { allowReservedUsername: true }
+    );
+    if (error) return back(error);
 
     try {
-      const [target] = await pool.query('SELECT id, name, role FROM users WHERE id = ?', [userId]);
-      if (target.length === 0) {
-        req.session.flash = { type: 'error', message: 'Pengguna tidak ditemukan.' };
-        return res.redirect('/admin/pengguna');
-      }
+      const [target] = await pool.query('SELECT id FROM users WHERE id = ?', [userId]);
+      if (target.length === 0) return back('Pengguna tidak ditemukan.');
 
-      const [dupe] = await pool.query(
-        'SELECT id FROM users WHERE phone = ? AND id <> ?',
-        [phoneNorm, userId]
-      );
-      if (dupe.length > 0) {
-        req.session.flash = { type: 'error', message: 'Nomor WhatsApp sudah dipakai pengguna lain.' };
-        return res.redirect('/admin/pengguna');
-      }
+      const conflict = await findIdentityConflict(pool, data, userId);
+      if (conflict) return back(conflict);
 
       await pool.query(
-        'UPDATE users SET name = ?, phone = ?, email = ? WHERE id = ?',
-        [name, phoneNorm, email || null, userId]
+        'UPDATE users SET name = ?, username = ?, phone = ?, email = ? WHERE id = ?',
+        [data.name, data.username, data.phone, data.email, userId]
       );
 
-      req.session.flash = { type: 'success', message: `Data pengguna "${name}" berhasil diperbarui.` };
+      req.session.flash = { type: 'success', message: `Data pengguna "${data.name}" berhasil diperbarui.` };
       return res.redirect('/admin/pengguna');
     } catch (err) {
+      const dup = duplicateKeyMessage(err);
+      if (dup) return back(dup);
       console.error('Error update user:', err);
-      req.session.flash = { type: 'error', message: 'Gagal memperbarui data pengguna.' };
-      return res.redirect('/admin/pengguna');
+      return back('Gagal memperbarui data pengguna.');
     }
   }
 };
