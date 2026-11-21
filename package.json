@@ -1,0 +1,38 @@
+{
+  "name": "kopdes-merah-putih",
+  "version": "1.0.0",
+  "description": "Sistem POS Toko Sembako Kopdes Merah Putih dengan Katalog Pelanggan & Pre-Order",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "db:migrate": "node src/db/migrate.js",
+    "db:seed": "node src/db/seed.js",
+    "db:setup": "node src/db/migrate.js && node src/db/seed.js",
+    "db:import": "node scripts/import-sql.js",
+    "test": "node src/tests/run-tests.js && node src/tests/test-new-features.js && node src/tests/test-payment.js && node src/tests/test-stock-integrity.js && node src/tests/test-auth-security.js && node src/tests/test-buy-units.js && node src/tests/test-maintenance.js"
+  },
+  "keywords": [
+    "pos",
+    "kopdes",
+    "sembako",
+    "preorder",
+    "express",
+    "handlebars"
+  ],
+  "author": "Kopdes Merah Putih Team",
+  "license": "ISC",
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "dotenv": "^16.4.7",
+    "exceljs": "^4.4.0",
+    "express": "^4.21.2",
+    "express-handlebars": "^8.0.1",
+    "express-mysql-session": "^3.0.3",
+    "express-session": "^1.18.1",
+    "midtrans-client": "^1.4.3",
+    "multer": "^2.5.0",
+    "mysql2": "^3.12.0",
+    "pdfkit": "^0.16.0"
+  }
+}

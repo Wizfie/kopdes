@@ -1,0 +1,26 @@
+{{!--
+  Tombol beli Ecer / Grosir untuk katalog & beranda (seperti kartu produk POS).
+  Dipakai di dalam <form action="/keranjang/tambah">. Tombol mengirim `mode`;
+  `quantity` = 1 satuan dari mode yang dipilih (1 pcs atau 1 karung/dus).
+  Stok habis: tombol tetap bisa dipakai sebagai pre-order (warna kuning).
+--}}
+<input type="hidden" name="productId" value="{{product.id}}">
+<input type="hidden" name="quantity" value="1">
+{{#if (and product.bulk_unit (gt product.bulk_content 1))}}
+<div class="grid grid-cols-2 gap-1.5">
+  <button type="submit" name="mode" value="ecer"
+    class="w-full py-2 px-2 rounded-xl {{#if (gt product.stock 0)}}bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white{{else}}bg-amber-400 hover:bg-amber-500 text-slate-900{{/if}} font-bold text-xs shadow-xs transition cursor-pointer">
+    Ecer
+  </button>
+  <button type="submit" name="mode" value="grosir"
+    class="w-full py-2 px-2 rounded-xl {{#if (gt product.stock 0)}}bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white{{else}}bg-amber-400 hover:bg-amber-500 text-slate-900{{/if}} font-bold text-xs shadow-xs transition cursor-pointer truncate"
+    title="1 {{product.bulk_unit}} = {{product.bulk_content}} {{product.unit}}">
+    {{product.bulk_unit}}
+  </button>
+</div>
+{{else}}
+<button type="submit" name="mode" value="ecer"
+  class="w-full py-2 px-3 rounded-xl {{#if (gt product.stock 0)}}bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white{{else}}bg-amber-400 hover:bg-amber-500 active:bg-amber-600 text-slate-900{{/if}} font-bold text-xs sm:text-sm shadow-xs transition cursor-pointer">
+  {{#if (gt product.stock 0)}}Tambah{{else}}Pre-Order{{/if}}
+</button>
+{{/if}}

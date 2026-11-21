@@ -1,0 +1,366 @@
+{{!< admin}}
+
+<div class="space-y-6">
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-black text-slate-900 tracking-tight">Kelola Pengguna & Reset Password</h1>
+      <p class="text-xs text-slate-500 mt-1">Kelola akun Admin, Kasir, dan Pelanggan. Tambah akun baru, edit nama/kontak, atau reset password langsung.</p>
+    </div>
+    <button type="button" onclick="openCreateModal()"
+      class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-bold shadow-sm transition">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+      </svg>
+      Tambah Pengguna
+    </button>
+  </div>
+
+  {{> alerts}}
+
+  <!-- Search & Filter Card -->
+  <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
+    <form action="/admin/pengguna" method="GET" class="flex flex-col sm:flex-row gap-3">
+      <div class="relative flex-1">
+        <input type="text" name="search" value="{{search}}" placeholder="Cari nama atau nomor WhatsApp..."
+          class="w-full pl-9 pr-4 py-2 border border-slate-300 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-red-500">
+        <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+      </div>
+      <div class="flex gap-2">
+        <select name="role" class="px-3 py-2 border border-slate-300 rounded-xl text-xs bg-white focus:outline-none focus:ring-2 focus:ring-red-500">
+          <option value="">Semua Role</option>
+          <option value="admin" {{#if (eq roleFilter 'admin')}}selected{{/if}}>Admin</option>
+          <option value="cashier" {{#if (eq roleFilter 'cashier')}}selected{{/if}}>Kasir</option>
+          <option value="customer" {{#if (eq roleFilter 'customer')}}selected{{/if}}>Pelanggan</option>
+        </select>
+        <button type="submit" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition">
+          Filter
+        </button>
+        {{#if (or search roleFilter)}}
+        <a href="/admin/pengguna" class="px-3 py-2 border border-slate-300 text-slate-600 rounded-xl text-xs font-semibold hover:bg-slate-50 transition">
+          Reset
+        </a>
+        {{/if}}
+      </div>
+    </form>
+  </div>
+
+  <!-- Users Table Card -->
+  <div class="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-xs text-slate-600">
+        <thead class="bg-slate-50 text-[11px] font-bold text-slate-700 uppercase tracking-wider border-b border-slate-200">
+          <tr>
+            <th class="px-5 py-3.5">Nama & Kontak</th>
+            <th class="px-5 py-3.5">Role Akun</th>
+            <th class="px-5 py-3.5">Status</th>
+            <th class="px-5 py-3.5">Terdaftar Sejak</th>
+            <th class="px-5 py-3.5 text-right">Aksi</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          {{#if users.length}}
+            {{#each users}}
+            <tr class="hover:bg-slate-50/80 transition">
+              <td class="px-5 py-3.5">
+                <div class="flex items-center gap-3">
+                  <div class="w-8 h-8 rounded-full bg-slate-100 text-slate-700 font-bold flex items-center justify-center uppercase">
+                    {{this.name.[0]}}
+                  </div>
+                  <div>
+                    <div class="font-bold text-slate-900 text-sm leading-tight">{{this.name}}</div>
+                    <div class="text-[11px] text-slate-500 font-mono mt-0.5">WA: {{this.phone}}</div>
+                    {{#if this.email}}
+                    <div class="text-[11px] text-slate-400 mt-0.5">{{this.email}}</div>
+                    {{/if}}
+                  </div>
+                </div>
+              </td>
+              <td class="px-5 py-3.5">
+                {{#if (eq this.role 'admin')}}
+                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-red-100 text-red-700 uppercase">
+                  Admin
+                </span>
+                {{else if (eq this.role 'cashier')}}
+                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-blue-100 text-blue-700 uppercase">
+                  Kasir
+                </span>
+                {{else}}
+                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-700 uppercase">
+                  Pelanggan
+                </span>
+                {{/if}}
+              </td>
+              <td class="px-5 py-3.5">
+                {{#if this.is_active}}
+                <span class="inline-flex items-center gap-1 text-[11px] text-emerald-600 font-bold">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span> Aktif
+                </span>
+                {{else}}
+                <span class="inline-flex items-center gap-1 text-[11px] text-slate-400 font-bold">
+                  <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span> Nonaktif
+                </span>
+                {{/if}}
+              </td>
+              <td class="px-5 py-3.5 text-slate-500">
+                {{formatDate this.created_at}}
+              </td>
+              <td class="px-5 py-3.5">
+                <div class="flex items-center justify-end gap-2">
+                  <button type="button" onclick="openEditModal('{{this.id}}', this.dataset)"
+                    data-name="{{this.name}}" data-phone="{{this.phone}}" data-email="{{this.email}}"
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-900 hover:bg-slate-800 active:bg-slate-700 text-white font-bold rounded-lg text-xs shadow-2xs transition">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                    </svg>
+                    Edit
+                  </button>
+                  <button type="button" onclick="openResetModal('{{this.id}}', this.dataset.name, this.dataset.phone)"
+                    data-name="{{this.name}}" data-phone="{{this.phone}}"
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-amber-500 hover:bg-amber-600 active:bg-amber-700 text-white font-bold rounded-lg text-xs shadow-2xs transition">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+                    </svg>
+                    Reset Password
+                  </button>
+                  {{#unless (eq this.id @root.currentUser.id)}}
+                  <form action="/admin/pengguna/{{this.id}}/toggle" method="POST" class="inline-flex"
+                    onsubmit="return confirm('{{#if this.is_active}}Nonaktifkan akun ini? Pengguna langsung keluar dan tidak bisa login.{{else}}Aktifkan kembali akun ini?{{/if}}')">
+                    {{> csrf}}
+                    <button type="submit"
+                      class="inline-flex items-center px-3 py-1.5 font-bold rounded-lg text-xs shadow-2xs transition {{#if this.is_active}}bg-white border border-red-300 text-red-600 hover:bg-red-50{{else}}bg-emerald-600 hover:bg-emerald-700 text-white{{/if}}">
+                      {{#if this.is_active}}Nonaktifkan{{else}}Aktifkan{{/if}}
+                    </button>
+                  </form>
+                  {{/unless}}
+                </div>
+              </td>
+            </tr>
+            {{/each}}
+          {{else}}
+            <tr>
+              <td colspan="5" class="px-6 py-12 text-center text-slate-400">
+                Tidak ada pengguna yang cocok dengan filter.
+              </td>
+            </tr>
+          {{/if}}
+        </tbody>
+      </table>
+    </div>
+    {{> pagination pagination=pagination}}
+  </div>
+</div>
+
+<!-- Modal Tambah Pengguna -->
+<div id="createUserModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100">
+    <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-lg bg-red-100 text-red-700 flex items-center justify-center font-bold">+</div>
+        <h3 class="font-bold text-slate-900 text-sm sm:text-base">Tambah Pengguna Baru</h3>
+      </div>
+      <button type="button" onclick="closeCreateModal()" class="text-slate-400 hover:text-slate-600 text-lg leading-none">&times;</button>
+    </div>
+
+    <form method="POST" action="/admin/pengguna/tambah" class="space-y-3.5">
+      {{> csrf}}
+      <div>
+        <label for="create_name" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+          Nama Lengkap <span class="text-red-600">*</span>
+        </label>
+        <input type="text" id="create_name" name="name" required minlength="2" placeholder="Contoh: Budi Santoso"
+          class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-red-500">
+      </div>
+
+      <div>
+        <label for="create_phone" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+          Nomor WhatsApp <span class="text-red-600">*</span>
+        </label>
+        <input type="tel" id="create_phone" name="phone" required minlength="8" placeholder="Contoh: 081234567890"
+          class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm font-mono focus:outline-none focus:ring-2 focus:ring-red-500">
+      </div>
+
+      <div>
+        <label for="create_email" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Email (opsional)</label>
+        <input type="email" id="create_email" name="email" placeholder="Contoh: budi@email.com"
+          class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-red-500">
+      </div>
+
+      <div>
+        <label for="create_role" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+          Role Akun <span class="text-red-600">*</span>
+        </label>
+        <select id="create_role" name="role" required
+          class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-red-500">
+          <option value="cashier">Kasir</option>
+          <option value="customer">Pelanggan</option>
+          <option value="admin">Admin</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="create_password" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+          Password Awal <span class="text-red-600">*</span>
+        </label>
+        <input type="text" id="create_password" name="password" required minlength="6" placeholder="Minimal 6 karakter"
+          class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm font-mono focus:outline-none focus:ring-2 focus:ring-red-500">
+        <div class="flex items-center justify-between mt-1">
+          <span class="text-[11px] text-slate-400">Sampaikan ke pengguna, minta segera diganti.</span>
+          <button type="button" onclick="document.getElementById('create_password').value='password123'" class="text-[11px] font-bold text-red-600 hover:underline">
+            Default: password123
+          </button>
+        </div>
+      </div>
+
+      <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
+        <button type="button" onclick="closeCreateModal()" class="px-4 py-2 border border-slate-300 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-50 transition">
+          Batal
+        </button>
+        <button type="submit" class="px-5 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-bold shadow-sm transition">
+          Buat Akun
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Edit Nama & Kontak -->
+<div id="editUserModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100">
+    <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-lg bg-slate-900 text-white flex items-center justify-center font-bold">✎</div>
+        <h3 class="font-bold text-slate-900 text-sm sm:text-base">Edit Nama & Kontak</h3>
+      </div>
+      <button type="button" onclick="closeEditModal()" class="text-slate-400 hover:text-slate-600 text-lg leading-none">&times;</button>
+    </div>
+
+    <form id="editUserForm" method="POST" action="" class="space-y-3.5">
+      {{> csrf}}
+      <div>
+        <label for="edit_name" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+          Nama Lengkap <span class="text-red-600">*</span>
+        </label>
+        <input type="text" id="edit_name" name="name" required minlength="2"
+          class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-red-500">
+      </div>
+
+      <div>
+        <label for="edit_phone" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+          Nomor WhatsApp <span class="text-red-600">*</span>
+        </label>
+        <input type="tel" id="edit_phone" name="phone" required minlength="8"
+          class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm font-mono focus:outline-none focus:ring-2 focus:ring-red-500">
+      </div>
+
+      <div>
+        <label for="edit_email" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Email (opsional)</label>
+        <input type="email" id="edit_email" name="email"
+          class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-red-500">
+      </div>
+
+      <p class="text-[11px] text-slate-400">Password tidak diubah di sini. Gunakan tombol Reset Password.</p>
+
+      <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
+        <button type="button" onclick="closeEditModal()" class="px-4 py-2 border border-slate-300 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-50 transition">
+          Batal
+        </button>
+        <button type="submit" class="px-5 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold shadow-sm transition">
+          Simpan Perubahan
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Reset Password -->
+<div id="resetPasswordModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100">
+    <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center font-bold">
+          🔑
+        </div>
+        <h3 class="font-bold text-slate-900 text-sm sm:text-base">Reset Password Pengguna</h3>
+      </div>
+      <button type="button" onclick="closeResetModal()" class="text-slate-400 hover:text-slate-600 text-lg leading-none">&times;</button>
+    </div>
+
+    <form id="resetPasswordForm" method="POST" action="" class="space-y-4">
+      {{> csrf}}
+      <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs">
+        <div class="text-slate-500">Pengguna:</div>
+        <div id="modalUserName" class="font-bold text-slate-900 text-sm"></div>
+        <div id="modalUserPhone" class="text-slate-600 font-mono mt-0.5"></div>
+      </div>
+
+      <div>
+        <label for="new_password" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+          Password Baru <span class="text-red-600">*</span>
+        </label>
+        <input type="text" id="new_password" name="new_password" required minlength="6"
+          placeholder="Masukkan password baru (minimal 6 karakter)"
+          class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm font-mono focus:outline-none focus:ring-2 focus:ring-red-500">
+        <div class="flex items-center justify-between mt-1">
+          <span class="text-[11px] text-slate-400">Minimal 6 karakter.</span>
+          <button type="button" onclick="setDefaultPassword()" class="text-[11px] font-bold text-red-600 hover:underline">
+            Gunakan Default: password123
+          </button>
+        </div>
+      </div>
+
+      <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
+        <button type="button" onclick="closeResetModal()" class="px-4 py-2 border border-slate-300 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-50 transition">
+          Batal
+        </button>
+        <button type="submit" class="px-5 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-bold shadow-sm transition">
+          Simpan Password Baru
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  function openCreateModal() {
+    document.getElementById('createUserModal').classList.remove('hidden');
+  }
+
+  function closeCreateModal() {
+    document.getElementById('createUserModal').classList.add('hidden');
+  }
+
+  function openEditModal(userId, dataset) {
+    const form = document.getElementById('editUserForm');
+    form.action = `/admin/pengguna/${userId}/edit`;
+    document.getElementById('edit_name').value = dataset.name || '';
+    document.getElementById('edit_phone').value = dataset.phone || '';
+    document.getElementById('edit_email').value = dataset.email || '';
+    document.getElementById('editUserModal').classList.remove('hidden');
+  }
+
+  function closeEditModal() {
+    document.getElementById('editUserModal').classList.add('hidden');
+  }
+
+  function openResetModal(userId, userName, userPhone) {
+    const modal = document.getElementById('resetPasswordModal');
+    const form = document.getElementById('resetPasswordForm');
+    form.action = `/admin/pengguna/${userId}/reset-password`;
+    document.getElementById('modalUserName').textContent = userName;
+    document.getElementById('modalUserPhone').textContent = 'WhatsApp: ' + userPhone;
+    document.getElementById('new_password').value = '';
+    modal.classList.remove('hidden');
+  }
+
+  function closeResetModal() {
+    document.getElementById('resetPasswordModal').classList.add('hidden');
+  }
+
+  function setDefaultPassword() {
+    document.getElementById('new_password').value = 'password123';
+  }
+</script>
+

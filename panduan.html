@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<!--
+  BERKAS HASIL GENERATE — JANGAN DIEDIT MANUAL.
+  Sumber isi: README.md.  Regenerate: node scripts/build-panduan.js
+  Dibuat: 21 November 2026 pukul 19.06
+  Berdiri sendiri: bisa dibuka lewat file:// tanpa server & tanpa internet.
+-->
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panduan Kopdes Merah Putih POS</title>
+<style>
+  :root{
+    --brand:#dc2626;
+    --brand-dark:#991b1b;
+    --ink:#1e293b;
+    --ink-soft:#475569;
+    --muted:#64748b;
+    --line:#e2e8f0;
+    --bg:#f8fafc;
+    --card:#ffffff;
+    --code-bg:#f1f5f9;
+    --header-h:64px;
+    --sidebar-w:292px;
+  }
+
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth; scroll-padding-top:calc(var(--header-h) + 20px)}
+  body{
+    margin:0;
+    font-family:"Segoe UI",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    line-height:1.7;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* ---------- Header ---------- */
+  header.topbar{
+    position:fixed; inset:0 0 auto 0; height:var(--header-h); z-index:50;
+    display:flex; align-items:center; gap:16px; padding:0 20px;
+    background:linear-gradient(100deg,var(--brand-dark),var(--brand));
+    color:#fff; box-shadow:0 2px 14px rgba(153,27,27,.28);
+  }
+  header.topbar .brand{display:flex; align-items:center; gap:11px; min-width:0}
+  header.topbar .logo{
+    width:36px;height:36px;flex:0 0 36px;border-radius:10px;
+    background:rgba(255,255,255,.16);display:grid;place-items:center;font-size:18px;
+  }
+  header.topbar h1{
+    font-size:16px; font-weight:700; margin:0;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  header.topbar .sub{font-size:10.5px;opacity:.85;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+  header.topbar .spacer{flex:1}
+  header.topbar .actions{display:flex;align-items:center;gap:8px}
+  header.topbar button.btn{
+    appearance:none;border:1px solid rgba(255,255,255,.32);
+    background:rgba(255,255,255,.12);color:#fff;font:inherit;
+    font-size:12.5px;font-weight:700;padding:8px 13px;border-radius:9px;
+    cursor:pointer;display:inline-flex;align-items:center;gap:6px;
+    transition:.15s;white-space:nowrap;
+  }
+  header.topbar button.btn:hover{background:rgba(255,255,255,.24)}
+  header.topbar button.btn.solid{background:#fff;color:var(--brand-dark);border-color:#fff}
+  header.topbar button.btn.solid:hover{background:#fef2f2}
+  #menuToggle{display:none}
+
+  /* ---------- Layout ---------- */
+  .shell{display:flex; align-items:flex-start; padding-top:var(--header-h); max-width:1500px; margin:0 auto}
+
+  /* ---------- Sidebar TOC ---------- */
+  aside.toc{
+    position:sticky; top:var(--header-h);
+    flex:0 0 var(--sidebar-w); width:var(--sidebar-w);
+    height:calc(100vh - var(--header-h)); overflow-y:auto;
+    padding:22px 14px 40px 20px;
+    border-right:1px solid var(--line); background:var(--card);
+  }
+  aside.toc .toc-label{
+    font-size:11px; font-weight:700; letter-spacing:.09em; text-transform:uppercase;
+    color:var(--muted); margin:0 0 12px 10px;
+  }
+  aside.toc ol{list-style:none;margin:0;padding:0}
+  aside.toc a{
+    display:block; padding:7px 11px; margin-bottom:2px;
+    font-size:13.2px; font-weight:600; color:var(--ink-soft);
+    text-decoration:none; border-radius:8px;
+    border-left:3px solid transparent; transition:.14s;
+  }
+  aside.toc a:hover{background:#fef2f2; color:var(--brand-dark)}
+  aside.toc a.active{background:#fef2f2; color:var(--brand-dark); border-left-color:var(--brand)}
+  aside.toc a.lvl-3{font-size:12.3px; font-weight:500; padding-left:24px; color:var(--muted)}
+  aside.toc a.lvl-3.active{color:var(--brand-dark)}
+
+  /* ---------- Article ---------- */
+  main.content{flex:1 1 auto; min-width:0; padding:28px 30px 90px}
+  .doc{
+    background:var(--card); border:1px solid var(--line); border-radius:16px;
+    padding:38px 44px 46px; max-width:900px;
+    box-shadow:0 1px 3px rgba(15,23,42,.05), 0 12px 32px -18px rgba(15,23,42,.14);
+  }
+
+  /* ---------- Typography ---------- */
+  .doc h1{
+    font-size:29px; line-height:1.25; font-weight:800; margin:0 0 6px;
+    color:#0f172a; letter-spacing:-.015em;
+  }
+  .doc h1:first-child{padding-bottom:18px;border-bottom:3px solid var(--brand);margin-bottom:26px}
+  .doc h2{
+    font-size:21px; font-weight:700; color:#0f172a; margin:44px 0 14px;
+    padding-bottom:9px; border-bottom:1px solid var(--line);
+    scroll-margin-top:calc(var(--header-h) + 18px); letter-spacing:-.01em;
+  }
+  .doc h2:first-of-type{margin-top:8px}
+  .doc h3{
+    font-size:16.5px; font-weight:700; color:#1e293b; margin:30px 0 10px;
+    scroll-margin-top:calc(var(--header-h) + 18px);
+  }
+  .doc p{margin:0 0 15px}
+  .doc strong{color:#0f172a; font-weight:800}
+  .doc a{color:var(--brand-dark); font-weight:700; text-decoration:none; border-bottom:1px solid #fca5a5}
+  .doc a:hover{background:#fef2f2; border-bottom-color:var(--brand)}
+  .doc ul,.doc ol{margin:0 0 16px; padding-left:24px}
+  .doc li{margin-bottom:7px}
+  .doc li>ul,.doc li>ol{margin-top:7px}
+  .doc hr{border:0;border-top:1px solid var(--line);margin:34px 0}
+
+  .doc blockquote{
+    margin:20px 0; padding:15px 20px; background:#fffbeb;
+    border-left:4px solid #f59e0b; border-radius:0 10px 10px 0;
+    color:#78350f; font-size:13.8px;
+  }
+  .doc blockquote p:last-child{margin-bottom:0}
+
+  .callout{
+    margin:20px 0; padding:14px 18px 15px; border-radius:10px;
+    border-left:4px solid; font-size:13.6px;
+  }
+  .callout-label{font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;margin-bottom:5px}
+  .callout p{margin:0 0 6px}
+  .callout p:last-child{margin-bottom:0}
+  .alert-note{background:#eff6ff;border-color:#3b82f6;color:#1e3a8a}
+  .alert-note .callout-label{color:#1d4ed8}
+  .alert-tip{background:#ecfdf5;border-color:#10b981;color:#065f46}
+  .alert-tip .callout-label{color:#047857}
+  .alert-important{background:#f5f3ff;border-color:#8b5cf6;color:#4c1d95}
+  .alert-important .callout-label{color:#6d28d9}
+  .alert-warning{background:#fffbeb;border-color:#f59e0b;color:#78350f}
+  .alert-warning .callout-label{color:#b45309}
+  .alert-caution{background:#fef2f2;border-color:#ef4444;color:#7f1d1d}
+  .alert-caution .callout-label{color:#b91c1c}
+
+  .doc code{
+    font-family:Consolas,"SF Mono",Menlo,monospace;
+    font-size:.875em; background:var(--code-bg); color:#be123c;
+    padding:2px 6px; border-radius:5px; border:1px solid var(--line);
+    word-break:break-word;
+  }
+  .doc pre{
+    background:#0f172a; color:#e2e8f0; padding:17px 20px;
+    border-radius:11px; overflow-x:auto; margin:18px 0;
+    font-size:13px; line-height:1.62; border:1px solid #1e293b;
+  }
+  .doc pre code{background:none;color:inherit;padding:0;border:0;font-size:13px;white-space:pre}
+
+  .doc table{
+    width:100%; border-collapse:collapse; margin:20px 0; font-size:13.4px;
+    display:block; overflow-x:auto; border:1px solid var(--line); border-radius:10px;
+  }
+  .doc table thead{background:#f1f5f9}
+  .doc table th{
+    text-align:left; padding:11px 14px; font-weight:800; color:#0f172a;
+    border-bottom:2px solid var(--line); white-space:nowrap;
+  }
+  .doc table td{padding:10px 14px; border-bottom:1px solid #eef2f7; vertical-align:top}
+  .doc table tbody tr:last-child td{border-bottom:0}
+  .doc table tbody tr:hover{background:#f8fafc}
+
+  .doc .anchor{
+    opacity:0; margin-left:8px; font-size:.68em; font-weight:600;
+    color:#94a3b8; text-decoration:none; border:0; transition:.15s;
+  }
+  .doc h2:hover .anchor,.doc h3:hover .anchor{opacity:1}
+
+  #toTop{
+    position:fixed; right:22px; bottom:22px; z-index:40;
+    width:44px; height:44px; border-radius:12px; border:0; cursor:pointer;
+    background:var(--brand); color:#fff; font-size:18px; font-weight:700;
+    box-shadow:0 8px 22px -6px rgba(220,38,38,.6);
+    opacity:0; pointer-events:none; transition:.2s;
+  }
+  #toTop.show{opacity:1; pointer-events:auto}
+  #toTop:hover{background:var(--brand-dark)}
+
+  .backdrop{display:none}
+
+  @media (max-width:1024px){
+    :root{--sidebar-w:264px}
+    .doc{padding:30px 28px 38px}
+  }
+  @media (max-width:860px){
+    #menuToggle{display:inline-flex}
+    aside.toc{
+      position:fixed; top:var(--header-h); left:0; z-index:45;
+      width:min(84vw,310px); flex-basis:auto;
+      transform:translateX(-102%); transition:transform .24s ease;
+      box-shadow:6px 0 26px -12px rgba(15,23,42,.35);
+    }
+    aside.toc.open{transform:translateX(0)}
+    .backdrop{
+      display:block; position:fixed; inset:var(--header-h) 0 0 0; z-index:44;
+      background:rgba(15,23,42,.42); opacity:0; pointer-events:none; transition:opacity .24s;
+    }
+    .backdrop.show{opacity:1; pointer-events:auto}
+    main.content{padding:18px 14px 70px}
+    .doc{padding:24px 19px 32px; border-radius:12px}
+    .doc h1{font-size:23px}
+    .doc h2{font-size:18.5px; margin-top:34px}
+    .doc h3{font-size:15.5px}
+    header.topbar h1{font-size:14px}
+    header.topbar .sub{display:none}
+    header.topbar button.btn span.lbl{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    *{transition:none!important; animation:none!important}
+  }
+
+  @media print{
+    :root{--header-h:0px}
+    body{background:#fff}
+    header.topbar,aside.toc,.backdrop,#toTop,#menuToggle{display:none!important}
+    .shell{padding-top:0; display:block}
+    main.content{padding:0}
+    .doc{border:0;box-shadow:none;border-radius:0;padding:0;max-width:none}
+    .doc h2{page-break-after:avoid}
+    .doc pre,.doc table,.doc blockquote,.callout{page-break-inside:avoid}
+    .doc pre{background:#f8fafc;color:#0f172a;border:1px solid #cbd5e1}
+    .doc pre code{color:#0f172a}
+    .doc .anchor{display:none}
+    .doc a{color:#0f172a!important;border:0!important}
+  }
+</style>
+</head>
+
+<body>
+
+<header class="topbar">
+  <button class="btn" id="menuToggle" type="button" aria-label="Buka daftar isi">&#9776;</button>
+  <div class="brand">
+    <div class="logo">&#128216;</div>
+    <div>
+      <h1>Panduan Kopdes Merah Putih POS</h1>
+      <div class="sub">Dokumentasi README.md</div>
+    </div>
+  </div>
+  <div class="spacer"></div>
+  <div class="actions">
+    <button class="btn solid" type="button" id="printBtn"><span>&#128424;</span><span class="lbl">Cetak</span></button>
+  </div>
+</header>
+
+<div class="backdrop" id="backdrop"></div>
+
+<div class="shell">
+  <aside class="toc" id="toc" aria-label="Daftar isi">
+    <p class="toc-label">Daftar Isi</p>
+    <ol id="tocList">
+        <li><a href="#ringkasan-fitur-keunggulan" data-target="ringkasan-fitur-keunggulan">📌 Ringkasan Fitur &amp; Keunggulan</a></li>
+        <li><a href="#konfigurasi-pembayaran-midtrans" data-target="konfigurasi-pembayaran-midtrans">💳 Konfigurasi Pembayaran Midtrans</a></li>
+        <li><a href="#stack-teknologi" data-target="stack-teknologi">🛠️ Stack Teknologi</a></li>
+        <li><a href="#skema-database" data-target="skema-database">🗄️ Skema Database</a></li>
+        <li><a href="#konsep-stok-satuan-besar-eceran-satu-angka" data-target="konsep-stok-satuan-besar-eceran-satu-angka">📦 Konsep Stok Satuan Besar &amp; Eceran (Satu Angka)</a></li>
+        <li><a href="#jual-ecer-atau-grosir-di-pos" data-target="jual-ecer-atau-grosir-di-pos" class="lvl-3">Jual Ecer atau Grosir di POS</a></li>
+        <li><a href="#form-tambahedit-produk-admin" data-target="form-tambahedit-produk-admin" class="lvl-3">Form Tambah/Edit Produk Admin</a></li>
+        <li><a href="#manajemen-pengguna-oleh-admin" data-target="manajemen-pengguna-oleh-admin">👤 Manajemen Pengguna oleh Admin</a></li>
+        <li><a href="#panduan-instalasi-menjalankan-proyek" data-target="panduan-instalasi-menjalankan-proyek">🚀 Panduan Instalasi &amp; Menjalankan Proyek</a></li>
+        <li><a href="#1-persyaratan-sistem" data-target="1-persyaratan-sistem" class="lvl-3">1. Persyaratan Sistem</a></li>
+        <li><a href="#2-kloning-buka-direktori-proyek" data-target="2-kloning-buka-direktori-proyek" class="lvl-3">2. Kloning / Buka Direktori Proyek</a></li>
+        <li><a href="#3-instal-dependensi" data-target="3-instal-dependensi" class="lvl-3">3. Instal Dependensi</a></li>
+        <li><a href="#4-konfigurasi-environment-variable" data-target="4-konfigurasi-environment-variable" class="lvl-3">4. Konfigurasi Environment Variable</a></li>
+        <li><a href="#5-migrasi-dan-seeding-data-demo" data-target="5-migrasi-dan-seeding-data-demo" class="lvl-3">5. Migrasi dan Seeding Data Demo</a></li>
+        <li><a href="#6-menjalankan-server-aplikasi" data-target="6-menjalankan-server-aplikasi" class="lvl-3">6. Menjalankan Server Aplikasi</a></li>
+        <li><a href="#7-panduan-html-offline-tanpa-server" data-target="7-panduan-html-offline-tanpa-server" class="lvl-3">7. Panduan HTML Offline (Tanpa Server)</a></li>
+        <li><a href="#akun-demo-untuk-pengujian-presentasi" data-target="akun-demo-untuk-pengujian-presentasi">👥 Akun Demo untuk Pengujian &amp; Presentasi</a></li>
+        <li><a href="#skenario-demonstrasi-presentasi-sidang-57-menit" data-target="skenario-demonstrasi-presentasi-sidang-57-menit">⏱️ Skenario Demonstrasi / Presentasi Sidang (5–7 Menit)</a></li>
+        <li><a href="#pengujian-otomatis" data-target="pengujian-otomatis">🧪 Pengujian Otomatis</a></li>
+        <li><a href="#troubleshooting" data-target="troubleshooting">❓ Troubleshooting</a></li>
+    </ol>
+  </aside>
+
+  <main class="content">
+    <article class="doc" id="doc">
+<h1>Kopdes Merah Putih POS — Sistem POS Sembako &amp; Pre-Order Desa</h1>
+<p>Aplikasi web sistem Point of Sale (POS) toko sembako koperasi desa dengan katalog belanja warga, manajemen stok transaksional, struk digital ramah cetak, laporan penjualan PDF/Excel, dan alur <strong>Pre-Order</strong> otomatis untuk komoditas yang stoknya habis.</p>
+<hr>
+<h2 id="ringkasan-fitur-keunggulan">📌 Ringkasan Fitur &amp; Keunggulan<a class="anchor" href="#ringkasan-fitur-keunggulan" aria-label="Tautan ke bagian 📌 Ringkasan Fitur &amp; Keunggulan">&para;</a></h2>
+<ol><li><strong>Tiga Role Pengguna &amp; Otorisasi Ketat:</strong><ul><li><strong>Admin:</strong> Kelola produk (CRUD), manajemen stok &amp; mutasi (<em>stock movements</em>), <strong>manajemen akun pengguna</strong> (tambah kasir/pelanggan/admin, edit nama &amp; kontak, reset password), pantau seluruh transaksi, unduh laporan penjualan PDF dan Excel. Admin <strong>tidak diizinkan melakukan transaksi POS</strong> — pembatasan ditegakkan di server (endpoint POS menolak role admin), bukan sekadar menyembunyikan tombol.</li><li><strong>Kasir:</strong> Mesin POS cepat (pencarian produk instan, kalkulator uang tunai &amp; kembalian, pembayaran QRIS/Transfer/E-Wallet via Midtrans), verifikasi antrean pesanan daring, konfirmasi pengambilan barang (<em>pickup</em>), dan cetak struk. Kasir tidak memiliki akses ke katalog belanja warga.</li><li><strong>Pelanggan:</strong> Registrasi/login WhatsApp, katalog sembako &amp; filter kategori, keranjang belanja, checkout reguler atau pre-order, pelacakan status pesanan, dan struk digital.</li></ul></li><li><strong>Alur Pre-Order Otomatis (Estimasi 4 Hari):</strong><ul><li>Komoditas dengan stok fisik <code>0</code> diberi tanda <em>Stok habis — bisa pre-order</em>.</li><li>Saat di-checkout, sistem secara otomatis menetapkan estimasi ketersediaan barang <strong>4 hari kalender</strong> ke depan yang disimpan presisi sebagai tanggal di database.</li><li>Stok tidak dipotong negatif. Kasir/Admin memverifikasi barang tiba dan mengonfirmasi saat warga mengambil sembako.</li><li><strong>Ready + Pre-Order dalam satu struk:</strong> bila stok kurang sebagian, pesanan dipecah otomatis (contoh stok 3, minta 5 → <strong>3 Ready</strong> + <strong>2 Pre-Order</strong>; grosir dipecah per kelipatan isi). Berlaku di katalog pelanggan dan POS kasir.</li><li><strong>Pre-order bisa ecer atau grosir</strong> di katalog pelanggan maupun POS: produk stok habis tetap punya tombol <strong>Ecer</strong> + nama grosir (<strong>karung</strong>, <strong>dus</strong>, …).</li><li><strong>Pengambilan bertahap:</strong> kasir klik <strong>✓ Serahkan Barang Ready</strong> → status <em>Sebagian diambil</em>; saat barang pre-order siap klik <strong>Siap Diambil</strong> (stok dipotong) → <em>Siap diambil</em>; lalu <strong>Konfirmasi Ambil</strong> → <em>Selesai</em>. Tunai dibayar penuh saat penyerahan pertama; pembayaran online harus lunas dulu.</li><li>**Pembatalan hanya selama <em>Menunggu konfirmasi</em>.** Begitu kasir memproses pesanan, pesanan tidak bisa dibatalkan.</li><li>Struk dan detail pesanan memberi label per baris: <strong>READY</strong> / <strong>PRE-ORDER</strong> beserta status <em>Sudah diambil</em>, <em>Siap diambil</em>, atau <em>Belum siap</em>.</li></ul></li><li><strong>Integritas Transaksi Atomik:</strong><ul><li>Menggunakan transaksi database (<code>START TRANSACTION</code>, <code>COMMIT</code>, <code>ROLLBACK</code>) dan <em>row-level locking</em> (<code>FOR UPDATE</code>) untuk mencegah <em>overselling</em> (menjual melebihi stok fisik).</li><li>Seluruh mutasi stok tercatat dalam tabel <code>stock_movements</code>.</li></ul></li><li><strong>Struk Digital &amp; Cetak Thermal/A4:</strong><ul><li>Struk siap cetak dengan CSS <code>@media print</code> yang rapi dan teroptimasi.</li></ul></li><li><strong>Laporan &amp; Ekspor Berkas Resmi:</strong><ul><li>Filter rentang tanggal fleksibel dengan ringkasan total omzet, transaksi lunas, dan kuantitas komoditas terjual.</li><li>Unduh berkas <strong>Excel (.xlsx)</strong> valid menggunakan <code>exceljs</code>.</li><li>Unduh berkas <strong>PDF</strong> valid menggunakan <code>pdfkit</code>.</li></ul></li><li><strong>Jual Ecer &amp; Grosir dari Satu Stok:</strong><ul><li>Kartu produk POS punya tombol <strong>Ecer</strong> dan tombol satuan grosir (misal <strong>karung</strong>, <strong>dus</strong>) — tanpa menu stok terpisah.</li><li>Stok tetap satu angka pcs; keterangan seperti <strong>&quot;2 karung 3 pcs&quot;</strong> hanya penyajian dari total 13 pcs.</li></ul></li></ol>
+<div class="callout alert-note"><div class="callout-label">Catatan</div><div class="callout-body"><p><strong>Pembayaran Non-Tunai lewat Midtrans:</strong> Pilihan <strong>QRIS</strong>, <strong>Transfer Bank (Virtual Account)</strong>, dan <strong>E-Wallet</strong> (GoPay/ShopeePay) diproses oleh Midtrans Snap. Popup pembayaran dibatasi ke kanal yang dipilih. Status lunas <strong>hanya</strong> diubah oleh Midtrans (webhook atau pengecekan status ke API Midtrans), bukan oleh tombol di browser. Lihat bagian <em>Konfigurasi Pembayaran Midtrans</em> di bawah.</p></div></div>
+<hr>
+<h2 id="konfigurasi-pembayaran-midtrans">💳 Konfigurasi Pembayaran Midtrans<a class="anchor" href="#konfigurasi-pembayaran-midtrans" aria-label="Tautan ke bagian 💳 Konfigurasi Pembayaran Midtrans">&para;</a></h2>
+<ul><li><strong>Pesanan online pelanggan wajib dibayar non-tunai</strong> (QRIS / Transfer Bank / E-Wallet). Pilihan tunai hanya ada di <strong>POS kasir</strong> untuk belanja langsung di toko.</li><li><strong>Pesanan yang pembayarannya belum lunas tidak bisa diproses</strong> (Proses / Siap Diambil / Serahkan) — di Kelola Pesanan tampil <em>⏳ Menunggu pembayaran</em> dan tombol <strong>↻ Cek Bayar</strong>. Selama belum diproses, pesanan masih bisa dibatalkan.</li></ul>
+<p>Isi di <code>.env</code> (ambil dari dashboard Midtrans → <em>Settings → Access Keys</em>):</p>
+<pre data-lang="ini"><code>MIDTRANS_SERVER_KEY=...        # &quot;API Key&quot; di tabel Server Keys (dashboard baru: SB-Mid-server-...). Rahasia!
+MIDTRANS_SIGNATURE_KEY=...     # &quot;Signature Secret Key&quot; untuk verifikasi webhook. Kosongkan bila akun hanya punya satu server key
+MIDTRANS_CLIENT_KEY=...
+MIDTRANS_IS_PRODUCTION=false   # false = Sandbox (uji coba), true = uang sungguhan
+PAYMENT_DEMO_MODE=false        # true = tampilkan QRIS/Transfer SIMULASI untuk presentasi tanpa internet
+APP_TIMEZONE=Asia/Jakarta      # zona waktu toko untuk tanggal laporan, nomor pesanan &amp; estimasi pre-order (default WIB)</code></pre>
+<ul><li><strong>Sandbox vs Production:</strong> key Sandbox dan Production berbeda. Gunakan Sandbox untuk pengembangan dan demo, lalu bayar lewat <em>Midtrans Payment Simulator</em>.</li><li><strong>Webhook:</strong> atur <em>Payment Notification URL</em> di dashboard menjadi <code>https://&lt;alamat-publik&gt;/api/midtrans/notification</code>. Saat di localhost, gunakan tunnel seperti <code>ngrok http 3000</code>.</li><li><strong>Tanpa webhook:</strong> aplikasi juga menanyakan status langsung ke API Midtrans saat popup ditutup, saat halaman pesanan dibuka, dan lewat tombol <strong>Cek Status</strong> / <strong>Cek Bayar</strong> (kasir). Demo di localhost tetap berjalan tanpa ngrok.</li><li>Pembayaran online di POS kasir kedaluwarsa dalam <strong>15 menit</strong>. Bila kedaluwarsa atau dibatalkan, pesanan otomatis dibatalkan dan stok dikembalikan.</li><li>Tanpa key Midtrans, hanya pilihan <strong>Tunai</strong> yang tampil.</li></ul>
+<p>Kolom <code>orders.payment_channel</code> (<code>qris</code> / <code>transfer</code> / <code>ewallet</code>) ditambahkan lewat migrasi idempoten <code>src/db/migration-payment.js</code> (ikut <code>npm.cmd run db:migrate</code> dan <code>jalankan.bat</code>).</p>
+<hr>
+<h2 id="stack-teknologi">🛠️ Stack Teknologi<a class="anchor" href="#stack-teknologi" aria-label="Tautan ke bagian 🛠️ Stack Teknologi">&para;</a></h2>
+<ul><li><strong>Runtime:</strong> Node.js (v18+ / v20+ / v24+)</li><li><strong>Backend:</strong> Express.js (CommonJS)</li><li><strong>Database:</strong> MySQL 8 dengan driver <code>mysql2/promise</code></li><li><strong>Template Engine:</strong> Express Handlebars (<code>express-handlebars</code>)</li><li><strong>Session Store:</strong> <code>express-session</code> &amp; <code>express-mysql-session</code></li><li><strong>Frontend / Styling:</strong> Tailwind CSS, Google Fonts (<em>Rubik</em> &amp; <em>Nunito Sans</em>), SVG Vector Icons (Lucide/Phosphor)</li><li><strong>Ekspor Dokumen:</strong> <code>exceljs</code> (Excel XLSX) &amp; <code>pdfkit</code> (PDF)</li><li><strong>Keamanan:</strong> Bcrypt (<code>bcryptjs</code>) untuk <em>password hashing</em> &amp; <em>parameterized prepared statements</em></li></ul>
+<hr>
+<h2 id="skema-database">🗄️ Skema Database<a class="anchor" href="#skema-database" aria-label="Tautan ke bagian 🗄️ Skema Database">&para;</a></h2>
+<p>Aplikasi menggunakan database MySQL <code>kopdes_merah_putih</code> dengan tabel ternormalisasi:</p>
+<ol><li><strong><code>users</code></strong>: Akun pengguna, peran (<code>admin</code>, <code>cashier</code>, <code>customer</code>), nomor telepon unik, email, dan hash password.</li><li><strong><code>categories</code></strong>: Klasifikasi komoditas (Beras, Minyak, Gula, Bumbu, dll).</li><li><strong><code>products</code></strong>: Data barang sembako, SKU unik, harga satuan eceran, satu angka stok fisik (selalu dalam satuan eceran), unit eceran, plus penyajian grosir opsional (<code>bulk_unit</code>, <code>bulk_content</code>), dan status aktif.</li><li><strong><code>orders</code></strong>: Transaksi penjualan dan pesanan daring, nomor pesanan unik (<code>POS-...</code> atau <code>ORD-...</code>), tipe (<code>pos</code>, <code>online</code>, <code>preorder</code>), status pemenuhan, status pembayaran, subtotal, total, uang diterima, kembalian, dan tanggal <code>estimated_ready_at</code>.</li><li><strong><code>order_items</code></strong>: Snapshot produk yang dibeli (nama, SKU, harga saat transaksi, kuantitas, total baris).</li><li><strong><code>stock_movements</code></strong>: Log audit mutasi stok masuk (<code>in</code>), keluar (<code>out</code>), penyesuaian opname (<code>adjustment</code>), dan retur pembatalan (<code>return</code>).</li><li><strong><code>sessions</code></strong>: Penyimpanan sesi login pengguna di MySQL.</li></ol>
+<hr>
+<h2 id="konsep-stok-satuan-besar-eceran-satu-angka">📦 Konsep Stok Satuan Besar &amp; Eceran (Satu Angka)<a class="anchor" href="#konsep-stok-satuan-besar-eceran-satu-angka" aria-label="Tautan ke bagian 📦 Konsep Stok Satuan Besar &amp; Eceran (Satu Angka)">&para;</a></h2>
+<p>Stok <strong>tidak</strong> dipisah menjadi dua modul/menu. Hanya ada <strong>satu</strong> kolom <code>products.stock</code> yang selalu disimpan dalam <strong>satuan eceran terkecil</strong>, ditambah dua kolom penyajian:</p>
+<table><thead><tr><th>Kolom</th><th>Fungsi</th></tr></thead><tbody><tr><td><code>stock</code></td><td>Jumlah fisik dalam satuan eceran (sumber kebenaran, dipotong/ditambah transaksi)</td></tr><tr><td><code>unit</code></td><td>Nama satuan eceran (misal <code>beras</code>)</td></tr><tr><td><code>bulk_unit</code></td><td>Nama satuan besar untuk tampilan (misal <code>karung</code>), boleh <code>NULL</code></td></tr><tr><td><code>bulk_content</code></td><td>Isi eceran per satuan besar (misal <code>5</code>). Default <code>1</code> = tanpa konversi</td></tr></tbody></table>
+<p><strong>Contoh beras:</strong> <code>stock = 7</code>, <code>unit = 'beras'</code>, <code>bulk_unit = 'karung'</code>, <code>bulk_content = 5</code> → ditampilkan <strong>&quot;1 karung 2 beras&quot;</strong> (7 = 1×5 + 2). Jika pelanggan membeli 3 beras, stok menjadi 4 → tampil <strong>&quot;4 beras&quot;</strong>.</p>
+<p>Semua perhitungan (validasi stok, pengurangan, overselling) memakai angka eceran. Helper <code>formatStock(stock, unit, bulkUnit, bulkContent)</code> di <code>src/helpers/hbsHelpers.js</code> hanya mengubah <strong>tampilan</strong>. Produk lama tanpa <code>bulk_unit</code> aman karena <code>bulk_content</code> default <code>1</code>.</p>
+<h3 id="jual-ecer-atau-grosir-di-pos">Jual Ecer atau Grosir di POS<a class="anchor" href="#jual-ecer-atau-grosir-di-pos" aria-label="Tautan ke bagian Jual Ecer atau Grosir di POS">&para;</a></h3>
+<p>Setiap kartu produk di <code>/kasir/pos</code> menampilkan <strong>dua tombol</strong> bila produk punya satuan grosir aktif:</p>
+<ul><li><strong>Ecer</strong> (biru) — menambah 1 <code>unit</code> eceran per klik.</li><li><strong>Nama grosir</strong> (hijau, misal <code>karung</code>) — menambah <code>bulk_content</code> pcs per klik.</li></ul>
+<p>Keterangan stok di keranjang selalu memakai format gabungan, misal <code>Stok: 2 karung 3 pcs</code> untuk stok 13 pcs dengan isi 5 per karung.</p>
+<p>Aturan server (<code>processPosTransaction</code> di <code>src/controllers/cashierController.js</code>):</p>
+<ul><li>Kuantitas dari browser <strong>selalu dalam pcs</strong>, apa pun tombol yang diklik.</li><li><code>unitMode: 'grosir'</code> ditolak bila produk tidak punya <code>bulk_unit</code> atau <code>bulk_content &lt;= 1</code>.</li><li><code>unitMode: 'grosir'</code> ditolak bila <code>quantity</code> bukan kelipatan <code>bulk_content</code>.</li><li>Harga grosir = <code>price × bulk_content</code>. <strong>Tidak ada diskon grosir</strong> (asumsi default agar skema tetap sederhana).</li></ul>
+<h3 id="form-tambahedit-produk-admin">Form Tambah/Edit Produk Admin<a class="anchor" href="#form-tambahedit-produk-admin" aria-label="Tautan ke bagian Form Tambah/Edit Produk Admin">&para;</a></h3>
+<p>Form <code>/admin/produk/tambah</code> dan <code>/admin/produk/:id/edit</code> memisahkan input menjadi:</p>
+<ul><li><strong>Harga Eceran</strong>, <strong>Satuan Eceran (pcs)</strong>, dan blok <strong>Satuan Grosir</strong>: nama grosir (<code>karung</code>, <code>dus</code>, <code>kardus</code>, <code>peti</code>, …) + <strong>Isi per Grosir (pcs)</strong>.</li><li>Pembantu hitung <strong>Stok Grosir</strong> dan <strong>Sisa Eceran</strong>: <code>total pcs = (stok grosir × isi per grosir) + sisa eceran</code>, langsung tampil sebagai preview dan dikirim ke server lewat field <code>stock</code>.</li></ul>
+<p>Contoh: stok grosir <code>2</code>, isi per grosir <code>5</code>, sisa <code>3</code> → <code>stock = 13</code> → tampil <strong>&quot;2 karung 3 pcs&quot;</strong>.</p>
+<p><strong>Catatan penting:</strong> mengubah stok lewat form edit ikut menulis baris <code>stock_movements</code> bertipe <code>adjustment</code> berisi selisih stok, sehingga riwayat mutasi tetap auditabel.</p>
+<div class="callout alert-note"><div class="callout-label">Catatan</div><div class="callout-body"><p><strong>Pelanggan juga bisa beli ecer atau grosir.</strong> Katalog dan beranda punya tombol <strong>Ecer</strong> + nama grosir (mis. <strong>karung</strong>, <strong>dus</strong>); halaman detail produk punya pilihan <em>Beli per</em> Ecer / grosir. Keranjang memisahkan baris ecer dan grosir, tetapi stok dicek dari totalnya.</p><p><code>order_items</code> menyimpan cara beli (<code>unit_mode</code>, <code>unit_name</code>, <code>bulk_unit</code>, <code>bulk_content</code>), sehingga struk kasir, detail pesanan, dan checkout menulis misalnya <strong>&quot;2 karung (10 pcs)&quot;</strong> dengan harga <strong>per karung</strong>. <code>quantity</code> tetap dalam pcs, jadi perhitungan stok dan uang tidak berubah. Pesanan lama tercatat sebagai ecer. Kolom ditambahkan oleh migrasi idempoten <code>src/db/migration-order-units.js</code>.</p></div></div>
+<hr>
+<h2 id="manajemen-pengguna-oleh-admin">👤 Manajemen Pengguna oleh Admin<a class="anchor" href="#manajemen-pengguna-oleh-admin" aria-label="Tautan ke bagian 👤 Manajemen Pengguna oleh Admin">&para;</a></h2>
+<p>Menu <strong><code>/admin/pengguna</code></strong> memungkinkan admin:</p>
+<ul><li><strong>Tambah pengguna</strong> baru dengan role <code>admin</code>, <code>cashier</code>, atau <code>customer</code> (nama, nomor WhatsApp, email opsional, password).</li><li><strong>Edit nama &amp; kontak</strong> (nomor WhatsApp/email) pengguna.</li><li><strong>Reset password</strong> pengguna tanpa mengetahui password lama.</li></ul>
+<p>Validasi server-side: nama minimal 2 karakter, nomor telepon minimal 8 digit (<code>0-9 + - spasi</code>), nomor WhatsApp unik, email opsional, role dibatasi tiga nilai di atas, password minimal 6 karakter. Password selalu di-hash dengan <code>bcryptjs</code> (cost 10). Semua query memakai <em>prepared statement</em>.</p>
+<p>Akun demo tetap dibuat lewat <code>src/db/seed.js</code>, bukan melalui registrasi admin publik.</p>
+<hr>
+<h2 id="panduan-instalasi-menjalankan-proyek">🚀 Panduan Instalasi &amp; Menjalankan Proyek<a class="anchor" href="#panduan-instalasi-menjalankan-proyek" aria-label="Tautan ke bagian 🚀 Panduan Instalasi &amp; Menjalankan Proyek">&para;</a></h2>
+<h3 id="1-persyaratan-sistem">1. Persyaratan Sistem<a class="anchor" href="#1-persyaratan-sistem" aria-label="Tautan ke bagian 1. Persyaratan Sistem">&para;</a></h3>
+<ul><li>Node.js LTS terpasang di komputer (<code>node -v</code>).</li><li>Server MySQL 8 sedang berjalan (Laragon, XAMPP, atau MySQL Server lokal).</li></ul>
+<h3 id="2-kloning-buka-direktori-proyek">2. Kloning / Buka Direktori Proyek<a class="anchor" href="#2-kloning-buka-direktori-proyek" aria-label="Tautan ke bagian 2. Kloning / Buka Direktori Proyek">&para;</a></h3>
+<pre data-lang="bash"><code>cd d:\kopdes</code></pre>
+<h3 id="3-instal-dependensi">3. Instal Dependensi<a class="anchor" href="#3-instal-dependensi" aria-label="Tautan ke bagian 3. Instal Dependensi">&para;</a></h3>
+<pre data-lang="powershell"><code>npm.cmd install</code></pre>
+<h3 id="4-konfigurasi-environment-variable">4. Konfigurasi Environment Variable<a class="anchor" href="#4-konfigurasi-environment-variable" aria-label="Tautan ke bagian 4. Konfigurasi Environment Variable">&para;</a></h3>
+<p>Salin file <code>.env.example</code> menjadi <code>.env</code>, lalu sesuaikan kredensial MySQL lokal Anda:</p>
+<pre data-lang="ini"><code>PORT=3000
+NODE_ENV=development
+SESSION_SECRET=&lt;isi kunci acak, lihat perintah di bawah&gt;
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_USER=root
+DB_PASSWORD=
+DB_NAME=kopdes_merah_putih</code></pre>
+<p><strong><code>SESSION_SECRET</code> wajib kunci acak</strong> (minimal 32 karakter) dan jangan dibagikan. Buat dengan:</p>
+<pre data-lang="powershell"><code>node -e &quot;console.log(require('crypto').randomBytes(32).toString('hex'))&quot;</code></pre>
+<p>Dalam mode <code>production</code>, server menolak jalan bila kunci kosong, terlalu pendek, atau masih memakai contoh lama.</p>
+<h3 id="5-migrasi-dan-seeding-data-demo">5. Migrasi dan Seeding Data Demo<a class="anchor" href="#5-migrasi-dan-seeding-data-demo" aria-label="Tautan ke bagian 5. Migrasi dan Seeding Data Demo">&para;</a></h3>
+<p>Jalankan perintah berikut untuk membuat database, tabel, serta data sembako dan akun demo awal:</p>
+<pre data-lang="powershell"><code>npm.cmd run db:setup</code></pre>
+<p>Jika database sudah pernah dibuat sebelumnya dan Anda hanya ingin menambahkan kolom baru (misalnya <code>bulk_unit</code> / <code>bulk_content</code>), cukup jalankan migrasi:</p>
+<pre data-lang="powershell"><code>npm.cmd run db:migrate</code></pre>
+<p>Migrasi bersifat <strong>idempoten</strong> (aman dijalankan berulang). Karena MySQL 8 belum mendukung <code>ADD COLUMN IF NOT EXISTS</code>, <code>src/db/migration-units.js</code> memeriksa <code>INFORMATION_SCHEMA.COLUMNS</code> lebih dahulu dan hanya menambah kolom bila belum ada.</p>
+<div class="callout alert-note"><div class="callout-label">Catatan</div><div class="callout-body"><p>Bila PowerShell memblokir <code>npm</code>, jalankan langsung dengan Node: <code>node src/db/migrate.js</code> dan <code>node src/db/seed.js</code>.</p></div></div>
+<h3 id="6-menjalankan-server-aplikasi">6. Menjalankan Server Aplikasi<a class="anchor" href="#6-menjalankan-server-aplikasi" aria-label="Tautan ke bagian 6. Menjalankan Server Aplikasi">&para;</a></h3>
+<p>Jalankan aplikasi dalam mode produksi/standar:</p>
+<pre data-lang="powershell"><code>npm.cmd start</code></pre>
+<p>Atau jalankan mode development (auto-reload):</p>
+<pre data-lang="powershell"><code>npm.cmd run dev</code></pre>
+<p>Buka peramban (browser) di alamat: <strong><code>http://localhost:3000</code></strong></p>
+<h3 id="7-panduan-html-offline-tanpa-server">7. Panduan HTML Offline (Tanpa Server)<a class="anchor" href="#7-panduan-html-offline-tanpa-server" aria-label="Tautan ke bagian 7. Panduan HTML Offline (Tanpa Server)">&para;</a></h3>
+<p>Tersedia <code>panduan.html</code> di folder utama proyek: satu berkas HTML mandiri yang berisi seluruh isi README ini dan bisa dibuka <strong>langsung tanpa server, tanpa MySQL, tanpa internet</strong> (klik dua kali di Windows, atau <code>start panduan.html</code>).</p>
+<p>Membuat ulang berkas tersebut setelah README diubah:</p>
+<pre data-lang="powershell"><code>node scripts/build-panduan.js</code></pre>
+<div class="callout alert-note"><div class="callout-label">Catatan</div><div class="callout-body"><p><code>panduan.html</code> adalah <strong>hasil generate</strong>, jangan diedit manual. Sunting <code>README.md</code> lalu jalankan ulang skrip di atas. Skrip hanya memakai modul bawaan Node (<code>fs</code>, <code>path</code>) sehingga tidak menambah dependency.</p></div></div>
+<hr>
+<h2 id="akun-demo-untuk-pengujian-presentasi">👥 Akun Demo untuk Pengujian &amp; Presentasi<a class="anchor" href="#akun-demo-untuk-pengujian-presentasi" aria-label="Tautan ke bagian 👥 Akun Demo untuk Pengujian &amp; Presentasi">&para;</a></h2>
+<p>Semua akun demo menggunakan password yang sama: <strong><code>password123</code></strong></p>
+<table><thead><tr><th>Role</th><th>Nama Pengguna</th><th>Nomor WhatsApp (Login ID)</th><th>Password</th><th>Akses Utama</th></tr></thead><tbody><tr><td><strong>Admin</strong></td><td>Admin Kopdes</td><td><code>081200000001</code></td><td><code>password123</code></td><td><code>/admin</code> (Dashboard, CRUD Produk, Manajemen Pengguna, Mutasi Stok, Laporan PDF/Excel). <strong>Tidak bisa</strong> akses POS transaksi</td></tr><tr><td><strong>Kasir</strong></td><td>Kasir Siti</td><td><code>081200000002</code></td><td><code>password123</code></td><td><code>/kasir</code> (Mesin POS, Hitung Kembalian, Konfirmasi Pengambilan Pre-order)</td></tr><tr><td><strong>Pelanggan</strong></td><td>Budi Santoso</td><td><code>081200000003</code></td><td><code>password123</code></td><td><code>/katalog</code> (Belanja Sembako, Pre-Order, Keranjang, Struk Digital Saya)</td></tr></tbody></table>
+<p><em>(Tersedia tombol satu-klik &quot;Coba Akun Demo Cepat&quot; di halaman <code>/login</code> untuk memudahkan demonstrasi).</em></p>
+<hr>
+<h2 id="skenario-demonstrasi-presentasi-sidang-57-menit">⏱️ Skenario Demonstrasi / Presentasi Sidang (5–7 Menit)<a class="anchor" href="#skenario-demonstrasi-presentasi-sidang-57-menit" aria-label="Tautan ke bagian ⏱️ Skenario Demonstrasi / Presentasi Sidang (5–7 Menit)">&para;</a></h2>
+<p>Berikut panduan langkah demi langkah saat melakukan demo di hadapan dosen/penguji:</p>
+<ol><li><strong>Alur 1: Peninjauan Katalog &amp; Pre-Order oleh Pelanggan (2 Menit)</strong><ul><li>Buka <code>http://localhost:3000/login</code>, klik tombol cepat <strong>Pelanggan</strong> (Budi).</li><li>Masuk ke menu <strong>Katalog Sembako</strong>. Tunjukkan produk yang memiliki stok tersedia (misal <em>Minyak SunCo 2L</em>) dan produk stok habis berlabel <strong>Stok habis — bisa pre-order</strong> (misal <em>Beras Pandan Wangi 5kg</em>).</li><li>Tambahkan produk stok habis ke keranjang belanja.</li><li>Buka keranjang, tunjukkan sistem mendeteksi pesanan sebagai <strong>Pre-Order</strong>. Lanjutkan ke Checkout.</li><li>Pada halaman checkout, tunjukkan <strong>estimasi 4 hari kalender</strong> yang dihitung secara otomatis.</li><li>Pilih metode <strong>QRIS</strong> lalu klik <em>Buat Pesanan</em>.</li><li>Di halaman pembayaran, klik <strong>Bayar Sekarang</strong> dan selesaikan pembayaran di popup Midtrans (Sandbox: gunakan <em>Midtrans Payment Simulator</em>). Tampilkan struk digital dan status pesanan yang otomatis menjadi <em>Lunas</em>.</li><li>Tanpa internet: aktifkan <code>PAYMENT_DEMO_MODE=true</code>, lalu pilih <strong>QRIS (Simulasi)</strong> dan klik <em>Konfirmasi Pembayaran (Simulasi)</em>.</li></ul></li></ol>
+<ol><li><strong>Alur 2: Transaksi POS Cepat oleh Kasir (2 Menit)</strong><ul><li>Logout, lalu login sebagai <strong>Kasir</strong> (Siti).</li><li>Buka menu <strong>POS Transaksi Kasir</strong> (<code>/kasir/pos</code>).</li><li>Cari produk sembako (<em>misal &quot;Sunco&quot; atau &quot;Indomie&quot;</em>). Klik <strong>Ecer</strong> untuk menambah 1 pcs, atau klik tombol grosir (misal <strong>karung</strong>) untuk menambah 5 pcs sekaligus.</li><li>Masukkan nominal uang tunai pada input <em>Uang Diterima</em> (atau klik tombol cepat uang pas / nominal). Tunjukkan kalkulator otomatis menghitung kembalian.</li><li>Klik <strong>Bayar &amp; Selesaikan Transaksi</strong>.</li><li>Tunjukkan modal sukses dan klik <strong>Cetak Struk Transaksi</strong> untuk memperlihatkan tampilan cetak struk ramah thermal/A4.</li></ul></li></ol>
+<ol><li><strong>Alur 3: Penanganan Pre-Order &amp; Pengambilan Barang di Toko (1.5 Menit)</strong><ul><li>Dari menu Kasir, buka <strong>Kelola Pesanan &amp; Pickup</strong> (<code>/kasir/pesanan</code>).</li><li>Tunjukkan pesanan pre-order milik Budi Santoso yang masuk dengan status <em>Diproses</em> dan estimasi 4 hari.</li><li>Klik tombol <strong>Siap Diambil</strong> untuk menyimulasikan barang telah tiba dari distributor.</li><li>Saat pelanggan datang ke toko membawa nomor pesanan/struk, klik <strong>Konfirmasi Selesai</strong> untuk menyelesaikan pesanan.</li></ul></li></ol>
+<ol><li><strong>Alur 4: Panel Admin, Manajemen Pengguna, Audit Mutasi Stok, dan Ekspor Laporan (1.5 Menit)</strong><ul><li>Logout, lalu login sebagai <strong>Admin</strong> (Admin Kopdes).</li><li>Tinjau <strong>Dashboard Admin</strong>: omzet lunas, jumlah transaksi riil, dan widget peringatan produk dengan stok kritis.</li><li>Buka menu <strong>Manajemen Pengguna</strong> (<code>/admin/pengguna</code>): tunjukkan tombol <strong>+ Tambah Pengguna</strong> (buat akun kasir baru), lalu <strong>Edit</strong> untuk mengubah nama/kontak dan <strong>Reset Password</strong>.</li><li>Tunjukkan bahwa admin <strong>tidak</strong> bisa membuka <code>/kasir/pos</code> — sistem menolak dan mengembalikan ke dashboard admin.</li><li>Buka <strong>Produk</strong>: tunjukkan stok beras yang tampil <strong>&quot;1 karung 2 beras&quot;</strong> dari satu angka stok (7 eceran) — bukti stok &amp; eceran bukan modul terpisah. Buka form tambah/edit produk dan tunjukkan input satuan grosir + isi per grosir dengan preview <code>stok grosir × isi + sisa</code>.</li><li>Buka menu <strong>Manajemen Stok</strong>: tunjukkan audit log mutasi stok (<em>stock movements</em>) yang mencatat setiap stok masuk/keluar dari POS dan pre-order secara transparan. Lakukan simulasi restock pasokan barang.</li><li>Buka menu <strong>Laporan Penjualan</strong>: filter rentang tanggal transaksi, lalu klik <strong>Ekspor Excel (.xlsx)</strong> dan <strong>Unduh PDF</strong> untuk membuktikan kedua berkas dapat diunduh dan dibuka secara valid.</li></ul></li></ol>
+<hr>
+<h2 id="pengujian-otomatis">🧪 Pengujian Otomatis<a class="anchor" href="#pengujian-otomatis" aria-label="Tautan ke bagian 🧪 Pengujian Otomatis">&para;</a></h2>
+<p>Aplikasi dilengkapi test suite menyeluruh untuk menguji koneksi database, otorisasi role, transaksi atomik POS, pencegahan overselling, alur tanggal pre-order, dan validitas file ekspor:</p>
+<pre data-lang="powershell"><code>npm.cmd test</code></pre>
+<p>Hasil pengujian mencakup 15 skenario penting (10 suite utama + 5 suite fitur baru):</p>
+<p><strong>Suite utama (<code>src/tests/run-tests.js</code>) — 10 PASS:</strong></p>
+<ul><li>Koneksi Database &amp; Tabel Utama Siap</li><li>Verifikasi Akun Demo &amp; Bcrypt Password</li><li>Pencegahan Registrasi Nomor WhatsApp Duplikat</li><li>Transaksi POS Kasir: Atomik, Potong Stok &amp; Hitung Kembalian</li><li>Pencegahan Overselling: Tidak Boleh Menjual Melebihi Stok</li><li>Alur Pre-Order: Estimasi Siap 4 Hari &amp; Stok Tidak Negatif</li><li>Transisi Status Pesanan: Diproses -&gt; Siap Diambil -&gt; Selesai</li><li>Pembatalan Pesanan: Pengembalian Stok Konsisten</li><li>Ekspor Excel: Menghasilkan Format XLSX Valid</li><li>Ekspor PDF: Menghasilkan Dokumen PDF Valid</li></ul>
+<p><strong>Suite fitur baru (<code>src/tests/test-new-features.js</code>) — 5 PASS:</strong></p>
+<ul><li>Reset Password oleh Admin (diverifikasi dengan bcrypt)</li><li>Pre-Order Offline di POS Kasir saat stok 0 (stok tidak negatif, estimasi 4 hari tersimpan)</li><li>Kasir Konfirmasi Barang Tiba -&gt; status &quot;Siap diambil&quot;</li><li>Notifikasi In-App Pelanggan saat pesanan siap diambil</li><li>Kasir Konfirmasi Pengambilan Barang via Nomor Struk -&gt; status &quot;Selesai&quot;</li></ul>
+<p>Jalankan keduanya secara terpisah (PowerShell bisa memblokir <code>npm</code>):</p>
+<pre data-lang="powershell"><code>node src/tests/run-tests.js
+node src/tests/test-new-features.js</code></pre>
+<p><strong>Checklist manual ecer/grosir (jalankan di browser):</strong></p>
+<ul><li><code>/kasir/pos</code> menampilkan dua tombol (Ecer + nama grosir) pada produk ber-<code>bulk_unit</code>.</li><li>Klik <strong>karung</strong> pada beras 13 pcs → keranjang berisi 5 pcs dengan badge GROSIR, stok tampil <code>2 karung 3 pcs</code>.</li><li>Tombol <code>+</code>/<code>−</code> keranjang menambah/mengurangi sebesar isi grosir (5) untuk baris grosir.</li><li>Checkout grosir → total = <code>harga × 5</code>, kembalian benar, stok turun 5.</li><li><code>/admin/produk/tambah</code>: isi grosir <code>2</code>, isi per grosir <code>5</code>, sisa <code>3</code> → preview <code>13 pcs</code>.</li><li><code>/admin/produk/1/edit</code>: kolom Stok Grosir/Sisa Eceran terisi <code>1</code> / <code>2</code>; simpan tanpa ubah → stok tetap 7.</li></ul>
+<hr>
+<h2 id="troubleshooting">❓ Troubleshooting<a class="anchor" href="#troubleshooting" aria-label="Tautan ke bagian ❓ Troubleshooting">&para;</a></h2>
+<ul><li><strong>PowerShell memblokir perintah <code>npm</code>:</strong><ul><li>Gunakan <code>npm.cmd</code> alih-alih <code>npm</code> pada terminal PowerShell Windows (contoh: <code>npm.cmd start</code>).</li></ul></li><li><strong>Koneksi Database MySQL Gagal:</strong><ul><li>Pastikan layanan MySQL di Laragon/XAMPP sudah aktif pada port 3306.</li><li>Periksa file <code>.env</code> apakah password root kosong atau memiliki password tertentu.</li></ul></li><li><strong>Port 3000 sedang digunakan aplikasi lain:</strong><ul><li>Ubah nilai <code>PORT=3001</code> pada file <code>.env</code>.</li></ul></li></ul>
+    </article>
+  </main>
+</div>
+
+<button id="toTop" type="button" aria-label="Kembali ke atas">&#8593;</button>
+
+<script>
+(function () {
+  'use strict';
+
+  var toc = document.getElementById('toc');
+  var tocList = document.getElementById('tocList');
+  var backdrop = document.getElementById('backdrop');
+  var menuToggle = document.getElementById('menuToggle');
+  var toTop = document.getElementById('toTop');
+  var doc = document.getElementById('doc');
+
+  /* Daftar isi versi mobile */
+  function openToc() { toc.classList.add('open'); backdrop.classList.add('show'); }
+  function closeToc() { toc.classList.remove('open'); backdrop.classList.remove('show'); }
+
+  menuToggle.addEventListener('click', function () {
+    toc.classList.contains('open') ? closeToc() : openToc();
+  });
+  backdrop.addEventListener('click', closeToc);
+  tocList.addEventListener('click', function (e) {
+    if (e.target.tagName === 'A') closeToc();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeToc();
+  });
+
+  document.getElementById('printBtn').addEventListener('click', function () { window.print(); });
+
+  window.addEventListener('scroll', function () {
+    toTop.classList.toggle('show', window.scrollY > 420);
+  }, { passive: true });
+  toTop.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+
+  /* Scrollspy: tandai bagian yang sedang dibaca */
+  var links = Array.prototype.slice.call(tocList.querySelectorAll('a'));
+  if (links.length && 'IntersectionObserver' in window) {
+    var byId = {};
+    links.forEach(function (a) { byId[a.getAttribute('data-target')] = a; });
+    var current = null;
+
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        var link = byId[entry.target.id];
+        if (!link || link === current) return;
+        if (current) current.classList.remove('active');
+        link.classList.add('active');
+        current = link;
+        if (window.innerWidth <= 860) return;
+        var box = link.getBoundingClientRect();
+        var pane = toc.getBoundingClientRect();
+        if (box.top < pane.top + 40 || box.bottom > pane.bottom - 40) {
+          toc.scrollTop += box.top - pane.top - pane.height / 2;
+        }
+      });
+    }, { rootMargin: '-72px 0px -72% 0px', threshold: 0 });
+
+    doc.querySelectorAll('h2[id], h3[id]').forEach(function (h) { observer.observe(h); });
+  }
+})();
+</script>
+</body>
+</html>

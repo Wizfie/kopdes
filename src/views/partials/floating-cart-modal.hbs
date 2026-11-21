@@ -1,0 +1,192 @@
+<!-- UI Ngambang: Modal Konfirmasi Tambah ke Keranjang -->
+<div id="floatingCartModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="modalCartTitle">
+  <!-- Backdrop Blur -->
+  <div class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs transition-opacity" onclick="closeFloatingCartModal()"></div>
+
+  <!-- Modal Card Dialog -->
+  <div class="relative bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-200 transform transition-all scale-95 opacity-0 duration-200 ease-out z-10" id="floatingCartCard">
+    <!-- Close X Button -->
+    <button type="button" onclick="closeFloatingCartModal()" class="absolute top-4 right-4 p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-full transition" title="Tutup">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+      </svg>
+    </button>
+
+    <!-- Header: Checkmark Icon & Title -->
+    <div class="flex items-center gap-3.5 mb-4">
+      <div class="w-11 h-11 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center flex-shrink-0 shadow-xs">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
+        </svg>
+      </div>
+      <div>
+        <h3 id="modalCartTitle" class="text-base font-black text-slate-900 font-display">Ditambahkan ke Keranjang!</h3>
+        <p class="text-xs text-slate-500 mt-0.5">Komoditas sembako berhasil masuk keranjang belanja.</p>
+      </div>
+    </div>
+
+    <!-- Product Summary Card -->
+    <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-2 mb-5">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <span id="modalProductSku" class="text-[10px] font-mono text-slate-400 block font-semibold">SKU-BRS-01</span>
+          <h4 id="modalProductName" class="text-sm font-bold text-slate-900 leading-snug">Nama Produk</h4>
+        </div>
+        <span id="modalProductBadge" class="text-[10px] font-bold px-2 py-0.5 rounded border hidden">Pre-Order</span>
+      </div>
+
+      <div class="flex justify-between items-baseline pt-2 border-t border-slate-200 text-xs">
+        <span class="text-slate-500">Jumlah Ditambahkan:</span>
+        <span id="modalProductQtyPrice" class="font-bold text-slate-900">1 unit x Rp 0</span>
+      </div>
+    </div>
+
+    <!-- Pre-order Notice inside modal if applicable -->
+    <div id="modalPreorderNotice" class="hidden p-3 bg-amber-50 rounded-xl border border-amber-200 text-xs text-amber-900 mb-5">
+      <strong>Catatan Pre-Order:</strong> Stok fisik di toko 0. Estimasi siap diambil adalah <strong>4 hari</strong> dari pemesanan.
+    </div>
+
+    <!-- Total In Cart Info -->
+    <div class="flex items-center justify-between text-xs text-slate-600 px-1 mb-5">
+      <span>Total komoditas di keranjang:</span>
+      <span class="font-bold text-slate-900" id="modalTotalCartCount">0 barang</span>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+      <button type="button" onclick="closeFloatingCartModal()"
+        class="w-full py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition">
+        Lanjut Belanja
+      </button>
+
+      <a href="/keranjang"
+        class="w-full py-2.5 px-4 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded-xl shadow-sm text-center inline-flex items-center justify-center gap-1.5 transition">
+        <span>Lanjut ke Keranjang</span>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+        </svg>
+      </a>
+    </div>
+  </div>
+</div>
+
+<script>
+  function showFloatingCartModal(product, quantityAdded, cartCount) {
+    const modal = document.getElementById('floatingCartModal');
+    const card = document.getElementById('floatingCartCard');
+
+    document.getElementById('modalProductName').innerText = product.name;
+    document.getElementById('modalProductSku').innerText = product.sku || '';
+
+    const priceFormatted = 'Rp ' + Number(product.price).toLocaleString('id-ID');
+    document.getElementById('modalProductQtyPrice').innerText = `${quantityAdded} ${product.unit} x ${priceFormatted}`;
+
+    const badge = document.getElementById('modalProductBadge');
+    const preorderNotice = document.getElementById('modalPreorderNotice');
+
+    if (product.isPreorder) {
+      badge.innerText = 'Pre-Order (4 Hari)';
+      badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-300';
+      badge.classList.remove('hidden');
+      preorderNotice.classList.remove('hidden');
+    } else {
+      badge.innerText = 'Stok Ada';
+      badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-300';
+      badge.classList.remove('hidden');
+      preorderNotice.classList.add('hidden');
+    }
+
+    document.getElementById('modalTotalCartCount').innerText = `${cartCount} barang`;
+
+    // Update navbar badges dynamically
+    document.querySelectorAll('.navbar-cart-count').forEach(el => {
+      el.innerText = cartCount;
+      el.classList.remove('hidden');
+    });
+
+    modal.classList.remove('hidden');
+    setTimeout(() => {
+      card.classList.remove('scale-95', 'opacity-0');
+      card.classList.add('scale-100', 'opacity-100');
+    }, 10);
+  }
+
+  function closeFloatingCartModal() {
+    const modal = document.getElementById('floatingCartModal');
+    const card = document.getElementById('floatingCartCard');
+    card.classList.remove('scale-100', 'opacity-100');
+    card.classList.add('scale-95', 'opacity-0');
+    setTimeout(() => {
+      modal.classList.add('hidden');
+    }, 150);
+  }
+
+  // Intercept all forms submitting to /keranjang/tambah
+  document.addEventListener('DOMContentLoaded', () => {
+    document.addEventListener('submit', async (e) => {
+      const form = e.target;
+      if (form && form.getAttribute('action') === '/keranjang/tambah') {
+        e.preventDefault();
+
+        const submitBtn = e.submitter || form.querySelector('button[type="submit"]');
+        const origText = submitBtn ? submitBtn.innerHTML : '';
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.classList.add('opacity-75');
+        }
+
+        try {
+          const formData = new FormData(form);
+          // Tombol yang diklik (Ecer / karung) membawa `mode`; FormData(form)
+          // tidak menyertakan tombol submit, jadi ditambahkan manual.
+          if (e.submitter && e.submitter.name) {
+            formData.set(e.submitter.name, e.submitter.value);
+          }
+          const urlEncoded = new URLSearchParams(formData).toString();
+
+          const res = await fetch('/keranjang/tambah', {
+            method: 'POST',
+            headers: {
+              'Accept': 'application/json',
+              'Content-Type': 'application/x-www-form-urlencoded',
+              'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: urlEncoded
+          });
+
+          const data = await res.json();
+          if (data.success) {
+            showFloatingCartModal(data.product, data.quantityAdded, data.cartCount);
+          } else {
+            alert(data.message || 'Gagal menambahkan produk ke keranjang.');
+          }
+        } catch (err) {
+          console.error(err);
+          // Fallback bila fetch gagal: kirim form biasa, bawa pilihan Ecer/grosir
+          if (e.submitter && e.submitter.name && !form.querySelector(`input[type="hidden"][name="${e.submitter.name}"]`)) {
+            const hidden = document.createElement('input');
+            hidden.type = 'hidden';
+            hidden.name = e.submitter.name;
+            hidden.value = e.submitter.value;
+            form.appendChild(hidden);
+          }
+          form.submit();
+        } finally {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.classList.remove('opacity-75');
+            submitBtn.innerHTML = origText;
+          }
+        }
+      }
+    });
+
+    // Close on Escape key
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeFloatingCartModal();
+      }
+    });
+  });
+</script>
+

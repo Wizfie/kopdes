@@ -1,0 +1,133 @@
+{{!< print}}
+
+<div class="receipt-container">
+  <div class="no-print" style="margin-bottom: 16px; text-align: center;">
+    <button class="btn-print" onclick="window.print()">🖨️ Cetak Struk Sekarang</button>
+    <a href="javascript:window.close()" class="btn-back">Tutup Halaman</a>
+  </div>
+
+  <div class="text-center">
+    <div style="font-size: 16px; font-weight: bold; letter-spacing: 1px;">KOPDES MERAH PUTIH</div>
+    <div style="font-size: 11px;">Koperasi Desa Penyedia Sembako Pokok</div>
+    <div style="font-size: 10px;">Jl. Raya Balai Desa No. 01 • Telp: (021) 8899-7700</div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div style="font-size: 11px; line-height: 1.5;">
+    <div><strong>No. Transaksi :</strong> {{order.order_number}}</div>
+    <div><strong>Waktu         :</strong> {{formatDate order.created_at}}</div>
+    {{#if order.cashier_name}}
+    <div><strong>Kasir         :</strong> {{order.cashier_name}}</div>
+    {{/if}}
+    {{#if order.customer_name}}
+    <div><strong>Pelanggan     :</strong> {{order.customer_name}}{{#if order.customer_phone}} ({{order.customer_phone}}){{/if}}</div>
+    {{else}}
+    <div><strong>Pelanggan     :</strong> Walk-in</div>
+    {{/if}}
+    <div><strong>Tipe Pesanan  :</strong> {{order.order_type}}</div>
+    <div><strong>Status        :</strong> {{order.status}}</div>
+  </div>
+
+  <div class="divider"></div>
+
+  <table>
+    <thead>
+      <tr style="border-bottom: 1px dashed #000;">
+        <th>Item</th>
+        <th class="text-center">Qty</th>
+        <th class="text-right">Harga</th>
+        <th class="text-right">Total</th>
+      </tr>
+    </thead>
+    <tbody>
+      {{#each items}}
+      <tr>
+        <td style="max-width: 140px; word-wrap: break-word;">
+          {{this.product_name_snapshot}}
+          <div style="font-size: 9px; font-weight: bold; letter-spacing: 0.3px;">
+            [{{#if (eq this.fulfillment 'preorder')}}PRE-ORDER{{else}}READY{{/if}} · {{lineStatusLabel this}}]
+          </div>
+        </td>
+        <td class="text-center">{{lineQty this}}</td>
+        <td class="text-right">{{linePrice this}}</td>
+        <td class="text-right">{{formatRupiah this.line_total}}</td>
+      </tr>
+      {{/each}}
+    </tbody>
+  </table>
+
+  {{#if (eq order.order_type 'preorder')}}
+  <div style="font-size: 10px; margin-top: 6px; line-height: 1.4;">
+    Barang <strong>READY</strong> dapat diambil langsung. Barang <strong>PRE-ORDER</strong> diambil saat siap
+    {{#if order.estimated_ready_at}}(estimasi {{formatDateOnly order.estimated_ready_at}}){{/if}} dengan menunjukkan struk ini.
+  </div>
+  {{/if}}
+
+  <div class="divider"></div>
+
+  <div style="font-size: 12px; line-height: 1.6;">
+    <div style="display: flex; justify-content: space-between;">
+      <span>Subtotal:</span>
+      <span>{{formatRupiah order.subtotal}}</span>
+    </div>
+    {{#if order.discount}}
+    <div style="display: flex; justify-content: space-between;">
+      <span>Diskon:</span>
+      <span>{{formatRupiah order.discount}}</span>
+    </div>
+    {{/if}}
+    <div style="display: flex; justify-content: space-between; font-weight: bold; font-size: 14px; margin-top: 4px;">
+      <span>TOTAL AKHIR:</span>
+      <span>{{formatRupiah order.total}}</span>
+    </div>
+
+    <div class="divider"></div>
+
+    <div style="display: flex; justify-content: space-between; font-size: 11px;">
+      <span>Metode Bayar:</span>
+      <span style="text-transform: uppercase;">{{paymentLabel order.payment_method order.payment_channel}}</span>
+    </div>
+    <div style="display: flex; justify-content: space-between; font-size: 11px;">
+      <span>Status Bayar:</span>
+      <span style="font-weight: bold; text-transform: uppercase;">{{order.payment_status}}</span>
+    </div>
+
+    {{#if order.cash_received}}
+    <div style="display: flex; justify-content: space-between; font-size: 11px;">
+      <span>Tunai Diterima:</span>
+      <span>{{formatRupiah order.cash_received}}</span>
+    </div>
+    <div style="display: flex; justify-content: space-between; font-size: 11px; font-weight: bold;">
+      <span>Kembalian:</span>
+      <span>{{formatRupiah order.change_amount}}</span>
+    </div>
+    {{/if}}
+  </div>
+
+  {{#if (eq order.order_type 'preorder')}}
+  <div class="divider"></div>
+  <div style="font-size: 10px; background: #eee; padding: 6px; text-align: center; border-radius: 4px;">
+    <strong>STATUS: PRE-ORDER</strong><br>
+    {{#if order.customer_name}}
+    <strong>Nama Pemesan:</strong> {{order.customer_name}}<br>
+    {{/if}}
+    {{#if order.customer_phone}}
+    <strong>No. WhatsApp:</strong> {{order.customer_phone}}<br>
+    {{/if}}
+    {{#if order.estimated_ready_at}}
+    Estimasi Ketersediaan: {{formatDateOnly order.estimated_ready_at}}<br>
+    {{/if}}
+    <span style="font-size: 9px; color: #555;">Tunjukkan struk ini saat pengambilan barang di toko.</span>
+  </div>
+  {{/if}}
+
+  <div class="divider"></div>
+
+  <div class="text-center" style="font-size: 10px; margin-top: 12px;">
+    Terima kasih telah berbelanja di<br>
+    <strong>Kopdes Merah Putih</strong><br>
+    Sembako Pokok Warga Desa Mandiri
+  </div>
+</div>
+

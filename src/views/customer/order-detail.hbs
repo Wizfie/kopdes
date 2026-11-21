@@ -1,0 +1,228 @@
+<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+  <!-- Nav header -->
+  <div class="flex items-center justify-between mb-6">
+    <a href="/pesanan-saya"
+      class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-red-600 transition">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+      </svg>
+      Kembali ke Daftar Pesanan
+    </a>
+
+    <button onclick="window.print()"
+      class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-bold shadow-sm transition">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+          d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+      </svg>
+      Cetak Struk Digital
+    </button>
+  </div>
+
+  <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-10 space-y-8">
+    <!-- Header: Order Number & Badges -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-6 border-b border-slate-100 gap-4">
+      <div>
+        <div class="flex items-center gap-2 mb-1">
+          <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">STRUK DIGITAL</span>
+          {{{typeBadge order.order_type}}}
+        </div>
+        <h1 class="text-2xl font-black text-slate-900 font-mono tracking-tight">{{order.order_number}}</h1>
+        <div class="text-xs text-slate-500 mt-1">Tanggal Pesan: {{formatDate order.created_at}}</div>
+      </div>
+
+      <div class="flex flex-col sm:items-end gap-1.5">
+        <div class="flex items-center gap-2">
+          {{{statusBadge order.status}}}
+          {{{paymentBadge order.payment_status}}}
+        </div>
+        {{#if (canPayOnline order.payment_method order.payment_status order.status)}}
+        <a href="/pesanan/{{order.order_number}}/bayar" class="text-xs font-bold text-red-600 hover:underline">
+          Lanjutkan Pembayaran &rarr;
+        </a>
+        {{else if (and (eq order.payment_method 'cash') (eq order.payment_status 'pending'))}}
+        <span class="text-xs font-semibold text-slate-500">Bayar tunai saat mengambil barang di toko</span>
+        {{/if}}
+      </div>
+    </div>
+
+    <!-- Pre-Order Banner if applicable -->
+    {{#if (eq order.order_type 'preorder')}}
+    <div class="p-4 bg-amber-50 border border-amber-300 rounded-2xl flex items-start gap-3">
+      <svg class="w-5 h-5 text-amber-700 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+          d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+      </svg>
+      <div class="flex-1">
+        <div class="text-xs font-bold text-amber-900 uppercase tracking-wider">Informasi Pre-Order</div>
+        <div class="text-sm font-black text-amber-900 mt-0.5">
+          Estimasi Siap Diambil: {{formatDateOnly order.estimated_ready_at}}
+        </div>
+        {{#if order.customer_name}}
+        <div class="text-xs text-amber-950 font-bold mt-1">
+          Pemesan: {{order.customer_name}} {{#if order.customer_phone}}• WA: {{order.customer_phone}}{{/if}}
+        </div>
+        {{/if}}
+        <div class="text-xs text-amber-800 mt-1">
+          Barang sedang disiapkan oleh pihak Kopdes. Saat status berubah menjadi <strong>"Siap diambil"</strong>,
+          silakan datang ke toko untuk pengambilan.
+        </div>
+      </div>
+    </div>
+    {{/if}}
+
+    <!-- Pengambilan bertahap: sebagian barang sudah diambil -->
+    {{#if (eq order.status 'Sebagian diambil')}}
+    <div class="p-4 bg-teal-50 border border-teal-300 rounded-2xl text-xs text-teal-900 leading-relaxed">
+      <strong class="block text-sm">Sebagian barang sudah Anda ambil</strong>
+      Barang berlabel <strong>Ready</strong> sudah diserahkan. Sisa barang <strong>Pre-Order</strong> akan kami kabari
+      saat sudah siap diambil. Tunjukkan struk ini lagi saat mengambil sisanya.
+    </div>
+    {{/if}}
+
+    <!-- Notifikasi Jika Barang Siap Diambil -->
+    {{#if (eq order.status 'Siap diambil')}}
+    <div class="p-5 bg-emerald-50 border-2 border-emerald-500 rounded-2xl flex items-start gap-3.5 shadow-sm">
+      <div
+        class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-xl flex-shrink-0">
+        📦
+      </div>
+      <div>
+        <div class="text-xs font-extrabold text-emerald-800 uppercase tracking-wider">Pemberitahuan Toko</div>
+        <div class="text-base font-black text-emerald-950 mt-0.5">
+          Barang Anda Sudah Siap Diambil di Toko Kopdes!
+        </div>
+        <p class="text-xs text-emerald-800 mt-1 leading-relaxed">
+          Silakan tunjukkan struk digital ini atau sebutkan nomor pesanan <strong
+            class="font-mono">{{order.order_number}}</strong> kepada kasir saat pengambilan barang di toko.
+        </p>
+      </div>
+    </div>
+    {{/if}}
+
+    <!-- Status Keterangan Pembayaran Sukses Masuk -->
+    {{#if (eq order.payment_status 'paid')}}
+    <div class="p-3.5 bg-blue-50 border border-blue-200 rounded-xl flex items-center justify-between text-xs">
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-blue-600"></span>
+        <span class="font-bold text-blue-900">Keterangan: Pembayaran Telah Sukses Masuk & Terverifikasi (Lunas)</span>
+      </div>
+      <span class="text-blue-700 font-mono text-[11px] uppercase">Metode: {{paymentLabel order.payment_method order.payment_channel}}</span>
+    </div>
+    {{/if}}
+
+    <!-- Progress Timeline Tracker -->
+    <div>
+      <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-4">Status Pemenuhan Pesanan</h3>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs">
+        <div
+          class="p-3 rounded-xl border {{#if (or (eq order.status 'Menunggu konfirmasi') (eq order.status 'Diproses') (eq order.status 'Siap diambil') (eq order.status 'Sebagian diambil') (eq order.status 'Selesai'))}}bg-red-50 border-red-300 text-red-700 font-bold{{else}}bg-slate-50 border-slate-200 text-slate-400{{/if}}">
+          1. Menunggu Konfirmasi
+        </div>
+        <div
+          class="p-3 rounded-xl border {{#if (or (eq order.status 'Diproses') (eq order.status 'Siap diambil') (eq order.status 'Sebagian diambil') (eq order.status 'Selesai'))}}bg-red-50 border-red-300 text-red-700 font-bold{{else}}bg-slate-50 border-slate-200 text-slate-400{{/if}}">
+          2. Diproses
+        </div>
+        <div
+          class="p-3 rounded-xl border {{#if (or (eq order.status 'Siap diambil') (eq order.status 'Sebagian diambil') (eq order.status 'Selesai'))}}bg-red-50 border-red-300 text-red-700 font-bold{{else}}bg-slate-50 border-slate-200 text-slate-400{{/if}}">
+          3. Siap Diambil di Toko
+        </div>
+        <div
+          class="p-3 rounded-xl border {{#if (eq order.status 'Selesai')}}bg-emerald-50 border-emerald-300 text-emerald-700 font-bold{{else}}bg-slate-50 border-slate-200 text-slate-400{{/if}}">
+          4. Selesai
+        </div>
+      </div>
+    </div>
+
+    <!-- Items Table -->
+    <div>
+      <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">Daftar Komoditas Dipesan</h3>
+      <div class="border border-slate-200 rounded-xl overflow-hidden">
+        <table class="w-full text-left text-xs">
+          <thead class="bg-slate-50 text-slate-500 font-semibold border-b border-slate-200">
+            <tr>
+              <th class="p-3">Nama Produk</th>
+              <th class="p-3 text-center">Jumlah</th>
+              <th class="p-3 text-right">Harga Satuan</th>
+              <th class="p-3 text-right">Subtotal</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            {{#each items}}
+            <tr>
+              <td class="p-3 font-semibold text-slate-800">
+                {{this.product_name_snapshot}}
+                {{#if this.sku_snapshot}}
+                <span class="block text-[10px] text-slate-400 font-mono">{{this.sku_snapshot}}</span>
+                {{/if}}
+              </td>
+              <td class="p-3 text-center text-slate-600 font-bold">
+                {{lineQty this}}
+                {{#if (eq this.unit_mode 'grosir')}}
+                <span class="block text-[9px] font-black text-emerald-700 uppercase tracking-wider">Grosir</span>
+                {{/if}}
+                <div class="mt-1 flex flex-col items-center gap-0.5">{{> line-badge line=this showStatus=true}}</div>
+              </td>
+              <td class="p-3 text-right text-slate-600">{{linePrice this}}</td>
+              <td class="p-3 text-right font-black text-slate-900">{{formatRupiah this.line_total}}</td>
+            </tr>
+            {{/each}}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Total & Payment Information -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-4 border-t border-slate-100">
+      <div class="text-xs space-y-1 text-slate-600">
+        <div><strong>Metode Pembayaran:</strong> <span>{{paymentLabel order.payment_method order.payment_channel}}</span></div>
+        <div><strong>Status Pembayaran:</strong> <span
+            class="font-bold {{#if (eq order.payment_status 'paid')}}text-emerald-700{{else}}text-amber-700{{/if}} capitalize">{{order.payment_status}}</span>
+        </div>
+        {{#if order.customer_name}}
+        <div><strong>Pemesan:</strong> {{order.customer_name}} ({{order.customer_phone}})</div>
+        {{/if}}
+        {{#if order.cashier_name}}
+        <div><strong>Kasir Bertugas:</strong> {{order.cashier_name}}</div>
+        {{/if}}
+        {{#if order.notes}}
+        <div class="pt-1 text-slate-500 italic">"{{order.notes}}"</div>
+        {{/if}}
+      </div>
+
+      <div class="space-y-1.5 text-xs text-right">
+        <div class="flex justify-between text-slate-600">
+          <span>Subtotal</span>
+          <span class="font-bold text-slate-900">{{formatRupiah order.subtotal}}</span>
+        </div>
+        <div class="flex justify-between text-slate-600">
+          <span>Diskon</span>
+          <span class="font-bold text-slate-900">{{formatRupiah order.discount}}</span>
+        </div>
+        <div class="flex justify-between text-sm font-bold text-slate-900 pt-2 border-t border-slate-200">
+          <span>Total Tagihan</span>
+          <span class="text-xl font-black text-red-600">{{formatRupiah order.total}}</span>
+        </div>
+        {{#if order.cash_received}}
+        <div class="flex justify-between text-slate-600 pt-1 text-[11px]">
+          <span>Tunai Diterima:</span>
+          <span>{{formatRupiah order.cash_received}}</span>
+        </div>
+        <div class="flex justify-between text-slate-600 text-[11px]">
+          <span>Kembalian:</span>
+          <span class="font-bold text-emerald-700">{{formatRupiah order.change_amount}}</span>
+        </div>
+        {{/if}}
+      </div>
+    </div>
+
+    <!-- Pickup Note -->
+    <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200 text-xs text-slate-600 space-y-1">
+      <div class="font-bold text-slate-900">Petunjuk Pengambilan di Toko:</div>
+      <p>1. Datang ke Toko Kopdes Merah Putih saat status pesanan adalah <strong>"Siap diambil"</strong>.</p>
+      <p>2. Tunjukkan nomor pesanan <span class="font-mono font-bold text-slate-900">{{order.order_number}}</span> atau
+        cetak struk digital ini ke kasir.</p>
+      <p>3. Kasir akan memverifikasi barang dan mengonfirmasi pesanan telah Selesai diambil.</p>
+    </div>
+  </div>
+</div>

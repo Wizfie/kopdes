@@ -1,0 +1,75 @@
+<div class="min-h-[80vh] flex flex-col justify-center py-12 sm:px-6 lg:px-8">
+  <div class="sm:mx-auto sm:w-full sm:max-w-md">
+    <div class="flex justify-center">
+      <div class="w-14 h-14 rounded-2xl bg-red-600 flex items-center justify-center text-white font-black text-2xl shadow-md">
+        K
+      </div>
+    </div>
+    <h2 class="mt-4 text-center text-2xl font-extrabold text-slate-900 tracking-tight">
+      Masuk ke Kopdes Merah Putih
+    </h2>
+    <p class="mt-2 text-center text-sm text-slate-600">
+      Atau <a href="/register" class="font-semibold text-red-600 hover:text-red-500">daftar akun pelanggan baru</a>
+    </p>
+  </div>
+
+  <div class="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
+    <div class="bg-white py-8 px-6 shadow-sm border border-slate-200 rounded-2xl sm:px-10">
+      <!-- Demo Fast-Fill Selector -->
+      <div class="mb-6 p-3 bg-red-50 rounded-xl border border-red-200 text-xs">
+        <span class="font-bold text-red-900 block mb-1.5">⚡ Coba Akun Demo Cepat:</span>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="fillDemo('081200000001', 'password123')" class="px-2.5 py-1 bg-white text-slate-800 font-semibold rounded border border-red-300 hover:bg-red-600 hover:text-white transition">
+            Admin
+          </button>
+          <button type="button" onclick="fillDemo('081200000002', 'password123')" class="px-2.5 py-1 bg-white text-slate-800 font-semibold rounded border border-red-300 hover:bg-red-600 hover:text-white transition">
+            Kasir
+          </button>
+          <button type="button" onclick="fillDemo('081200000003', 'password123')" class="px-2.5 py-1 bg-white text-slate-800 font-semibold rounded border border-red-300 hover:bg-red-600 hover:text-white transition">
+            Pelanggan
+          </button>
+        </div>
+      </div>
+
+      <form class="space-y-5" action="/login" method="POST">
+        {{> csrf}}
+        <input type="hidden" name="redirect" value="{{redirect}}">
+
+        <div>
+          <label for="phone" class="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+            Nomor WhatsApp
+          </label>
+          <div class="mt-1">
+            <input id="phone" name="phone" type="tel" required placeholder="Contoh: 081200000001"
+              class="appearance-none block w-full px-3.5 py-2.5 border border-slate-300 rounded-xl shadow-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500 text-sm">
+          </div>
+        </div>
+
+        <div>
+          <label for="password" class="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+            Password
+          </label>
+          <div class="mt-1">
+            <input id="password" name="password" type="password" required placeholder="••••••••"
+              class="appearance-none block w-full px-3.5 py-2.5 border border-slate-300 rounded-xl shadow-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500 text-sm">
+          </div>
+        </div>
+
+        <div>
+          <button type="submit"
+            class="w-full flex justify-center py-2.5 px-4 border border-transparent rounded-xl shadow-sm text-sm font-bold text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition">
+            Masuk Sekarang
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+  function fillDemo(phone, pass) {
+    document.getElementById('phone').value = phone;
+    document.getElementById('password').value = pass;
+  }
+</script>
+

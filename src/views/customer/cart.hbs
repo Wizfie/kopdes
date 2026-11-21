@@ -1,0 +1,146 @@
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+  <div class="mb-6">
+    <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Keranjang Belanja</h1>
+    <p class="text-xs text-slate-500 mt-1">Periksa kembali daftar kebutuhan sembako sebelum melanjutkan pemesanan.</p>
+  </div>
+
+  {{#if items.length}}
+    <!-- Pre-order Alert Banner if cart contains out-of-stock items -->
+    {{#if hasPreorder}}
+    <div class="mb-6 p-4 rounded-2xl bg-amber-50 border border-amber-300 flex items-start gap-3">
+      <svg class="w-5 h-5 text-amber-700 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+      </svg>
+      <div class="text-xs text-amber-900">
+        <strong class="font-bold block text-sm">Pesanan Anda Mencakup Item Pre-Order</strong>
+        Sebagian barang stoknya belum cukup. Bagian yang ada stoknya berlabel <strong>Ready</strong> dan bisa diambil lebih dulu;
+        sisanya berlabel <strong>Pre-Order</strong> dengan estimasi siap diambil dalam <strong>4 hari</strong>. Semua tetap dalam satu struk.
+      </div>
+    </div>
+    {{/if}}
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <!-- Items Table -->
+      <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="divide-y divide-slate-100">
+          {{#each items}}
+          <div class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex-1">
+              <div class="flex items-center gap-2 mb-1">
+                <span class="text-[11px] font-mono text-slate-400">{{this.sku}}</span>
+                {{#if (eq this.unit_mode 'grosir')}}
+                  <span class="text-[10px] font-black px-2 py-0.5 rounded bg-emerald-600 text-white uppercase tracking-wider">
+                    Grosir
+                  </span>
+                {{/if}}
+                {{#if this.readyLabel}}
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    Ready {{this.readyLabel}}
+                  </span>
+                {{/if}}
+                {{#if this.preorderLabel}}
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-200">
+                    Pre-Order {{this.preorderLabel}}
+                  </span>
+                {{/if}}
+                <span class="text-[10px] font-medium text-slate-400">Stok toko: {{this.stockLabel}}</span>
+              </div>
+
+              <h3 class="text-sm font-bold text-slate-900">
+                <a href="/produk/{{this.productId}}" class="hover:text-red-600 transition">{{this.name}}</a>
+              </h3>
+              <div class="text-xs text-slate-500 mt-0.5">
+                {{linePrice this}}
+                {{#if (eq this.unit_mode 'grosir')}}
+                <span class="text-slate-400">(isi {{this.bulk_content}} {{this.unit_name}})</span>
+                {{/if}}
+              </div>
+            </div>
+
+            <!-- Quantity & Actions -->
+            <div class="flex items-center justify-between sm:justify-end gap-6">
+              <form action="/keranjang/update" method="POST" class="flex items-center gap-1.5">
+                {{> csrf}}
+                <input type="hidden" name="productId" value="{{this.productId}}">
+                <input type="hidden" name="mode" value="{{this.unit_mode}}">
+                <input type="hidden" name="action" value="update">
+                <input type="number" name="quantity" min="1" max="999" value="{{this.units}}" onchange="this.form.submit()"
+                  class="w-16 px-2.5 py-1.5 border border-slate-300 rounded-lg text-center text-xs font-bold focus:outline-none focus:ring-2 focus:ring-red-500">
+                <span class="text-xs text-slate-500">
+                  {{#if (eq this.unit_mode 'grosir')}}{{this.bulk_unit}}{{else}}{{this.unit_name}}{{/if}}
+                </span>
+              </form>
+
+              <div class="text-right min-w-[100px]">
+                <div class="text-xs text-slate-400 font-medium">Subtotal</div>
+                <div class="text-sm font-black text-slate-900">{{formatRupiah this.line_total}}</div>
+              </div>
+
+              <form action="/keranjang/update" method="POST">
+                {{> csrf}}
+                <input type="hidden" name="productId" value="{{this.productId}}">
+                <input type="hidden" name="mode" value="{{this.unit_mode}}">
+                <input type="hidden" name="action" value="remove">
+                <button type="submit" class="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition" title="Hapus">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                  </svg>
+                </button>
+              </form>
+            </div>
+          </div>
+          {{/each}}
+        </div>
+      </div>
+
+      <!-- Summary Card -->
+      <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+        <h3 class="text-sm font-bold text-slate-900 pb-3 border-b border-slate-100">Ringkasan Belanja</h3>
+
+        <div class="space-y-2 text-xs">
+          <div class="flex justify-between text-slate-600">
+            <span>Total Item</span>
+            <span class="font-bold text-slate-900">{{items.length}} jenis barang</span>
+          </div>
+          <div class="flex justify-between text-slate-600">
+            <span>Tipe Pemesanan</span>
+            <span class="font-bold {{#if hasPreorder}}text-amber-700{{else}}text-emerald-700{{/if}}">
+              {{#if hasPreorder}}Ready + Pre-Order (4 Hari){{else}}Reguler Siap Ambil{{/if}}
+            </span>
+          </div>
+          <div class="flex justify-between text-slate-600 pt-2 border-t border-slate-100">
+            <span class="text-sm font-bold text-slate-900">Total Tagihan</span>
+            <span class="text-lg font-black text-red-600">{{formatRupiah subtotal}}</span>
+          </div>
+        </div>
+
+        <div class="pt-2">
+          <a href="/checkout" class="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-bold text-white bg-red-600 hover:bg-red-700 shadow-sm transition">
+            Lanjut ke Checkout
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+            </svg>
+          </a>
+        </div>
+
+        <div class="text-[11px] text-slate-400 text-center">
+          Barang diambil di Toko Kopdes Merah Putih
+        </div>
+      </div>
+    </div>
+  {{else}}
+    <div class="bg-white rounded-2xl border border-slate-200 p-12 text-center max-w-lg mx-auto">
+      <div class="w-16 h-16 mx-auto rounded-full bg-slate-100 flex items-center justify-center text-slate-400 mb-4">
+        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+        </svg>
+      </div>
+      <h3 class="text-base font-bold text-slate-900">Keranjang Anda Masih Kosong</h3>
+      <p class="text-xs text-slate-500 mt-1">Silakan pilih barang sembako dari katalog kami untuk memulai pesanan.</p>
+      <a href="/katalog" class="mt-5 inline-block px-5 py-2.5 bg-red-600 text-white rounded-xl text-xs font-bold hover:bg-red-700 transition">
+        Jelajahi Katalog Sembako
+      </a>
+    </div>
+  {{/if}}
+</div>
+

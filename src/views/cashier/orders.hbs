@@ -1,0 +1,257 @@
+{{!< admin}} <div class="space-y-6">
+  <!-- Title & Filters -->
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-black text-slate-900 tracking-tight">Kelola Pesanan & Pengambilan Toko</h1>
+      <p class="text-xs text-slate-500 mt-1">Verifikasi kedatangan barang pre-order dan konfirmasi penyerahan barang
+        saat pelanggan datang membawa struk.</p>
+    </div>
+  </div>
+
+  {{> alerts}}
+
+  <!-- Quick Pickup Verification Box (Pelanggan Bawa Struk) -->
+  <div
+    class="bg-gradient-to-r from-slate-900 to-slate-800 rounded-2xl p-4 sm:p-5 text-white shadow-md border border-slate-700">
+    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div
+          class="w-10 h-10 rounded-xl bg-red-600/30 border border-red-500/40 text-red-400 flex items-center justify-center text-xl flex-shrink-0">
+          🧾
+        </div>
+        <div>
+          <h2 class="text-sm font-black tracking-tight">Konfirmasi Pengambilan Barang (Pelanggan Bawa Struk)</h2>
+          <p class="text-xs text-slate-400">Ketik atau scan nomor transaksi / struk yang dibawa pelanggan untuk langsung
+            menyelesaikan pengambilan.</p>
+        </div>
+      </div>
+
+      <form action="/kasir/pesanan/konfirmasi-ambil" method="POST" class="flex items-center gap-2 w-full lg:w-auto">
+        {{> csrf}}
+        <input type="text" name="order_number" required placeholder="Contoh: PO-OFF-... atau POS-..."
+          class="px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-500 font-mono font-bold focus:outline-none focus:border-red-500 w-full sm:w-64">
+        <button type="submit"
+          class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-black shadow-sm transition whitespace-nowrap">
+          ✓ Konfirmasi Ambil
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Filter Card -->
+  <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+    <form action="/kasir/pesanan" method="GET" class="flex flex-wrap gap-3 items-center">
+      <div class="relative flex-1 min-w-[200px]">
+        <input type="text" name="search" value="{{search}}" placeholder="Cari no. pesanan, nama/HP pelanggan..."
+          class="w-full pl-9 pr-3 py-2 border border-slate-300 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-red-500">
+        <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor"
+          viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+      </div>
+
+      <select name="status"
+        class="px-3 py-2 border border-slate-300 rounded-xl text-xs font-semibold text-slate-700 bg-white">
+        <option value="">Semua Status</option>
+        <option value="Menunggu konfirmasi" {{#if (eq statusFilter 'Menunggu konfirmasi' )}}selected{{/if}}>Menunggu
+          Konfirmasi</option>
+        <option value="Diproses" {{#if (eq statusFilter 'Diproses' )}}selected{{/if}}>Diproses</option>
+        <option value="Siap diambil" {{#if (eq statusFilter 'Siap diambil' )}}selected{{/if}}>Siap Diambil</option>
+        <option value="Sebagian diambil" {{#if (eq statusFilter 'Sebagian diambil')}}selected{{/if}}>Sebagian Diambil</option>
+        <option value="Selesai" {{#if (eq statusFilter 'Selesai' )}}selected{{/if}}>Selesai</option>
+        <option value="Dibatalkan" {{#if (eq statusFilter 'Dibatalkan' )}}selected{{/if}}>Dibatalkan</option>
+      </select>
+
+      <select name="type"
+        class="px-3 py-2 border border-slate-300 rounded-xl text-xs font-semibold text-slate-700 bg-white">
+        <option value="">Semua Tipe</option>
+        <option value="preorder" {{#if (eq typeFilter 'preorder' )}}selected{{/if}}>Pre-Order</option>
+        <option value="online" {{#if (eq typeFilter 'online' )}}selected{{/if}}>Online</option>
+        <option value="pos" {{#if (eq typeFilter 'pos' )}}selected{{/if}}>POS Walk-in</option>
+      </select>
+
+      <button type="submit"
+        class="px-4 py-2 bg-red-600 text-white rounded-xl text-xs font-bold hover:bg-red-700 transition">
+        Filter
+      </button>
+
+      {{#if (or search statusFilter typeFilter)}}
+      <a href="/kasir/pesanan"
+        class="px-3 py-2 bg-slate-100 text-slate-700 rounded-xl text-xs font-semibold hover:bg-slate-200 transition">
+        Reset
+      </a>
+      {{/if}}
+    </form>
+  </div>
+
+  <!-- Orders Table -->
+  <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-xs">
+        <thead class="bg-slate-50 text-slate-500 font-semibold border-b border-slate-200">
+          <tr>
+            <th class="p-3.5">No. Pesanan / Tgl</th>
+            <th class="p-3.5">Pelanggan</th>
+            <th class="p-3.5">Tipe & Estimasi</th>
+            <th class="p-3.5">Status Pesanan</th>
+            <th class="p-3.5">Pembayaran</th>
+            <th class="p-3.5 text-right">Total</th>
+            <th class="p-3.5 text-center">Update Status</th>
+            <th class="p-3.5 text-center">Aksi</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          {{#each orders}}
+          <tr class="hover:bg-slate-50/50">
+            <td class="p-3.5">
+              <span class="font-mono font-bold text-slate-900 block">{{this.order_number}}</span>
+              <span class="text-[10px] text-slate-400">{{formatDate this.created_at}}</span>
+            </td>
+
+            <td class="p-3.5">
+              {{#if this.customer_name}}
+              <span class="font-bold text-slate-800 block">{{this.customer_name}}</span>
+              <span class="text-[11px] text-slate-500">{{this.customer_phone}}</span>
+              {{else}}
+              <span class="text-slate-400 italic">Pelanggan Walk-in</span>
+              {{/if}}
+            </td>
+
+            <td class="p-3.5">
+              {{{typeBadge this.order_type}}}
+              {{#if (eq this.order_type 'preorder')}}
+              {{#if this.estimated_ready_at}}
+              <div class="text-[11px] text-amber-800 font-bold mt-1">
+                Est: {{formatDateOnly this.estimated_ready_at}}
+              </div>
+              {{/if}}
+              {{/if}}
+            </td>
+
+            <td class="p-3.5">
+              {{{statusBadge this.status}}}
+            </td>
+
+            <td class="p-3.5">
+              {{{paymentBadge this.payment_status}}}
+              <span class="block text-[10px] text-slate-400 capitalize mt-0.5">{{paymentLabel this.payment_method this.payment_channel}}</span>
+              {{#if (and (eq this.payment_method 'midtrans') (eq this.payment_status 'pending'))}}
+              {{#if (neq this.status 'Dibatalkan')}}
+              <form action="/kasir/pesanan/{{this.order_number}}/cek-pembayaran" method="POST" class="mt-1">
+                {{> csrf}}
+                <button type="submit" class="text-[10px] font-bold text-blue-700 hover:underline">↻ Cek Bayar</button>
+              </form>
+              {{/if}}
+              {{/if}}
+            </td>
+
+            <td class="p-3.5 text-right font-black text-slate-900">
+              {{formatRupiah this.total}}
+            </td>
+
+            <!-- Quick Status Workflow -->
+            <td class="p-3.5 text-center">
+              {{#if (neq this.status 'Selesai')}}
+              {{#if (neq this.status 'Dibatalkan')}}
+              <div class="flex flex-col items-center gap-1">
+                {{!-- Pembayaran non-tunai belum lunas: belum boleh diproses --}}
+                {{#if (awaitingPayment this.payment_method this.payment_status)}}
+                <span class="px-2 py-1 rounded-lg bg-amber-50 border border-amber-200 text-[10px] font-bold text-amber-800">⏳ Menunggu pembayaran</span>
+                {{else}}
+                {{#if (eq this.status 'Menunggu konfirmasi')}}
+                <form action="/kasir/pesanan/{{this.id}}/status" method="POST">
+                  {{> csrf}}
+                  <input type="hidden" name="status" value="Diproses">
+                  <button type="submit"
+                    class="px-2.5 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-[11px] font-bold shadow-sm transition">
+                    Proses
+                  </button>
+                </form>
+                {{/if}}
+
+                {{!-- Ada baris pre-order belum siap: "Siap Diambil" memotong stoknya --}}
+                {{#if (gt this.waiting_items 0)}}
+                <form action="/kasir/pesanan/{{this.id}}/status" method="POST">
+                  {{> csrf}}
+                  <input type="hidden" name="status" value="Siap diambil">
+                  <button type="submit"
+                    class="px-2.5 py-1 bg-purple-600 hover:bg-purple-700 text-white rounded-lg text-[11px] font-bold shadow-sm transition">
+                    Siap Diambil
+                  </button>
+                </form>
+                {{else if (eq this.status 'Diproses')}}
+                <form action="/kasir/pesanan/{{this.id}}/status" method="POST">
+                  {{> csrf}}
+                  <input type="hidden" name="status" value="Siap diambil">
+                  <button type="submit"
+                    class="px-2.5 py-1 bg-purple-600 hover:bg-purple-700 text-white rounded-lg text-[11px] font-bold shadow-sm transition">
+                    Siap Diambil
+                  </button>
+                </form>
+                {{/if}}
+
+                {{!-- Ada barang yang tersedia & belum diambil: serahkan ke pelanggan --}}
+                {{#if (gt this.ready_unpicked 0)}}
+                <form action="/kasir/pesanan/{{this.id}}/status" method="POST">
+                  {{> csrf}}
+                  <input type="hidden" name="status" value="Selesai">
+                  <button type="submit"
+                    onclick="return confirm('Serahkan barang yang tersedia kepada pelanggan (sudah menunjukkan struk)?')"
+                    class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-[11px] font-bold shadow-sm transition">
+                    ✓ {{#if (gt this.waiting_items 0)}}Serahkan Barang Ready{{else}}Konfirmasi Ambil{{/if}}
+                  </button>
+                </form>
+                {{/if}}
+
+                {{#if (or (gt this.ready_unpicked 0) (gt this.waiting_items 0))}}
+                <span class="text-[10px] text-slate-500">
+                  {{#if (gt this.ready_unpicked 0)}}Siap: {{this.ready_unpicked}}{{/if}}
+                  {{#if (and (gt this.ready_unpicked 0) (gt this.waiting_items 0))}} · {{/if}}
+                  {{#if (gt this.waiting_items 0)}}Pre-order: {{this.waiting_items}}{{/if}}
+                </span>
+                {{/if}}
+
+                {{/if}}
+
+                {{!-- Hanya bisa dibatalkan sebelum diproses kasir --}}
+                {{#if (eq this.status 'Menunggu konfirmasi')}}
+                <form action="/kasir/pesanan/{{this.id}}/status" method="POST">
+                  {{> csrf}}
+                  <input type="hidden" name="status" value="Dibatalkan">
+                  <button type="submit"
+                    onclick="return confirm('Batalkan pesanan #{{this.order_number}}? Stok yang sudah terpotong akan dikembalikan.')"
+                    class="text-[10px] font-bold text-red-600 hover:underline">
+                    Batalkan
+                  </button>
+                </form>
+                {{/if}}
+              </div>
+              {{else}}
+              <span class="text-slate-400 text-[11px] italic">Dibatalkan</span>
+              {{/if}}
+              {{else}}
+              <span class="text-emerald-700 text-[11px] font-bold">✓ Selesai Diambil</span>
+              {{/if}}
+            </td>
+
+            <td class="p-3.5 text-center">
+              <a href="/kasir/pesanan/{{this.order_number}}/struk" target="_blank"
+                class="px-2.5 py-1 rounded border border-slate-300 hover:bg-slate-100 text-slate-700 text-[11px] font-bold transition">
+                Struk
+              </a>
+            </td>
+          </tr>
+          {{else}}
+          <tr>
+            <td colspan="8" class="p-8 text-center text-slate-400">
+              Tidak ada data pesanan yang cocok dengan filter.
+            </td>
+          </tr>
+          {{/each}}
+        </tbody>
+      </table>
+    </div>
+    {{> pagination pagination=pagination}}
+  </div>
+  </div>

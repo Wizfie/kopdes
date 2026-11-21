@@ -1,0 +1,175 @@
+{{!< admin}}
+
+<div class="space-y-8">
+  <!-- Title -->
+  <div>
+    <h1 class="text-2xl font-black text-slate-900 tracking-tight">Manajemen Stok & Mutasi Sembako</h1>
+    <p class="text-xs text-slate-500 mt-1">Pantau ketersediaan stok fisik, lakukan restock dari supplier, dan audit riwayat mutasi.</p>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+    <!-- Left: Restock / Adjust Form -->
+    <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+      <div class="border-b border-slate-100 pb-3">
+        <h3 class="text-sm font-bold text-slate-900">Form Penyesuaian & Restock Stok</h3>
+        <p class="text-[11px] text-slate-400 mt-0.5">Semua perubahan stok akan tercatat otomatis di mutasi.</p>
+      </div>
+
+      <form action="/admin/stok/sesuaikan" method="POST" class="space-y-4">
+        {{> csrf}}
+        <div>
+          <label for="product_id" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+            Pilih Produk Sembako <span class="text-red-600">*</span>
+          </label>
+          <select id="product_id" name="product_id" required
+            class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-xs bg-white font-medium focus:outline-none focus:ring-2 focus:ring-red-500">
+            <option value="">-- Pilih Produk --</option>
+            {{#each products}}
+            <option value="{{this.id}}">{{this.name}} (Stok: {{formatStock this.stock this.unit this.bulk_unit this.bulk_content}})</option>
+            {{/each}}
+          </select>
+        </div>
+
+        <div>
+          <label for="movement_type" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+            Jenis Tindakan <span class="text-red-600">*</span>
+          </label>
+          <select id="movement_type" name="movement_type" required
+            class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-xs bg-white font-semibold focus:outline-none focus:ring-2 focus:ring-red-500">
+            <option value="in">➕ Masuk / Restock (+ Jumlah)</option>
+            <option value="out">➖ Keluar / Rusak / Kadaluarsa (- Jumlah)</option>
+            <option value="adjustment">🔄 Penyesuaian Opname Fisik (= Set Jumlah)</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="quantity" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+            Jumlah Kuantitas <span class="text-red-600">*</span>
+          </label>
+          <input type="number" id="quantity" name="quantity" required min="0" placeholder="Contoh: 50"
+            class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-xs font-bold focus:outline-none focus:ring-2 focus:ring-red-500">
+        </div>
+
+        <div>
+          <label for="note" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+            Catatan / Keterangan
+          </label>
+          <input type="text" id="note" name="note" placeholder="Contoh: Pasokan Supplier Beras Desa, Faktur #99"
+            class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-red-500">
+        </div>
+
+        <button type="submit"
+          class="w-full py-2.5 px-4 bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-bold shadow-sm transition">
+          Perbarui Stok Sekarang
+        </button>
+      </form>
+    </div>
+
+    <!-- Right: Current Stock Overview Table -->
+    <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="text-sm font-bold text-slate-900">Ketersediaan Stok Fisik Saat Ini</h3>
+        <span class="text-[11px] text-slate-400">{{products.length}} komoditas</span>
+      </div>
+
+      <div class="overflow-y-auto max-h-96">
+        <table class="w-full text-left text-xs">
+          <thead class="bg-slate-50 text-slate-500 font-semibold border-b border-slate-200 sticky top-0">
+            <tr>
+              <th class="p-3">Nama Produk</th>
+              <th class="p-3">Kategori</th>
+              <th class="p-3 text-right">Harga</th>
+              <th class="p-3 text-center">Stok Fisik</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            {{#each products}}
+            <tr class="hover:bg-slate-50/50">
+              <td class="p-3 font-semibold text-slate-900">
+                {{this.name}}
+                <span class="block text-[10px] text-slate-400 font-mono">{{this.sku}}</span>
+              </td>
+              <td class="p-3 text-slate-600">{{this.category_name}}</td>
+              <td class="p-3 text-right text-slate-700">{{formatRupiah this.price}}</td>
+              <td class="p-3 text-center">
+                {{#if (gt this.stock 5)}}
+                <span class="px-2 py-0.5 rounded text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  {{formatStock this.stock this.unit this.bulk_unit this.bulk_content}}
+                </span>
+                {{else if (gt this.stock 0)}}
+                <span class="px-2 py-0.5 rounded text-xs font-bold bg-amber-50 text-amber-800 border border-amber-300">
+                  {{formatStock this.stock this.unit this.bulk_unit this.bulk_content}} (Menipis)
+                </span>
+                {{else}}
+                <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-red-50 text-red-700 border border-red-300">
+                  0 (Pre-Order)
+                </span>
+                {{/if}}
+              </td>
+            </tr>
+            {{/each}}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom: Stock Movements Log Table -->
+  <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+    <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+      <div>
+        <h3 class="text-sm font-bold text-slate-900">Riwayat Mutasi Stok (Stock Movements)</h3>
+        <p class="text-[11px] text-slate-400">Catatan audit log setiap penambahan, pengurangan, dan penyesuaian stok sistem.</p>
+      </div>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-xs">
+        <thead class="bg-slate-50 text-slate-500 font-semibold border-b border-slate-200">
+          <tr>
+            <th class="p-3.5">Waktu</th>
+            <th class="p-3.5">Produk</th>
+            <th class="p-3.5 text-center">Tipe Mutasi</th>
+            <th class="p-3.5 text-center">Jumlah</th>
+            <th class="p-3.5">Keterangan / Order</th>
+            <th class="p-3.5">Oleh</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          {{#each movements}}
+          <tr class="hover:bg-slate-50/50">
+            <td class="p-3.5 text-slate-500 text-[11px]">{{formatDate this.created_at}}</td>
+            <td class="p-3.5 font-bold text-slate-800">{{this.product_name}}</td>
+            <td class="p-3.5 text-center">
+              {{#if (eq this.movement_type 'in')}}
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">MASUK (IN)</span>
+              {{else if (eq this.movement_type 'out')}}
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-red-100 text-red-800">KELUAR (OUT)</span>
+              {{else if (eq this.movement_type 'adjustment')}}
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-blue-800">OPNAME</span>
+              {{else}}
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800">RETUR</span>
+              {{/if}}
+            </td>
+            <td class="p-3.5 text-center font-black text-slate-900">
+              {{this.quantity}} {{this.unit}}
+            </td>
+            <td class="p-3.5 text-slate-600">
+              {{#if this.order_number}}
+              <span class="font-mono text-red-600 font-bold">#{{this.order_number}}</span> - 
+              {{/if}}
+              {{this.note}}
+            </td>
+            <td class="p-3.5 text-slate-500">{{#if this.user_name}}{{this.user_name}}{{else}}Sistem{{/if}}</td>
+          </tr>
+          {{else}}
+          <tr>
+            <td colspan="6" class="p-6 text-center text-slate-400">Belum ada riwayat mutasi stok.</td>
+          </tr>
+          {{/each}}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+

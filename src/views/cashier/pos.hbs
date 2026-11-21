@@ -1,0 +1,1147 @@
+{{!< admin}}
+
+{{!-- Responsif POS.
+     Jumlah kolom katalog dihitung dari LEBAR AREA KATALOG (container query),
+     bukan lebar viewport. Ini penting karena sidebar (256px) + keranjang ikut
+     memakan tempat; dengan breakpoint viewport, layar 1366px tetap memaksa
+     4 kolom dan kartu jadi sempit. --}}
+<style>
+  .pos-products-area { container-type: inline-size; }
+
+  #posProductGrid {
+    display: grid;
+    gap: 0.6rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: start;
+  }
+  /* ±544px area katalog -> 3 kolom */
+  @container (min-width: 34rem) {
+    #posProductGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.7rem; }
+  }
+  /* ±832px area katalog -> 4 kolom */
+  @container (min-width: 52rem) {
+    #posProductGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; }
+  }
+
+  /* Kartu produk: ringkas pada kolom sempit agar teks tidak terpotong */
+  .pos-product-card { min-width: 0; }
+  .pos-product-card .pos-card-media { height: 4.5rem; }
+  @container (min-width: 34rem) {
+    .pos-product-card .pos-card-media { height: 5.5rem; }
+  }
+
+  /* Panel keranjang sempit: label tombol pembayaran tetap terbaca */
+  #cartPaymentGrid button { line-height: 1.15; }
+
+  /* Optimasi layar laptop dengan tinggi terbatas (height <= 850px):
+     1. Kartu produk dibuat lebih ringkas (gambar max 3.5rem - 4rem) agar 2 baris tidak menghabiskan tinggi
+     2. Komponen keranjang kasir (header, input, checkout) dirapatkan ke ukuran minimum
+     3. List item keranjang kasir mendapat porsi tinggi paling dominan */
+  @media (max-height: 850px) {
+    .pos-product-card { padding: 0.35rem 0.5rem !important; }
+    .pos-product-card .pos-card-media { height: 3.5rem !important; margin-bottom: 0.15rem !important; }
+    .pos-product-card .min-h-\[2rem\] { min-height: 1.6rem !important; font-size: 11px !important; }
+    .pos-product-card .mt-1\.5 { margin-top: 0.2rem !important; margin-bottom: 0.25rem !important; }
+    
+    #cartHeaderSection { padding: 0.4rem 0.65rem !important; }
+    #cartCustomerSection { padding: 0.3rem 0.65rem !important; }
+    #cartCustomerSection input { padding-top: 0.2rem !important; padding-bottom: 0.2rem !important; font-size: 10px !important; }
+    #cartCheckoutSection { padding: 0.4rem 0.65rem !important; }
+    #cartCheckoutSection .space-y-1\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.2rem !important; }
+    #cartPaymentGrid button { padding-top: 0.25rem !important; padding-bottom: 0.25rem !important; }
+    #cashCalcBox input { padding-top: 0.2rem !important; padding-bottom: 0.2rem !important; }
+    #cashCalcBox .quick-cash-row { display: none !important; }
+    #btnSubmitPos { padding-top: 0.4rem !important; padding-bottom: 0.4rem !important; }
+  }
+</style>
+
+{{!-- Halaman POS memakai seluruh area kerja: negatif margin membatalkan padding
+     <main> supaya kolom kanan bisa setinggi layar.
+     - Kolom kiri : pencarian + grid produk, ikut ter-scroll halaman.
+     - Kolom kanan: Keranjang Kasir menempel seperti sidebar, TIDAK ter-scroll;
+       hanya daftar item di dalamnya yang scroll.
+     - Di layar < 1024px keranjang berubah menjadi drawer geser. --}}
+<div class="-m-4 sm:-m-6 lg:-m-8 flex flex-col lg:flex-row lg:h-[calc(100vh-4rem)] lg:overflow-hidden">
+
+  {{!-- Kolom kiri: pencarian + grid produk. `pos-products-area` menjadi
+       container query untuk menentukan jumlah kolom katalog. --}}
+  <div class="pos-products-area flex-1 min-w-0 p-3 sm:p-5 lg:p-6 space-y-4 lg:h-full lg:min-h-0 lg:overflow-y-auto">
+
+  {{!-- Toolbar: pencarian, filter kategori, tombol keranjang (khusus < lg) --}}
+  <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3 sm:p-4">
+    <div class="flex flex-col sm:flex-row gap-2 sm:gap-3">
+      <div class="relative flex-1 min-w-0">
+        <input type="text" id="posSearch" placeholder="Cari nama barang atau SKU..."
+          class="w-full pl-9 pr-4 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+        <svg class="w-4 h-4 text-slate-400 absolute left-3 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+      </div>
+
+      <div class="flex gap-2">
+        <select id="posCategoryFilter" class="flex-1 sm:flex-none min-w-0 px-3 py-2.5 border border-slate-300 rounded-xl text-sm font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white truncate">
+          <option value="">Semua Kategori</option>
+          {{#each categories}}
+          <option value="{{this.id}}">{{this.name}}</option>
+          {{/each}}
+        </select>
+
+        <button type="button" onclick="openCartDrawer()" id="btnOpenCartTop"
+          class="inline-flex lg:hidden items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-sm transition flex-shrink-0">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+          </svg>
+          Keranjang
+          <span id="cartBadgeTop" class="min-w-[1.35rem] px-1.5 py-0.5 rounded-full bg-white/25 text-white text-[11px] font-black text-center">0</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  {{!-- Grid produk: jumlah kolom diatur container query pada <style> di atas. --}}
+  <div id="posProductGrid">
+    {{#each products}}
+    <div role="button" tabindex="0"
+      data-product-id="{{this.id}}"
+      data-name="{{this.name}}"
+      data-sku="{{this.sku}}"
+      data-price="{{this.price}}"
+      data-stock="{{this.stock}}"
+      data-unit="{{this.unit}}"
+      data-category="{{this.category_id}}"
+      data-image="{{this.image_path}}"
+      data-bulk-unit="{{this.bulk_unit}}"
+      data-bulk-content="{{this.bulk_content}}"
+      class="pos-product-card relative text-center p-2 sm:p-3 rounded-2xl border border-slate-200/90 bg-white hover:border-blue-400 hover:shadow-md transition flex flex-col justify-between items-center cursor-pointer">
+
+      {{!-- Kedua keadaan (ada stok / habis) dirender; JS menukar tampilannya saat stok berubah --}}
+      <span class="pos-po-badge {{#if (gt this.stock 0)}}hidden{{/if}} absolute top-1.5 right-1.5 sm:top-2.5 sm:right-2.5 bg-amber-400 text-slate-900 font-extrabold text-[9px] tracking-wider px-1.5 py-0.5 rounded shadow-2xs uppercase z-10">
+        PRE-ORDER
+      </span>
+
+      <div class="w-full flex flex-col items-center">
+        <!-- Product Image -->
+        <div class="pos-card-media w-full flex items-center justify-center p-1 mb-1">
+          {{#if this.image_path}}
+          <img src="{{this.image_path}}" alt="{{this.name}}" class="max-h-full max-w-full object-contain">
+          {{else}}
+          <div class="w-12 h-12 rounded-lg bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-300">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+            </svg>
+          </div>
+          {{/if}}
+        </div>
+
+        <!-- Product Title -->
+        <div class="w-full text-[11px] sm:text-sm font-semibold text-slate-800 text-center leading-snug line-clamp-2 min-h-[2rem] flex items-center justify-center break-words">
+          {{this.name}}
+        </div>
+
+        <!-- Price -->
+        <div class="mt-1 text-[11px] sm:text-sm font-bold text-blue-600 text-center break-words">
+          {{formatRupiah this.price}} <span class="text-[10px] font-medium text-slate-400">/{{this.unit}}</span>
+        </div>
+
+        <!-- Stock Pill -->
+        <div class="mt-1.5 mb-2 max-w-full">
+          <span class="pos-pill-in {{#unless (gt this.stock 0)}}hidden{{/unless}} inline-flex items-center max-w-full px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-bold bg-[#1e7e34] text-white shadow-2xs">
+            <span class="pos-pill-text truncate">Stok: {{formatStock this.stock this.unit this.bulk_unit this.bulk_content}}</span>
+          </span>
+          <span class="pos-pill-out {{#if (gt this.stock 0)}}hidden{{/if}} inline-flex items-center px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-bold bg-[#dc3545] text-white shadow-2xs">
+            Stok: 0 {{this.unit}}
+          </span>
+        </div>
+      </div>
+
+      <!-- Action Buttons: ecer / grosir -->
+      <div class="w-full pt-1">
+        <div class="pos-actions-in {{#unless (gt this.stock 0)}}hidden{{/unless}}">
+          {{#if (gt this.bulk_content 1)}}
+          {{#if this.bulk_unit}}
+          <div class="grid grid-cols-2 gap-1">
+            <span data-mode="ecer" class="pos-add-btn w-full py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-[11px] shadow-2xs transition block text-center">
+              Ecer
+            </span>
+            <span data-mode="grosir" class="pos-add-btn w-full py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] shadow-2xs transition block text-center truncate px-1">
+              {{this.bulk_unit}}
+            </span>
+          </div>
+          <div class="text-[9px] text-slate-400 mt-0.5 text-center truncate">
+            {{formatRupiah (mul this.price this.bulk_content)}} / {{this.bulk_unit}}
+          </div>
+          {{else}}
+          <span data-mode="ecer" class="pos-add-btn w-full py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-2xs transition block text-center">
+            Tambah
+          </span>
+          {{/if}}
+          {{else}}
+          <span data-mode="ecer" class="pos-add-btn w-full py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-2xs transition block text-center">
+            Tambah
+          </span>
+          {{/if}}
+        </div>
+        {{!-- Stok habis: tetap bisa pre-order ecer ATAU grosir --}}
+        <div class="pos-actions-out {{#if (gt this.stock 0)}}hidden{{/if}}">
+          {{#if (and this.bulk_unit (gt this.bulk_content 1))}}
+          <div class="grid grid-cols-2 gap-1">
+            <span data-mode="ecer" class="pos-add-btn w-full py-1.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold text-[11px] shadow-2xs transition block text-center">
+              Ecer
+            </span>
+            <span data-mode="grosir" class="pos-add-btn w-full py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold text-[11px] shadow-2xs transition block text-center truncate px-1">
+              {{this.bulk_unit}}
+            </span>
+          </div>
+          <div class="text-[9px] text-amber-700 font-bold mt-0.5 text-center">Pre-Order</div>
+          {{else}}
+          <span data-mode="ecer" class="pos-add-btn w-full py-1.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold text-xs shadow-2xs transition block text-center">
+            Pre-Order
+          </span>
+          {{/if}}
+        </div>
+      </div>
+    </div>
+    {{/each}}
+  </div>
+
+  {{!-- Catatan kaki supaya grid tidak menempel di dasar layar --}}
+  <p class="text-center text-[11px] text-slate-400 pb-16 lg:pb-0">
+    Tekan kartu produk untuk menambah ke keranjang. Barang stok habis otomatis masuk mode pre-order.
+  </p>
+
+  </div>{{!-- /kolom kiri --}}
+
+  {{!-- Overlay gelap: hanya dipakai saat keranjang berubah jadi drawer di layar kecil --}}
+  <div id="cartDrawerOverlay" onclick="closeCartDrawer()"
+    class="hidden lg:hidden fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-sm"></div>
+
+  {{!-- Keranjang Kasir.
+       - < 1024px : drawer geser selebar layar supaya item tidak mengecil.
+       - >= 1024px: panel kanan permanen seperti sidebar. Menempel penuh setinggi
+         area kerja dan TIDAK ikut ter-scroll; hanya daftar item yang scroll. --}}
+  <aside id="cartDrawer" aria-hidden="false" role="complementary" aria-label="Keranjang Kasir"
+    class="fixed inset-y-0 right-0 z-50 w-full max-w-full bg-white border-l border-slate-200 shadow-2xl flex flex-col translate-x-full transition-transform duration-300 ease-out
+           lg:relative lg:inset-auto lg:z-auto lg:w-[17.5rem] xl:w-[19rem] 2xl:w-[20.5rem] lg:h-full lg:min-h-0 lg:flex-shrink-0 lg:translate-x-0 lg:shadow-none lg:transition-none">
+
+  <!-- Header -->
+  <div id="cartHeaderSection" class="flex-shrink-0 px-3 py-2 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+    <div class="min-w-0">
+      <h2 class="text-xs sm:text-sm font-black text-slate-900 leading-tight">Keranjang Kasir</h2>
+      <span class="text-[10px] text-slate-500" id="cartItemCountText">0 item</span>
+    </div>
+    <div class="flex items-center gap-1 flex-shrink-0">
+      <button type="button" onclick="clearPosCart()" class="text-[10px] font-bold text-slate-400 hover:text-red-600 transition px-1.5 py-0.5">
+        Reset
+      </button>
+      <button type="button" onclick="closeCartDrawer()" class="w-6 h-6 flex items-center justify-center rounded-lg text-slate-400 hover:bg-slate-200 hover:text-slate-700 transition" aria-label="Tutup keranjang">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Customer Walk-in / Pre-order Input -->
+  <div id="cartCustomerSection" class="flex-shrink-0 px-3 py-1.5 bg-slate-50/50 border-b border-slate-100 space-y-1">
+    <div class="flex gap-1.5">
+      <input type="text" id="customerWalkinName" placeholder="Nama Pelanggan (Wajib PO)"
+        class="flex-1 min-w-0 px-2 py-1 bg-white border border-slate-200 rounded-lg text-[11px] focus:outline-none focus:ring-1 focus:ring-red-500">
+      <input type="tel" id="customerWalkinPhone" placeholder="No. WA (Wajib PO)"
+        class="w-28 flex-shrink-0 px-2 py-1 bg-white border border-slate-200 rounded-lg text-[11px] font-mono focus:outline-none focus:ring-1 focus:ring-red-500">
+    </div>
+    <div id="preorderBannerNotice" class="hidden p-1 rounded-lg bg-amber-50 border border-amber-300 text-[10px] text-amber-900 font-medium leading-tight">
+      Ada stok habis: mode <strong>Pre-Order (4 Hari)</strong> aktif. Mohon catat Nama & No. WA pelanggan.
+    </div>
+  </div>
+
+  <!-- Cart Items Scroll List -->
+  <div class="flex-1 min-h-0 overflow-y-auto overscroll-contain p-2 space-y-1.5" id="posCartList">
+    <div class="text-center py-6 text-slate-400 text-xs" id="emptyCartMessage">
+      <svg class="w-6 h-6 mx-auto mb-1 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+      </svg>
+      Pilih produk untuk menambah transaksi
+    </div>
+  </div>
+
+  <!-- Summary & Checkout Area -->
+  <div id="cartCheckoutSection" class="flex-shrink-0 p-2 sm:p-2.5 border-t border-slate-200 bg-slate-50 space-y-1.5">
+    <!-- Total Display -->
+    <div class="flex justify-between items-baseline gap-2">
+      <span class="text-[11px] font-bold text-slate-600 whitespace-nowrap">Total:</span>
+      <span class="text-base sm:text-lg font-black text-slate-900 whitespace-nowrap" id="posTotalDisplay">Rp 0</span>
+    </div>
+
+    <!-- Payment Method -->
+    <div id="cartPaymentGrid" class="grid grid-cols-4 gap-1 text-[10px] font-bold">
+      <button type="button" onclick="selectPaymentMethod('cash')" data-pay-method="cash"
+        class="py-1.5 px-0.5 rounded-lg border border-red-600 bg-red-600 text-white transition text-center truncate">
+        Tunai
+      </button>
+      {{#if onlinePaymentReady}}
+      <button type="button" onclick="selectPaymentMethod('qris')" data-pay-method="qris"
+        class="py-1.5 px-0.5 rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 transition text-center truncate" title="QRIS">
+        QRIS
+      </button>
+      <button type="button" onclick="selectPaymentMethod('transfer')" data-pay-method="transfer"
+        class="py-1.5 px-0.5 rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 transition text-center truncate" title="Transfer Bank (Virtual Account)">
+        Transfer
+      </button>
+      <button type="button" onclick="selectPaymentMethod('ewallet')" data-pay-method="ewallet"
+        class="py-1.5 px-0.5 rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 transition text-center truncate" title="GoPay / ShopeePay">
+        E-Wallet
+      </button>
+      {{/if}}
+    </div>
+    {{#if demoMode}}
+    <div class="grid grid-cols-2 gap-1 text-[10px] font-bold">
+      <button type="button" onclick="selectPaymentMethod('qris_simulasi')" data-pay-method="qris_simulasi"
+        class="py-1.5 px-0.5 rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 transition text-center truncate" title="Mode demo">
+        Simulasi QRIS
+      </button>
+      <button type="button" onclick="selectPaymentMethod('transfer_simulasi')" data-pay-method="transfer_simulasi"
+        class="py-1.5 px-0.5 rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 transition text-center truncate" title="Mode demo">
+        Simulasi Transfer
+      </button>
+    </div>
+    {{/if}}
+
+    <!-- Cash Calculation Box (Shown only for cash) -->
+    <div id="cashCalcBox" class="space-y-1">
+      <div class="flex items-center gap-1.5">
+        <label class="text-[10px] font-bold text-slate-700 w-14 flex-shrink-0">Diterima:</label>
+        <div class="relative flex-1 min-w-0">
+          <span class="absolute left-2 top-1 text-[11px] text-slate-400 font-bold">Rp</span>
+          <input type="number" inputmode="numeric" id="cashReceivedInput" placeholder="0" min="0" oninput="calculateChange()"
+            class="w-full pl-7 pr-2 py-1 border border-slate-300 rounded-lg text-xs font-bold text-slate-900 focus:outline-none focus:ring-1 focus:ring-red-500">
+        </div>
+      </div>
+
+      <!-- Quick Cash Buttons -->
+      <div class="quick-cash-row flex gap-1 text-[9px] font-bold">
+        <button type="button" onclick="setQuickCash('exact')" class="flex-1 py-1 bg-white border border-slate-200 rounded hover:bg-slate-100 truncate">Pas</button>
+        <button type="button" onclick="setQuickCash(50000)" class="flex-1 py-1 bg-white border border-slate-200 rounded hover:bg-slate-100">50rb</button>
+        <button type="button" onclick="setQuickCash(100000)" class="flex-1 py-1 bg-white border border-slate-200 rounded hover:bg-slate-100">100rb</button>
+      </div>
+
+      <div class="flex justify-between items-baseline text-[11px] pt-1 border-t border-slate-200 gap-2">
+        <span class="font-bold text-slate-600 whitespace-nowrap">Kembalian:</span>
+        <span class="font-black text-emerald-700 text-xs sm:text-sm whitespace-nowrap" id="posChangeDisplay">Rp 0</span>
+      </div>
+    </div>
+
+    <!-- Submit Transaction Button -->
+    <button type="button" onclick="submitPosTransaction()" id="btnSubmitPos" disabled
+      class="w-full py-2 rounded-xl text-xs font-black text-white bg-red-600 hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm transition">
+      Bayar & Selesaikan
+    </button>
+  </div>
+</aside>
+
+</div>{{!-- /wrapper POS --}}
+
+{{!-- Tombol keranjang mengambang untuk layar kecil --}}
+<button type="button" onclick="openCartDrawer()" id="posCartFab"
+  class="lg:hidden fixed bottom-4 right-4 z-30 inline-flex items-center gap-2 pl-3 pr-4 py-2.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-black shadow-xl transition">
+  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+  </svg>
+  Keranjang
+  <span id="cartBadgeFab" class="min-w-[1.35rem] px-1.5 py-0.5 rounded-full bg-white/25 text-white text-[11px] font-black text-center">0</span>
+</button>
+
+<!-- Payment Simulation Modal (QRIS & Transfer) -->
+<div id="paymentSimModal" class="hidden fixed inset-0 z-[60] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+  <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl text-center space-y-4">
+    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold uppercase tracking-wider">
+      <span>⚠️</span> SIMULASI PEMBAYARAN KASIR
+    </div>
+
+    <div>
+      <h3 class="text-base font-black text-slate-900" id="simModalTitle">Simulasi Pembayaran</h3>
+      <p class="text-xs text-slate-500 mt-0.5">Tunjukkan ke pelanggan untuk menyelesaikan pembayaran</p>
+    </div>
+
+    <!-- Amount Card -->
+    <div class="p-3 bg-slate-50 rounded-2xl border border-slate-200">
+      <span class="text-[11px] text-slate-400 block font-medium">Total Tagihan:</span>
+      <div class="text-2xl font-black text-red-600 mt-0.5" id="simModalTotal">
+        Rp 0
+      </div>
+    </div>
+
+    <!-- Content QRIS -->
+    <div id="simQrisBox" class="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-3">
+      <div class="text-xs font-bold uppercase tracking-wider text-slate-700">QRIS Toko Koperasi</div>
+      <div class="w-40 h-40 mx-auto bg-white p-2.5 rounded-xl border border-slate-300 shadow-inner flex flex-col items-center justify-center">
+        <svg class="w-32 h-32 text-slate-800" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M3 3h8v8H3V3zm2 2v4h4V5H5zm8-2h8v8h-8V3zm2 2v4h4V5h-4zM3 13h8v8H3v-8zm2 2v4h4v-4H5zm13-2h3v2h-3v-2zm-3 0h2v3h-2v-3zm3 3h3v5h-2v-3h-1v-2zm-5 2h3v2h-3v-2zm2 2h3v2h-3v-2z" />
+        </svg>
+        <span class="text-[9px] text-slate-500 font-mono font-bold mt-1">KOPDES MERAH PUTIH</span>
+      </div>
+      <div class="text-[10px] text-slate-600 bg-white p-2 rounded-xl border border-slate-200">
+        <div class="font-bold text-slate-800">Scan QRIS menggunakan mobile banking / e-wallet</div>
+      </div>
+    </div>
+
+    <!-- Content Transfer -->
+    <div id="simTransferBox" class="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-2 text-left">
+      <div class="text-xs font-bold uppercase tracking-wider text-slate-700 text-center">Rekening Resmi Koperasi</div>
+      <div class="bg-white p-3 rounded-xl border border-slate-200 space-y-2 text-xs">
+        <div>
+          <div class="text-[10px] text-slate-500">Bank BRI (Kas Koperasi):</div>
+          <div class="font-mono font-black text-slate-900 text-sm tracking-wider">0123-01-000456-50-8</div>
+          <div class="text-[10px] text-slate-600">a.n. KOPDES MERAH PUTIH</div>
+        </div>
+        <div class="pt-2 border-t border-slate-100">
+          <div class="text-[10px] text-slate-500">Bank Mandiri (Kas Toko):</div>
+          <div class="font-mono font-black text-slate-900 text-sm tracking-wider">8801 0812 0000 0003</div>
+          <div class="text-[10px] text-slate-600">a.n. KOPDES MERAH PUTIH</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Simulation Action Buttons -->
+    <div class="space-y-2 pt-1">
+      <button type="button" onclick="confirmSimulationPayment()" id="btnConfirmSim"
+        class="w-full py-2.5 bg-emerald-600 text-white rounded-xl text-xs font-black hover:bg-emerald-700 shadow-md transition flex items-center justify-center gap-1.5">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+        </svg>
+        Konfirmasi Pembayaran Sukses
+      </button>
+      <button type="button" onclick="closePaymentSimModal()"
+        class="w-full py-2 bg-slate-100 text-slate-700 rounded-xl text-xs font-semibold hover:bg-slate-200 transition">
+        Batal / Kembali ke Kasir
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Receipt Modal -->
+<div id="receiptModal" class="hidden fixed inset-0 z-[60] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+  <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl text-center space-y-4">
+    <div class="w-12 h-12 mx-auto rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+      </svg>
+    </div>
+    <div>
+      <h3 class="text-base font-black text-slate-900">Transaksi Berhasil!</h3>
+      <p class="text-xs text-slate-500 mt-0.5" id="modalOrderNumber">POS-XXXXX</p>
+      <p class="hidden mt-2 p-2 rounded-lg bg-amber-50 border border-amber-300 text-[11px] font-bold text-amber-900" id="modalPreorderNote"></p>
+    </div>
+
+    <div class="p-3 bg-slate-50 rounded-xl text-xs space-y-1 text-left">
+      <div class="flex justify-between">
+        <span class="text-slate-500">Total:</span>
+        <span class="font-bold text-slate-900" id="modalTotal">Rp 0</span>
+      </div>
+      <div class="flex justify-between" id="modalChangeRow">
+        <span class="text-slate-500">Kembalian:</span>
+        <span class="font-bold text-emerald-700" id="modalChange">Rp 0</span>
+      </div>
+    </div>
+
+    <div class="space-y-2 pt-2">
+      <a id="btnModalPrint" href="#" target="_blank"
+        class="w-full block py-2.5 bg-red-600 text-white rounded-xl text-xs font-bold hover:bg-red-700 transition">
+        Cetak Struk Transaksi
+      </a>
+      <button type="button" onclick="closeReceiptModal()"
+        class="w-full py-2 bg-slate-100 text-slate-700 rounded-xl text-xs font-semibold hover:bg-slate-200 transition">
+        Transaksi Baru
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  let posCart = [];
+  let selectedMethod = 'cash';
+
+  // 0. Keranjang
+  // - Desktop (>= 1024px): panel kanan permanen, selalu terlihat (bukan drawer).
+  // - Layar kecil: drawer geser dari kanan.
+  const cartDrawer = document.getElementById('cartDrawer');
+  const cartDrawerOverlay = document.getElementById('cartDrawerOverlay');
+  const CART_DESKTOP = window.matchMedia('(min-width: 1024px)');
+
+  function openCartDrawer() {
+    if (!cartDrawer) return;
+    if (CART_DESKTOP.matches) return; // sudah terlihat permanen
+    cartDrawer.classList.remove('translate-x-full');
+    cartDrawer.setAttribute('aria-hidden', 'false');
+    if (cartDrawerOverlay) cartDrawerOverlay.classList.remove('hidden');
+    document.body.classList.add('overflow-hidden');
+  }
+
+  function closeCartDrawer() {
+    if (!cartDrawer) return;
+    if (CART_DESKTOP.matches) return; // jangan sembunyikan panel permanen
+    cartDrawer.classList.add('translate-x-full');
+    cartDrawer.setAttribute('aria-hidden', 'true');
+    if (cartDrawerOverlay) cartDrawerOverlay.classList.add('hidden');
+    document.body.classList.remove('overflow-hidden');
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeCartDrawer();
+  });
+
+  // Saat layar melebar ke desktop, bersihkan sisa state drawer.
+  CART_DESKTOP.addEventListener('change', (e) => {
+    if (e.matches) {
+      if (cartDrawerOverlay) cartDrawerOverlay.classList.add('hidden');
+      document.body.classList.remove('overflow-hidden');
+    }
+  });
+
+  // 1. Filter Products
+  const searchInput = document.getElementById('posSearch');
+  const catFilter = document.getElementById('posCategoryFilter');
+
+  function filterPosProducts() {
+    const q = searchInput.value.toLowerCase().trim();
+    const cat = catFilter.value;
+    const cards = document.querySelectorAll('.pos-product-card');
+
+    cards.forEach(card => {
+      const name = (card.dataset.name || '').toLowerCase();
+      const sku = (card.dataset.sku || '').toLowerCase();
+      const cardCat = card.dataset.category || '';
+
+      const matchQ = !q || name.includes(q) || sku.includes(q);
+      const matchCat = !cat || cardCat === cat;
+
+      if (matchQ && matchCat) {
+        card.style.display = 'flex';
+      } else {
+        card.style.display = 'none';
+      }
+    });
+  }
+
+  searchInput.addEventListener('input', filterPosProducts);
+  catFilter.addEventListener('change', filterPosProducts);
+
+  // 2. Add to Cart
+  // Setiap kartu punya tombol data-mode="ecer" (bawaan) atau "grosir" bila produk
+  // punya satuan besar. Klik mana pun pada kartu dianggap mode ecer agar tetap
+  // cepat dipakai; tombol grosir memilih mode grosir secara eksplisit.
+  document.querySelectorAll('.pos-product-card').forEach(card => {
+    card.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-mode]');
+      const mode = btn ? btn.dataset.mode : 'ecer';
+
+      const bulkContent = parseInt(card.dataset.bulkContent, 10) || 1;
+      const bulkUnit = card.dataset.bulkUnit || '';
+
+      // Mode grosir hanya sah bila produk punya satuan besar.
+      if (mode === 'grosir' && (!bulkUnit || bulkContent <= 1)) {
+        alert('Produk ini tidak memiliki satuan grosir.');
+        return;
+      }
+
+      const maxStock = parseInt(card.dataset.stock, 10) || 0;
+      addToPosCart(
+        parseInt(card.dataset.productId, 10),
+        card.dataset.name,
+        card.dataset.sku,
+        Number(card.dataset.price),
+        maxStock,
+        card.dataset.unit,
+        card.dataset.image,
+        mode,
+        bulkUnit,
+        bulkContent
+      );
+    });
+
+    // Aksesibilitas: kartu bisa diaktifkan dengan keyboard.
+    card.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        card.click();
+      }
+    });
+  });
+
+  // Kuantitas keranjang SELALU disimpan dalam satuan eceran (pcs).
+  // Mode grosir hanya mengubah langkah tambah/kurang sebesar isi per grosir.
+  function addToPosCart(id, name, sku, price, maxStock, unit, image, mode, bulkUnit, bulkContent) {
+    mode = mode === 'grosir' ? 'grosir' : 'ecer';
+    bulkContent = parseInt(bulkContent, 10) || 1;
+    const step = mode === 'grosir' ? bulkContent : 1;
+    const isPo = maxStock <= 0;
+
+    const existing = posCart.find(item => item.productId === id && item.mode === mode);
+    // Stok dibandingkan dengan TOTAL produk ini di keranjang (baris ecer + grosir)
+    const inCart = cartQtyFor(id);
+
+    if (existing) {
+      if (!isPo && inCart + step > maxStock) {
+        alert('Jumlah di keranjang melebihi stok tersedia (' + formatStockJs(maxStock, unit, bulkUnit, bulkContent) + ').');
+        return;
+      }
+      existing.quantity += step;
+    } else {
+      if (!isPo && inCart + step > maxStock) {
+        alert('Stok tidak mencukupi untuk 1 ' + (mode === 'grosir' ? bulkUnit : unit) +
+          '. Tersedia ' + formatStockJs(maxStock, unit, bulkUnit, bulkContent) + '.');
+        return;
+      }
+      posCart.push({
+        productId: id,
+        name: name,
+        sku: sku,
+        price: Number(price),
+        maxStock: maxStock,
+        unit: unit,
+        image: image || '',
+        bulkUnit: bulkUnit || '',
+        bulkContent: bulkContent,
+        mode: mode,
+        step: step,
+        isPreorder: isPo,
+        quantity: step
+      });
+    }
+    renderPosCart();
+    openCartDrawer();
+  }
+
+  // Total pcs satu produk di keranjang (gabungan baris ecer dan grosir)
+  function cartQtyFor(productId) {
+    return posCart
+      .filter(item => item.productId === productId)
+      .reduce((sum, item) => sum + item.quantity, 0);
+  }
+
+  // ---- Sinkron stok kartu produk dengan server ----
+  // Kartu dirender dengan dua keadaan (ada stok / habis); di sini hanya ditukar.
+  function applyCardStock(card, stock) {
+    stock = Math.max(0, parseInt(stock, 10) || 0);
+    card.dataset.stock = String(stock);
+    const inStock = stock > 0;
+    const toggle = (selector, hide) => {
+      const el = card.querySelector(selector);
+      if (el) el.classList.toggle('hidden', hide);
+    };
+    toggle('.pos-po-badge', inStock);
+    toggle('.pos-pill-in', !inStock);
+    toggle('.pos-pill-out', inStock);
+    toggle('.pos-actions-in', !inStock);
+    toggle('.pos-actions-out', inStock);
+    const text = card.querySelector('.pos-pill-text');
+    if (text) {
+      text.textContent = 'Stok: ' + formatStockJs(stock, card.dataset.unit, card.dataset.bulkUnit, card.dataset.bulkContent);
+    }
+  }
+
+  // Ambil stok terbaru: setelah transaksi, saat tab kembali aktif, dan tiap 20 detik
+  // (penjualan kasir lain / pesanan online juga mengubah stok).
+  async function refreshPosStock() {
+    try {
+      const res = await fetch('/kasir/pos/stok', { headers: { Accept: 'application/json' } });
+      if (!res.ok) return;
+      const data = await res.json();
+      const stockMap = new Map((data.stocks || []).map(s => [String(s.id), s.stock]));
+
+      document.querySelectorAll('.pos-product-card').forEach(card => {
+        if (stockMap.has(card.dataset.productId)) applyCardStock(card, stockMap.get(card.dataset.productId));
+      });
+
+      let cartChanged = false;
+      posCart.forEach(item => {
+        const s = stockMap.get(String(item.productId));
+        if (s !== undefined && s !== item.maxStock) {
+          item.maxStock = s;
+          item.isPreorder = s <= 0;
+          cartChanged = true;
+        }
+      });
+      if (cartChanged && posCart.length) renderPosCart();
+    } catch (e) {
+      // koneksi terputus: dicoba lagi pada putaran berikutnya
+    }
+  }
+  setInterval(() => { if (!document.hidden) refreshPosStock(); }, 20000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshPosStock(); });
+
+  // Padanan JS dari helper formatStock (server) agar keterangan stok konsisten.
+  function formatStockJs(stock, unit, bulkUnit, bulkContent) {
+    const total = Math.max(0, parseInt(stock, 10) || 0);
+    const eceranUnit = unit || 'pcs';
+    const content = parseInt(bulkContent, 10) || 1;
+    const bigUnit = bulkUnit || '';
+
+    if (!bigUnit || content <= 1) return total + ' ' + eceranUnit;
+
+    const bulk = Math.floor(total / content);
+    const remainder = total % content;
+    if (bulk === 0) return remainder + ' ' + eceranUnit;
+
+    const bulkPart = bulk + ' ' + bigUnit;
+    return remainder === 0 ? bulkPart : bulkPart + ' ' + remainder + ' ' + eceranUnit;
+  }
+
+
+  // 3. Render Cart
+  // Catatan: empty state di-render ulang setiap kali karena container.innerHTML
+  // akan menghapus elemen lama; menyimpan referensinya menyebabkan null error
+  // pada render kedua (bug "tidak bisa menambah item lain").
+  const EMPTY_CART_HTML = `
+    <div class="text-center py-10 text-slate-400 text-xs" id="emptyCartMessage">
+      <svg class="w-8 h-8 mx-auto mb-2 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+      </svg>
+      Pilih produk untuk menambah ke transaksi
+    </div>
+  `;
+
+  function renderCartBadges(count) {
+    ['cartBadgeTop', 'cartBadgeFab'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = count;
+    });
+  }
+
+  function renderPosCart() {
+    const container = document.getElementById('posCartList');
+    const countText = document.getElementById('cartItemCountText');
+    const totalDisplay = document.getElementById('posTotalDisplay');
+    const btnSubmit = document.getElementById('btnSubmitPos');
+    const poNotice = document.getElementById('preorderBannerNotice');
+
+    if (posCart.length === 0) {
+      container.innerHTML = EMPTY_CART_HTML;
+      countText.textContent = '0 item';
+      totalDisplay.textContent = 'Rp 0';
+      btnSubmit.disabled = true;
+      btnSubmit.textContent = 'Bayar & Selesaikan Transaksi';
+      if (poNotice) poNotice.classList.add('hidden');
+      renderCartBadges(0);
+      calculateChange();
+      return;
+    }
+
+    let total = 0;
+    let itemCount = 0;
+    let rowsHtml = '';
+    let hasPreorder = false;
+
+    posCart.forEach((item, index) => {
+      const lineTotal = item.price * item.quantity;
+      total += lineTotal;
+      itemCount += item.quantity;
+      if (item.isPreorder) hasPreorder = true;
+
+      // Keterangan kuantitas: mode grosir ditampilkan sebagai "1 karung (5 pcs)".
+      let qtyLabel;
+      if (item.mode === 'grosir') {
+        const bulkQty = Math.floor(item.quantity / item.bulkContent);
+        const rest = item.quantity % item.bulkContent;
+        qtyLabel = bulkQty + ' ' + item.bulkUnit + ' (' + item.quantity + ' ' + item.unit + ')';
+        if (rest > 0) qtyLabel += ' +' + rest;
+      } else {
+        qtyLabel = item.quantity + ' ' + item.unit;
+      }
+
+      // Keterangan stok tersedia dalam format grosir + eceran.
+      const stockLabel = formatStockJs(item.maxStock, item.unit, item.bulkUnit, item.bulkContent);
+
+      const unitPriceLabel = item.mode === 'grosir'
+        ? 'Rp ' + (item.price * item.bulkContent).toLocaleString('id-ID') + ' / ' + item.bulkUnit
+        : 'Rp ' + item.price.toLocaleString('id-ID') + ' / ' + item.unit;
+
+      const modeBadge = item.mode === 'grosir'
+        ? '<span class="px-1.5 py-0.2 rounded text-[9px] font-black bg-emerald-100 text-emerald-800 border border-emerald-300">GROSIR</span>'
+        : '';
+
+      rowsHtml += `
+        <div class="p-1.5 sm:p-2 rounded-xl border border-slate-100 bg-white text-xs shadow-2xs" data-item-row="${index}">
+          <div class="flex items-start gap-1.5">
+            <!-- Thumbnail produk -->
+            <div class="w-9 h-9 flex-shrink-0 rounded-lg bg-slate-50 border border-slate-100 overflow-hidden flex items-center justify-center">
+              <img class="item-thumb hidden w-full h-full object-cover" alt="">
+              <svg class="item-thumb-fallback w-4 h-4 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+              </svg>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1 flex-wrap">
+                <span class="item-name font-bold text-slate-800 text-[11px] leading-tight break-words"></span>
+                ${modeBadge}
+                ${item.isPreorder ? '<span class="px-1 py-0.2 rounded text-[8px] font-black bg-amber-100 text-amber-800 border border-amber-300">PRE-ORDER</span>' : ''}
+              </div>
+              <div class="text-[9px] text-slate-400 leading-tight mt-0.5">${unitPriceLabel}</div>
+              <div class="text-[9px] text-slate-400 leading-tight">Stok: ${stockLabel}</div>
+            </div>
+            <button type="button" data-remove="${index}" class="text-slate-300 hover:text-red-600 p-0.5 leading-none text-sm flex-shrink-0" aria-label="Hapus item">&times;</button>
+          </div>
+          <div class="flex items-center justify-between mt-1 gap-1">
+            <div class="flex items-center border border-slate-200 rounded-md overflow-hidden flex-shrink-0">
+              <button type="button" data-qty="-1" data-index="${index}" class="px-2 py-0.5 bg-slate-50 hover:bg-slate-200 active:bg-slate-200 text-slate-700 font-bold text-xs">-</button>
+              <span class="px-1.5 py-0.5 font-bold text-slate-900 min-w-[28px] text-center whitespace-nowrap text-[10px]">${qtyLabel}</span>
+              <button type="button" data-qty="1" data-index="${index}" class="px-2 py-0.5 bg-slate-50 hover:bg-slate-200 active:bg-slate-200 text-slate-700 font-bold text-xs">+</button>
+            </div>
+            <div class="font-bold text-slate-900 whitespace-nowrap text-[11px]">Rp ${lineTotal.toLocaleString('id-ID')}</div>
+          </div>
+        </div>
+      `;
+    });
+
+    container.innerHTML = rowsHtml;
+
+    // Nama produk di-set via textContent agar aman dari karakter kutip/XSS
+    container.querySelectorAll('[data-item-row]').forEach(row => {
+      const item = posCart[parseInt(row.dataset.itemRow, 10)];
+      row.querySelector('.item-name').textContent = item.name;
+
+      // Thumbnail: pakai src property, bukan innerHTML
+      const img = row.querySelector('.item-thumb');
+      const fallback = row.querySelector('.item-thumb-fallback');
+      if (item.image) {
+        img.src = item.image;
+        img.alt = item.name;
+        img.classList.remove('hidden');
+        if (fallback) fallback.classList.add('hidden');
+      } else {
+        img.classList.add('hidden');
+        if (fallback) fallback.classList.remove('hidden');
+      }
+    });
+
+    countText.textContent = `${itemCount} item (${posCart.length} jenis)`;
+    totalDisplay.textContent = `Rp ${total.toLocaleString('id-ID')}`;
+    btnSubmit.disabled = false;
+    renderCartBadges(itemCount);
+
+    if (poNotice) {
+      const labels = hasPreorder ? SUBMIT_LABELS_PREORDER : SUBMIT_LABELS;
+      poNotice.classList.toggle('hidden', !hasPreorder);
+      btnSubmit.textContent = labels[selectedMethod] || labels.cash;
+    }
+
+    calculateChange();
+  }
+
+  // Tombol qty (+/-) dan hapus memakai delegasi event agar tidak bergantung
+  // pada inline onclick yang mudah rusak saat render ulang.
+  const cartList = document.getElementById('posCartList');
+  cartList.addEventListener('click', (e) => {
+    const qtyBtn = e.target.closest('[data-qty]');
+    if (qtyBtn) {
+      changePosQty(parseInt(qtyBtn.dataset.index, 10), parseInt(qtyBtn.dataset.qty, 10));
+      return;
+    }
+    const removeBtn = e.target.closest('[data-remove]');
+    if (removeBtn) {
+      removePosItem(parseInt(removeBtn.dataset.remove, 10));
+    }
+  });
+
+  function changePosQty(index, delta) {
+    const item = posCart[index];
+    // Langkah mengikuti mode: 1 pcs untuk ecer, isi per grosir untuk grosir.
+    const step = item.step || 1;
+    const newQty = item.quantity + (delta * step);
+
+    // Total produk ini di keranjang setelah perubahan (baris ecer + grosir)
+    const totalAfter = cartQtyFor(item.productId) - item.quantity + newQty;
+
+    if (newQty <= 0) {
+      posCart.splice(index, 1);
+    } else if (!item.isPreorder && delta > 0 && totalAfter > item.maxStock) {
+      alert('Stok tidak mencukupi. Tersedia ' +
+        formatStockJs(item.maxStock, item.unit, item.bulkUnit, item.bulkContent) + '.');
+      return;
+    } else {
+      item.quantity = newQty;
+    }
+    renderPosCart();
+  }
+
+  function removePosItem(index) {
+    posCart.splice(index, 1);
+    renderPosCart();
+  }
+
+  function clearPosCart() {
+    posCart = [];
+    document.getElementById('cashReceivedInput').value = '';
+    renderPosCart();
+  }
+
+  // 4. Payment Selection & Change Calculation
+  // Pilihan non-tunai (qris / transfer / ewallet) diproses lewat Midtrans Snap
+  // dengan kanal yang dibatasi di server. Simulasi hanya muncul di mode demo.
+  const SIMULATED_METHODS = ['qris_simulasi', 'transfer_simulasi'];
+  const SUBMIT_LABELS = {
+    cash: 'Bayar & Selesaikan Transaksi',
+    qris: 'Tampilkan QRIS',
+    transfer: 'Buat Virtual Account',
+    ewallet: 'Bayar dengan E-Wallet',
+    qris_simulasi: 'Tampilkan Simulasi QRIS',
+    transfer_simulasi: 'Tampilkan Simulasi Transfer'
+  };
+  const SUBMIT_LABELS_PREORDER = {
+    cash: 'Simpan Pre-Order Kasir (Estimasi 4 Hari)',
+    qris: 'QRIS & Catat Pre-Order',
+    transfer: 'Virtual Account & Catat Pre-Order',
+    ewallet: 'E-Wallet & Catat Pre-Order',
+    qris_simulasi: 'Simulasi QRIS & Catat Pre-Order',
+    transfer_simulasi: 'Simulasi Transfer & Catat Pre-Order'
+  };
+  const PAY_BTN_IDLE = 'py-1.5 px-0.5 rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 transition text-center truncate';
+  const PAY_BTN_ACTIVE = 'py-1.5 px-0.5 rounded-lg border border-red-600 bg-red-600 text-white transition text-center truncate';
+
+  function selectPaymentMethod(method) {
+    selectedMethod = method;
+    const cashBox = document.getElementById('cashCalcBox');
+
+    document.querySelectorAll('[data-pay-method]').forEach(btn => {
+      btn.className = btn.dataset.payMethod === method ? PAY_BTN_ACTIVE : PAY_BTN_IDLE;
+    });
+
+    if (method === 'cash') {
+      cashBox.style.display = 'block';
+    } else {
+      cashBox.style.display = 'none';
+      document.getElementById('cashReceivedInput').value = '';
+    }
+    renderPosCart();
+  }
+
+  function getCartTotal() {
+    return posCart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+  }
+
+  function calculateChange() {
+    if (selectedMethod !== 'cash') {
+      document.getElementById('posChangeDisplay').textContent = 'Rp 0';
+      return;
+    }
+    const total = getCartTotal();
+    const received = parseFloat(document.getElementById('cashReceivedInput').value) || 0;
+    const change = received - total;
+    const changeDisplay = document.getElementById('posChangeDisplay');
+
+    if (change >= 0) {
+      changeDisplay.textContent = `Rp ${change.toLocaleString('id-ID')}`;
+      changeDisplay.className = 'font-black text-emerald-700 text-sm';
+    } else {
+      changeDisplay.textContent = `Kurang Rp ${Math.abs(change).toLocaleString('id-ID')}`;
+      changeDisplay.className = 'font-black text-red-600 text-sm';
+    }
+  }
+
+  function setQuickCash(amount) {
+    const total = getCartTotal();
+    if (amount === 'exact') {
+      document.getElementById('cashReceivedInput').value = total;
+    } else {
+      document.getElementById('cashReceivedInput').value = amount;
+    }
+    calculateChange();
+  }
+
+  let pendingPosPayload = null;
+
+  function closePaymentSimModal() {
+    document.getElementById('paymentSimModal').classList.add('hidden');
+    pendingPosPayload = null;
+    const btn = document.getElementById('btnConfirmSim');
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg> Konfirmasi Pembayaran Sukses`;
+    }
+  }
+
+  async function confirmSimulationPayment() {
+    if (!pendingPosPayload) return;
+    const btn = document.getElementById('btnConfirmSim');
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = `Memproses Transaksi...`;
+    }
+    await executePosTransaction(pendingPosPayload);
+    closePaymentSimModal();
+  }
+
+  // 5. Submit Transaction
+  async function submitPosTransaction() {
+    if (posCart.length === 0) return;
+
+    const total = getCartTotal();
+    const cashInput = document.getElementById('cashReceivedInput');
+    const cashReceived = parseFloat(cashInput.value) || 0;
+
+    if (selectedMethod === 'cash' && cashReceived < total) {
+      alert(`Uang tunai diterima (Rp ${cashReceived.toLocaleString('id-ID')}) kurang dari total tagihan (Rp ${total.toLocaleString('id-ID')})!`);
+      cashInput.focus();
+      return;
+    }
+
+    const hasPreorder = posCart.some(i => i.isPreorder);
+    const custName = document.getElementById('customerWalkinName').value.trim();
+    const custPhone = document.getElementById('customerWalkinPhone') ? document.getElementById('customerWalkinPhone').value.trim() : '';
+
+    if (hasPreorder && !custName) {
+      alert('Untuk pesanan Pre-Order, silakan isi Nama Pelanggan.');
+      document.getElementById('customerWalkinName').focus();
+      return;
+    }
+
+    if (hasPreorder && !custPhone) {
+      alert('Untuk pesanan Pre-Order, silakan isi No. WhatsApp Pelanggan agar dapat dihubungi saat pesanan siap diambil.');
+      document.getElementById('customerWalkinPhone').focus();
+      return;
+    }
+
+    const payload = {
+      items: posCart.map(i => ({
+        productId: i.productId,
+        quantity: i.quantity,          // selalu dalam pcs
+        unitMode: i.mode || 'ecer'
+      })),
+      payment_method: selectedMethod,
+      cash_received: selectedMethod === 'cash' ? cashReceived : null,
+      customer_name: custName,
+      customer_phone: custPhone,
+      order_type: hasPreorder ? 'preorder' : 'pos'
+    };
+
+    // Mode demo: tampilkan modal simulasi dulu sebelum transaksi dicatat
+    if (SIMULATED_METHODS.includes(selectedMethod)) {
+      pendingPosPayload = payload;
+      document.getElementById('simModalTotal').textContent = `Rp ${total.toLocaleString('id-ID')}`;
+      const simTitle = document.getElementById('simModalTitle');
+      const qrisBox = document.getElementById('simQrisBox');
+      const transferBox = document.getElementById('simTransferBox');
+
+      if (selectedMethod === 'qris_simulasi') {
+        simTitle.textContent = 'Simulasi Pembayaran QRIS';
+        qrisBox.classList.remove('hidden');
+        transferBox.classList.add('hidden');
+      } else {
+        simTitle.textContent = 'Simulasi Transfer Bank Koperasi';
+        qrisBox.classList.add('hidden');
+        transferBox.classList.remove('hidden');
+      }
+
+      document.getElementById('paymentSimModal').classList.remove('hidden');
+      return;
+    }
+
+    // Jika Tunai langsung eksekusi transaksi
+    await executePosTransaction(payload);
+  }
+
+  // Token CSRF untuk request fetch yang mengubah data
+  const CSRF_TOKEN = (document.querySelector('meta[name="csrf-token"]') || {}).content || '';
+
+  async function executePosTransaction(payload) {
+    try {
+      const res = await fetch('/kasir/pos/transaksi', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-Token': CSRF_TOKEN },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+
+      if (data.success) {
+        // QRIS / Transfer / E-Wallet: buka popup Snap, lalu cek status ke server
+        if (data.snapToken) {
+          if (!window.snap) {
+            alert('Halaman pembayaran gagal dimuat (cek koneksi internet). Transaksi tercatat MENUNGGU PEMBAYARAN di menu Kelola Pesanan.');
+            showPosReceiptModal({ ...data, paymentStatus: 'pending' });
+            return;
+          }
+          const finish = async () => {
+            const paymentStatus = await checkPosPayment(data.orderNumber);
+            showPosReceiptModal({ ...data, paymentStatus });
+          };
+          window.snap.pay(data.snapToken, {
+            onSuccess: finish,
+            onPending: finish,
+            onError: function (result) {
+              alert('Pembayaran gagal: ' + ((result && result.status_message) || 'Terjadi kesalahan'));
+              finish();
+            },
+            onClose: finish
+          });
+          return;
+        }
+
+        showPosReceiptModal(data);
+      } else {
+        alert(data.message || 'Transaksi gagal diproses.');
+      }
+    } catch (err) {
+      console.error(err);
+      alert('Terjadi kesalahan jaringan.');
+    }
+  }
+
+  // Tanya server (yang bertanya ke Midtrans) apakah pembayaran sudah masuk.
+  async function checkPosPayment(orderNumber) {
+    try {
+      const res = await fetch(`/kasir/pesanan/${encodeURIComponent(orderNumber)}/cek-pembayaran`, {
+        method: 'POST',
+        headers: { 'Accept': 'application/json', 'X-CSRF-Token': CSRF_TOKEN }
+      });
+      const result = await res.json();
+      return (result && result.paymentStatus) || 'pending';
+    } catch (e) {
+      return 'pending';
+    }
+  }
+
+  function showPosReceiptModal(data) {
+    // Stok di kartu produk diperbarui tanpa perlu refresh halaman
+    refreshPosStock();
+
+    if (data.paymentStatus === 'pending') {
+      alert(`Pembayaran #${data.orderNumber} BELUM diterima.\nTransaksi tercatat "Menunggu pembayaran". Cek lagi lewat tombol "Cek Bayar" di menu Kelola Pesanan sebelum menyerahkan barang.`);
+    } else if (data.paymentStatus === 'cancelled') {
+      // Keranjang tidak dikosongkan supaya kasir bisa mencoba metode lain
+      alert(`Pembayaran #${data.orderNumber} dibatalkan/kedaluwarsa. Transaksi dibatalkan dan stok dikembalikan.`);
+      return;
+    }
+    document.getElementById('modalOrderNumber').textContent = `Nomor Transaksi: ${data.orderNumber}`;
+
+    // Struk campuran: barang ready dibawa sekarang, sisanya pre-order (lihat label di struk)
+    const poNote = document.getElementById('modalPreorderNote');
+    if (poNote) {
+      if (data.hasPreorder) {
+        poNote.textContent = data.hasReady
+          ? 'Barang READY diserahkan sekarang. Barang PRE-ORDER diambil saat siap (estimasi 4 hari) — lihat label di struk.'
+          : 'Semua barang PRE-ORDER (estimasi 4 hari). Serahkan struk ke pelanggan untuk pengambilan.';
+        poNote.classList.remove('hidden');
+      } else {
+        poNote.classList.add('hidden');
+      }
+    }
+    document.getElementById('modalTotal').textContent = `Rp ${data.total.toLocaleString('id-ID')}`;
+    const changeRow = document.getElementById('modalChangeRow');
+    if (data.changeAmount !== null && data.changeAmount !== undefined) {
+      changeRow.style.display = 'flex';
+      document.getElementById('modalChange').textContent = `Rp ${data.changeAmount.toLocaleString('id-ID')}`;
+    } else {
+      changeRow.style.display = 'none';
+    }
+    document.getElementById('btnModalPrint').href = `/kasir/pesanan/${data.orderNumber}/struk`;
+
+    document.getElementById('receiptModal').classList.remove('hidden');
+    clearPosCart();
+    closeCartDrawer();
+  }
+
+  function closeReceiptModal() {
+    document.getElementById('receiptModal').classList.add('hidden');
+  }
+</script>
+
+<script src="{{snapJsUrl}}" data-client-key="{{clientKey}}"></script>

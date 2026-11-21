@@ -1,0 +1,170 @@
+<div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+  <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-10 shadow-sm text-center space-y-6">
+    {{#if isSimulated}}
+    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold uppercase tracking-wider">
+      ⚠️ MODE PEMBAYARAN SIMULASI (DEMO)
+    </div>
+    {{/if}}
+
+    <div>
+      <h1 class="text-2xl font-black text-slate-900">Selesaikan Pembayaran</h1>
+      <p class="text-xs text-slate-500 mt-1">Nomor Pesanan: <span
+          class="font-mono font-bold text-slate-800">{{order.order_number}}</span></p>
+    </div>
+
+    <!-- Amount Card -->
+    <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200">
+      <span class="text-xs text-slate-400 block font-medium">Total yang harus dibayar</span>
+      <div class="text-3xl font-black text-red-600 mt-0.5">
+        {{formatRupiah order.total}}
+      </div>
+      <div class="text-xs font-bold text-slate-600 mt-1">Metode: {{paymentLabel order.payment_method order.payment_channel}}</div>
+    </div>
+
+    {{#if (eq order.payment_method 'midtrans')}}
+    <!-- Pembayaran online (QRIS / Transfer Bank / E-Wallet) -->
+    <div class="p-6 bg-slate-50 rounded-2xl border border-slate-200 max-w-sm mx-auto space-y-4">
+      {{#if tokenError}}
+      <div class="p-3 bg-red-50 border border-red-200 rounded-xl text-xs text-red-700">{{tokenError}}</div>
+      <a href="/pesanan/{{order.order_number}}/bayar"
+        class="block w-full py-3 px-4 rounded-xl text-sm font-bold text-white bg-slate-700 hover:bg-slate-800 transition">
+        Coba Lagi
+      </a>
+      {{else}}
+      <p class="text-xs text-slate-600 leading-relaxed">
+        {{#if (eq order.payment_channel 'qris')}}
+        Klik tombol di bawah, lalu scan kode QR yang muncul dengan aplikasi m-banking atau e-wallet Anda.
+        {{else if (eq order.payment_channel 'transfer')}}
+        Klik tombol di bawah, pilih bank Anda, lalu transfer ke nomor Virtual Account yang diberikan.
+        {{else if (eq order.payment_channel 'ewallet')}}
+        Klik tombol di bawah, lalu pilih GoPay atau ShopeePay untuk menyelesaikan pembayaran.
+        {{else}}
+        Klik tombol di bawah untuk memilih cara pembayaran.
+        {{/if}}
+      </p>
+
+      <button type="button" id="payButton"
+        class="w-full py-3 px-4 rounded-xl text-sm font-black text-white bg-red-600 hover:bg-red-700 shadow-md transition">
+        Bayar Sekarang &rarr;
+      </button>
+      {{/if}}
+
+      <form action="/pesanan/{{order.order_number}}/cek-pembayaran" method="POST">
+        {{> csrf}}
+        <button type="submit"
+          class="w-full py-2.5 px-4 rounded-xl text-xs font-bold text-slate-700 bg-white border border-slate-300 hover:bg-slate-100 transition">
+          Saya Sudah Bayar, Cek Status
+        </button>
+      </form>
+      <p class="text-[11px] text-slate-400">Status lunas diperbarui otomatis setelah pembayaran diterima.</p>
+    </div>
+
+    {{else if isSimulated}}
+    <!-- Mode demo: hanya aktif bila PAYMENT_DEMO_MODE=true -->
+    <div class="p-6 bg-slate-50 rounded-2xl border border-slate-200 max-w-sm mx-auto space-y-4">
+      {{#if demoMode}}
+      {{#if (eq order.payment_method 'qris_simulasi')}}
+      <div class="w-48 h-48 mx-auto bg-white p-3 rounded-xl border border-slate-300 shadow-inner flex flex-col items-center justify-center">
+        <svg class="w-36 h-36 text-slate-800" fill="currentColor" viewBox="0 0 24 24">
+          <path
+            d="M3 3h8v8H3V3zm2 2v4h4V5H5zm8-2h8v8h-8V3zm2 2v4h4V5h-4zM3 13h8v8H3v-8zm2 2v4h4v-4H5zm13-2h3v2h-3v-2zm-3 0h2v3h-2v-3zm3 3h3v5h-2v-3h-1v-2zm-5 2h3v2h-3v-2zm2 2h3v2h-3v-2z" />
+        </svg>
+        <span class="text-[10px] text-slate-500 font-mono font-bold mt-1">QR SIMULASI</span>
+      </div>
+      {{else}}
+      <div class="bg-white p-3.5 rounded-xl border border-slate-300 text-left">
+        <div class="text-[11px] text-slate-500">Rekening simulasi:</div>
+        <div class="text-base font-mono font-black text-slate-900 tracking-wider">0000-00-000000-00-0</div>
+        <div class="text-[11px] text-slate-400">Bukan rekening sungguhan</div>
+      </div>
+      {{/if}}
+      <p class="text-[11px] text-amber-700 font-medium">
+        Mode demo: tidak ada uang yang berpindah. Klik tombol di bawah untuk menandai pesanan lunas.
+      </p>
+      <form action="/pesanan/{{order.order_number}}/bayar" method="POST">
+        {{> csrf}}
+        <button type="submit"
+          class="w-full py-3 px-4 rounded-xl text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-md transition">
+          ✓ Konfirmasi Pembayaran (Simulasi)
+        </button>
+      </form>
+      {{else}}
+      <p class="text-xs text-slate-600">
+        Metode pembayaran simulasi sudah tidak tersedia. Silakan bayar tunai di kasir saat mengambil pesanan,
+        atau hubungi kasir toko.
+      </p>
+      {{/if}}
+    </div>
+    {{/if}}
+
+    <a href="/pesanan/{{order.order_number}}"
+      class="block text-xs font-semibold text-slate-500 hover:text-slate-800 transition">
+      Lihat Detail Pesanan
+    </a>
+  </div>
+</div>
+
+{{#if (eq order.payment_method 'midtrans')}}
+{{#if order.snap_token}}
+<script src="{{snapJsUrl}}" data-client-key="{{clientKey}}"></script>
+<script>
+  (function () {
+    const orderNumber = {{{json order.order_number}}};
+    const snapToken = {{{json order.snap_token}}};
+    const payBtn = document.getElementById('payButton');
+
+    const detailUrl = '/pesanan/' + encodeURIComponent(orderNumber);
+
+    // Minta server mengecek status langsung ke Midtrans (status lunas tidak
+    // dipercaya dari browser). Mengembalikan 'paid' | 'pending' | 'cancelled' | null.
+    async function checkStatus() {
+      try {
+        const res = await fetch(detailUrl + '/cek-pembayaran', {
+          method: 'POST',
+          headers: {
+            'Accept': 'application/json',
+            'X-CSRF-Token': (document.querySelector('meta[name="csrf-token"]') || {}).content || ''
+          }
+        });
+        const data = await res.json();
+        return data && data.paymentStatus ? data.paymentStatus : null;
+      } catch (e) {
+        return null; // halaman detail akan mengecek ulang
+      }
+    }
+
+    async function checkAndRedirect() {
+      await checkStatus();
+      window.location.href = detailUrl;
+    }
+
+    // Popup ditutup: di Sandbox popup sering tetap menampilkan QR walau simulator
+    // sudah membayar. Cek status; bila sudah lunas/batal, buka detail pesanan.
+    async function onPopupClosed() {
+      const status = await checkStatus();
+      if (status === 'paid' || status === 'cancelled') {
+        window.location.href = detailUrl;
+      }
+      // masih pending: tetap di halaman ini, pelanggan bisa klik "Bayar Sekarang" lagi
+    }
+
+    if (payBtn) {
+      payBtn.addEventListener('click', function () {
+        if (!window.snap) {
+          alert('Halaman pembayaran gagal dimuat. Periksa koneksi internet lalu muat ulang halaman.');
+          return;
+        }
+        window.snap.pay(snapToken, {
+          onSuccess: checkAndRedirect,
+          onPending: checkAndRedirect,
+          onError: function (result) {
+            alert('Pembayaran gagal: ' + ((result && result.status_message) || 'Terjadi kesalahan'));
+          },
+          onClose: onPopupClosed
+        });
+      });
+    }
+  })();
+</script>
+{{/if}}
+{{/if}}

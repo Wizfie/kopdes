@@ -1,0 +1,202 @@
+{{!< admin}}
+
+<div class="max-w-2xl mx-auto space-y-6">
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-black text-slate-900 tracking-tight">Tambah Produk Sembako Baru</h1>
+      <p class="text-xs text-slate-500 mt-1">Masukkan komoditas sembako baru ke database Kopdes.</p>
+    </div>
+    <a href="/admin/produk" class="text-xs font-bold text-slate-600 hover:text-red-600">
+      &larr; Batal & Kembali
+    </a>
+  </div>
+
+  <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+    <form action="/admin/produk/tambah" method="POST" enctype="multipart/form-data" class="space-y-4">
+      {{> csrf}}
+      <div>
+        <label for="image" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+          Foto Produk
+        </label>
+        <input type="file" id="image" name="image" accept="image/jpeg,image/png,image/webp"
+          class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs file:mr-4 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-red-50 file:text-red-700 hover:file:bg-red-100">
+        <span class="text-[10px] text-slate-400 mt-1 block">Format: JPG, PNG, atau WEBP. Maks 2MB.</span>
+      </div>
+
+      <div>
+        <label for="name" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+          Nama Produk <span class="text-red-600">*</span>
+        </label>
+        <input type="text" id="name" name="name" required placeholder="Contoh: Beras Ramos Super 5kg"
+          class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-red-500">
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label for="sku" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+            Kode SKU / Barcode <span class="text-red-600">*</span>
+          </label>
+          <input type="text" id="sku" name="sku" required placeholder="Contoh: SKU-BRS-03"
+            class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm font-mono uppercase focus:outline-none focus:ring-2 focus:ring-red-500">
+        </div>
+
+        <div>
+          <label for="category_id" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+            Kategori
+          </label>
+          <select id="category_id" name="category_id" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-red-500">
+            <option value="">Pilih Kategori...</option>
+            {{#each categories}}
+            <option value="{{this.id}}">{{this.name}}</option>
+            {{/each}}
+          </select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div>
+          <label for="price" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+            Harga Eceran (Rp) <span class="text-red-600">*</span>
+          </label>
+          <input type="number" id="price" name="price" required min="0" step="500" placeholder="72000"
+            class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm font-bold focus:outline-none focus:ring-2 focus:ring-red-500">
+          <span class="text-[10px] text-slate-400 mt-0.5 block">Harga per pcs. Harga grosir dihitung otomatis (harga eceran &times; isi).</span>
+        </div>
+
+        <div>
+          <label for="unit" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+            Satuan Eceran (pcs)
+          </label>
+          <input type="text" id="unit" name="unit" value="pcs" placeholder="pcs / kg / pouch / sak"
+            class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-red-500">
+        </div>
+
+        <div>
+          <label for="stock" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+            Stok Awal (pcs) <span class="text-red-600">*</span>
+          </label>
+          <input type="number" id="stock" name="stock" required min="0" value="0" placeholder="0"
+            class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm font-bold focus:outline-none focus:ring-2 focus:ring-red-500">
+          <span class="text-[10px] text-slate-400 mt-0.5 block">Total pcs. Isi 0 untuk uji coba alur pre-order.</span>
+        </div>
+      </div>
+
+      <div class="rounded-xl border border-slate-200 p-3 sm:p-4 space-y-3">
+        <div class="text-xs font-black text-slate-800 uppercase tracking-wider">Satuan Grosir</div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="bulk_unit" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+              Nama Grosir (opsional)
+            </label>
+            <input type="text" id="bulk_unit" name="bulk_unit" list="bulkUnitOptions" placeholder="karung / dus / kardus / peti"
+              class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-red-500">
+            <datalist id="bulkUnitOptions">
+              <option value="karung"></option>
+              <option value="dus"></option>
+              <option value="kardus"></option>
+              <option value="peti"></option>
+              <option value="ball"></option>
+              <option value="box"></option>
+            </datalist>
+            <span class="text-[10px] text-slate-400 mt-0.5 block">Kosongkan bila produk tidak dijual grosir.</span>
+          </div>
+
+          <div>
+            <label for="bulk_content" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+              Isi per Grosir (pcs)
+            </label>
+            <input type="number" id="bulk_content" name="bulk_content" min="1" value="1" placeholder="5"
+              class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm font-bold focus:outline-none focus:ring-2 focus:ring-red-500">
+            <span class="text-[10px] text-slate-400 mt-0.5 block">Contoh: 1 kardus isi 24 pcs &rarr; isi 24. 1 karung isi 5 pcs &rarr; isi 5.</span>
+          </div>
+        </div>
+
+        {{!-- Pembantu hitung: grosir + sisa pcs -> total pcs pada field stock --}}
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-1">
+          <div>
+            <label for="bulk_qty" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+              Stok Grosir
+            </label>
+            <input type="number" id="bulk_qty" min="0" value="0" placeholder="0"
+              class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm font-bold focus:outline-none focus:ring-2 focus:ring-red-500">
+          </div>
+          <div>
+            <label for="sisa_pcs" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+              Sisa Eceran (pcs)
+            </label>
+            <input type="number" id="sisa_pcs" min="0" value="0" placeholder="0"
+              class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm font-bold focus:outline-none focus:ring-2 focus:ring-red-500">
+          </div>
+          <div class="flex items-end">
+            <div class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700">
+              Total: <span id="stockTotalPreview" class="text-slate-900">0 pcs</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-[11px] text-slate-600 leading-relaxed">
+        <strong class="text-slate-800">Cara kerja stok:</strong> stok disimpan sebagai satu angka total pcs.
+        Contoh: isi karung 5 pcs, stok grosir 2 karung + sisa 3 pcs &rarr; total
+        <span class="font-bold text-slate-900">13 pcs</span>, tampil sebagai
+        <span class="font-bold text-slate-900">"2 karung 3 pcs"</span>. Tidak ada stok terpisah.
+      </div>
+
+      <div>
+        <label for="description" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+          Deskripsi Produk
+        </label>
+        <textarea id="description" name="description" rows="3" placeholder="Informasi kemasan, kualitas, dan petunjuk simpan..."
+          class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-red-500"></textarea>
+      </div>
+
+      <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
+        <a href="/admin/produk" class="px-4 py-2.5 border border-slate-300 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-50 transition">
+          Batal
+        </a>
+        <button type="submit" class="px-5 py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-bold shadow-sm transition">
+          Simpan Produk Baru
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  // Total stok pcs = (stok grosir x isi per grosir) + sisa eceran.
+  // Field inilah yang dikirim ke server; server tetap memvalidasi ulang.
+  (function () {
+    const stockInput = document.getElementById('stock');
+    const bulkQtyInput = document.getElementById('bulk_qty');
+    const sisaInput = document.getElementById('sisa_pcs');
+    const contentInput = document.getElementById('bulk_content');
+    const preview = document.getElementById('stockTotalPreview');
+
+    function toInt(el, fallback) {
+      const n = parseInt(el.value, 10);
+      return Number.isFinite(n) && n > 0 ? n : fallback;
+    }
+
+    function recalc() {
+      const content = toInt(contentInput, 1);
+      const bulkQty = Math.max(0, parseInt(bulkQtyInput.value, 10) || 0);
+      const sisa = Math.max(0, parseInt(sisaInput.value, 10) || 0);
+      const total = bulkQty * content + sisa;
+
+      preview.textContent = total + ' pcs';
+
+      // Hanya menimpa field stok bila admin memakai input grosir.
+      if (bulkQty > 0 || sisa > 0) {
+        stockInput.value = total;
+      }
+    }
+
+    [stockInput, bulkQtyInput, sisaInput, contentInput].forEach(el => {
+      if (el) el.addEventListener('input', recalc);
+    });
+
+    recalc();
+  })();
+</script>
+

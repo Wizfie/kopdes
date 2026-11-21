@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full bg-slate-100">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="{{csrfToken}}">
+  <title>{{title}}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@300;400;500;600;700;800&family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Nunito Sans"', 'sans-serif'],
+            display: ['"Rubik"', 'sans-serif']
+          },
+          colors: {
+            brand: {
+              50: '#fef2f2',
+              100: '#fee2e2',
+              500: '#ef4444',
+              600: '#dc2626',
+              700: '#b91c1c',
+              800: '#991b1b'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Nunito Sans', sans-serif; }
+    h1, h2, h3, h4, h5, h6, .font-display { font-family: 'Rubik', sans-serif; }
+  </style>
+</head>
+<body class="h-full antialiased text-slate-800 bg-slate-100 selection:bg-red-500 selection:text-white">
+  <div class="flex h-screen overflow-hidden">
+    <!-- Desktop Dedicated Sidebar -->
+    <div class="hidden md:flex md:flex-shrink-0 z-20">
+      {{#if (eq currentUser.role 'admin')}}
+        {{> sidebar-admin}}
+      {{else}}
+        {{> sidebar-cashier}}
+      {{/if}}
+    </div>
+
+    <!-- Main Content Area with Header -->
+    <div class="flex flex-col flex-1 w-0 overflow-hidden">
+      <!-- Desktop Dashboard Topbar (Dedicated workspace header) -->
+      <header class="hidden md:flex items-center justify-between h-16 bg-white border-b border-slate-200 px-6 sm:px-8 z-10">
+        <!-- Left: Workspace Context -->
+        <div class="flex items-center gap-3">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-bold uppercase tracking-wider {{#if (eq currentUser.role 'admin')}}bg-red-50 text-red-700 border border-red-200{{else}}bg-slate-100 text-slate-700 border border-slate-200{{/if}}">
+            <span class="w-1.5 h-1.5 rounded-full {{#if (eq currentUser.role 'admin')}}bg-red-600{{else}}bg-emerald-600{{/if}}"></span>
+            {{#if (eq currentUser.role 'admin')}}Panel Admin Kopdes{{else}}Sistem Kasir POS{{/if}}
+          </span>
+          <span class="text-xs text-slate-400 font-medium">Sistem POS Toko Sembako & Pre-Order Desa</span>
+        </div>
+
+        <!-- Right: Actions & User Capsule -->
+        <div class="flex items-center gap-4">
+          {{#if (eq currentUser.role 'cashier')}}
+          <a href="/kasir/pos" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-bold shadow-sm transition">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
+            </svg>
+            Mesin POS Kasir
+          </a>
+          {{/if}}
+
+          <div class="h-4 w-px bg-slate-200"></div>
+
+          <div class="flex items-center gap-2">
+            <div class="w-7 h-7 rounded-full bg-slate-900 text-white flex items-center justify-center font-bold text-xs uppercase">
+              {{currentUser.name.[0]}}
+            </div>
+            <div class="text-left">
+              <span class="text-xs font-bold text-slate-900 block leading-tight">{{currentUser.name}}</span>
+              <span class="text-[10px] text-slate-400 capitalize">{{currentUser.role}}</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Mobile Topbar -->
+      <div class="md:hidden bg-slate-900 text-white px-4 py-2.5">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2 min-w-0">
+            <div class="w-7 h-7 rounded bg-red-600 flex items-center justify-center font-bold text-xs flex-shrink-0">K</div>
+            <span class="font-bold text-sm truncate">Kopdes Merah Putih</span>
+          </div>
+          <form action="/logout" method="POST" class="inline-flex">{{> csrf}}<button type="submit" class="text-red-400 font-semibold text-xs flex-shrink-0">Keluar</button></form>
+        </div>
+        <div class="flex items-center gap-1 mt-2 -mx-1 overflow-x-auto">
+          {{#if (eq currentUser.role 'admin')}}
+            <a href="/admin" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap hover:bg-white/10 {{#if (eq currentPath '/admin')}}bg-white/15 text-red-300{{/if}}">Dashboard</a>
+            <a href="/admin/produk" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap hover:bg-white/10 {{#if (eq currentPath '/admin/produk')}}bg-white/15 text-red-300{{/if}}">Produk</a>
+            <a href="/admin/stok" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap hover:bg-white/10 {{#if (eq currentPath '/admin/stok')}}bg-white/15 text-red-300{{/if}}">Stok</a>
+            <a href="/admin/pesanan" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap hover:bg-white/10 {{#if (eq currentPath '/admin/pesanan')}}bg-white/15 text-red-300{{/if}}">Pesanan</a>
+            <a href="/admin/laporan" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap hover:bg-white/10 {{#if (eq currentPath '/admin/laporan')}}bg-white/15 text-red-300{{/if}}">Laporan</a>
+            <a href="/admin/pengguna" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap hover:bg-white/10 {{#if (eq currentPath '/admin/pengguna')}}bg-white/15 text-red-300{{/if}}">Pengguna</a>
+          {{else}}
+            <a href="/kasir/dashboard" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap hover:bg-white/10 {{#if (eq currentPath '/kasir/dashboard')}}bg-white/15 text-red-300{{/if}}">Dashboard</a>
+            <a href="/kasir/pos" class="px-2.5 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap {{#if (eq currentPath '/kasir/pos')}}bg-red-600 text-white{{else}}hover:bg-white/10{{/if}}">POS</a>
+            <a href="/kasir/pesanan" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap hover:bg-white/10 {{#if (eq currentPath '/kasir/pesanan')}}bg-white/15 text-red-300{{/if}}">Pesanan</a>
+          {{/if}}
+        </div>
+      </div>
+
+      <!-- Floating Notification Container -->
+      {{> alerts}}
+
+      <!-- Page Body (Dedicated Scrollable Workspace) -->
+      <main class="flex-1 relative overflow-y-auto focus:outline-none p-4 sm:p-6 lg:p-8">
+        {{{body}}}
+      </main>
+    </div>
+  </div>
+</body>
+</html>

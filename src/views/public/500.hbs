@@ -1,0 +1,18 @@
+<div class="min-h-[60vh] flex flex-col items-center justify-center px-4 py-16 text-center">
+  <div class="w-16 h-16 rounded-full bg-red-100 text-red-600 flex items-center justify-center font-black text-2xl mb-4">
+    500
+  </div>
+  <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Terjadi Kesalahan Server</h1>
+  <p class="text-sm text-slate-500 max-w-md mt-2">Sistem mengalami kendala tak terduga. Silakan coba kembali sesaat lagi.</p>
+  {{#if error}}
+  <div class="mt-4 p-3 bg-red-50 border border-red-200 rounded-lg text-xs text-red-800 font-mono text-left max-w-lg overflow-x-auto">
+    {{error}}
+  </div>
+  {{/if}}
+  <div class="mt-6">
+    <a href="/" class="px-5 py-2.5 bg-red-600 text-white rounded-xl text-xs font-bold hover:bg-red-700 transition">
+      Kembali ke Beranda
+    </a>
+  </div>
+</div>
+

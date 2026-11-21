@@ -1,0 +1,67 @@
+<!-- Dedicated Cashier Sidebar -->
+<aside
+  class="w-64 bg-slate-950 text-slate-300 flex flex-col flex-shrink-0 min-h-screen border-r border-slate-900 shadow-xl">
+  <!-- Brand Header -->
+  <div class="h-16 flex items-center px-6 border-b border-slate-900 gap-3">
+    <div class="w-8 h-8 rounded-xl bg-red-600 flex items-center justify-center text-white font-black text-sm shadow-md">
+      K
+    </div>
+    <div class="flex flex-col">
+      <div class="text-white font-black text-sm tracking-tight leading-tight">KOPDES</div>
+      <div class="text-[10px] text-emerald-400 font-bold uppercase tracking-wider">Kasir Point of Sale</div>
+    </div>
+  </div>
+
+  <!-- Navigation Menu -->
+  <nav class="flex-1 px-3 py-6 space-y-1 text-xs font-semibold">
+    <div class="px-3 text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-2">Kasir Toko</div>
+
+    <a href="/kasir/dashboard"
+      class="flex items-center gap-3 px-3 py-2.5 rounded-xl {{#if (or (eq currentPath '/kasir') (eq currentPath '/kasir/dashboard'))}}bg-red-600 text-white font-bold shadow-sm{{else}}text-slate-400 hover:bg-slate-900 hover:text-white{{/if}} transition">
+      <svg class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+          d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+      </svg>
+      Dashboard Kasir
+    </a>
+
+    <a href="/kasir/pos"
+      class="flex items-center gap-3 px-3 py-2.5 rounded-xl {{#if (eq currentPath '/kasir/pos')}}bg-red-600 text-white font-bold shadow-sm{{else}}text-slate-400 hover:bg-slate-900 hover:text-white{{/if}} transition">
+      <svg class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+          d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+      </svg>
+      POS Transaksi Kasir
+    </a>
+
+    <a href="/kasir/pesanan"
+      class="flex items-center gap-3 px-3 py-2.5 rounded-xl {{#if (eq currentPath '/kasir/pesanan')}}bg-red-600 text-white font-bold shadow-sm{{else}}text-slate-400 hover:bg-slate-900 hover:text-white{{/if}} transition">
+      <svg class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+          d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+      </svg>
+      Kelola Pesanan & Pickup
+    </a>
+  </nav>
+
+  <!-- User / Logout -->
+  <div class="p-3.5 border-t border-slate-900 bg-slate-900/40 flex items-center justify-between">
+    <div class="flex items-center gap-2.5 truncate">
+      <div
+        class="w-7 h-7 rounded-lg bg-emerald-600/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center font-bold text-xs">
+        {{currentUser.name.[0]}}
+      </div>
+      <div class="truncate">
+        <div class="text-xs font-bold text-white truncate">{{currentUser.name}}</div>
+        <div class="text-[10px] text-slate-400 capitalize">Kasir Bertugas</div>
+      </div>
+    </div>
+    <form action="/logout" method="POST" class="inline-flex">{{> csrf}}<button type="submit" class="p-1.5 text-slate-400 hover:text-red-400 hover:bg-slate-900 rounded-lg transition"
+      title="Logout">
+      <svg class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+          d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+      </svg>
+    </button></form>
+  </div>
+</aside>

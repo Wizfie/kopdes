@@ -1,0 +1,17 @@
+# Dependensi
+node_modules/
+
+# Rahasia & konfigurasi lokal (salin .env.example menjadi .env)
+.env
+.claude/settings.local.json
+
+# Foto produk hasil upload admin = data toko (seperti database), bukan kode.
+# Folder tetap ada lewat .gitkeep.
+public/uploads/products/*
+!public/uploads/products/.gitkeep
+
+# Lain-lain
+.DS_Store
+*.log
+coverage/
+dist/

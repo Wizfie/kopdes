@@ -1,0 +1,81 @@
+<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+    <div>
+      <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Pesanan Saya</h1>
+      <p class="text-xs text-slate-500 mt-1">Pantau status pemrosesan pesanan reguler dan estimasi ketersediaan pre-order.</p>
+    </div>
+    <a href="/katalog" class="px-4 py-2 bg-red-600 text-white rounded-xl text-xs font-bold hover:bg-red-700 transition self-start sm:self-auto">
+      + Belanja Lagi
+    </a>
+  </div>
+
+  {{#if orders.length}}
+  <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+    <div class="divide-y divide-slate-100">
+      {{#each orders}}
+      <div class="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-slate-50/50 transition">
+        <div class="space-y-1.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="font-mono text-xs font-bold text-slate-900">{{this.order_number}}</span>
+            {{{typeBadge this.order_type}}}
+            {{{statusBadge this.status}}}
+            {{{paymentBadge this.payment_status}}}
+          </div>
+
+          <div class="text-xs text-slate-500">
+            Dibuat: {{formatDate this.created_at}} • {{this.item_count}} jenis barang
+          </div>
+
+          {{#if (eq this.status 'Siap diambil')}}
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-100 text-emerald-800 text-xs font-black rounded-lg border border-emerald-300">
+            <span>🎉 Barang SIAP DIAMBIL di toko Kopdes! Tunjukkan struk ke kasir.</span>
+          </div>
+          {{/if}}
+
+          {{#if (eq this.order_type 'preorder')}}
+            {{#if this.estimated_ready_at}}
+            <div class="text-xs text-amber-800 font-semibold flex items-center gap-1.5 mt-1">
+              <span>📅 Estimasi Siap Diambil: <strong>{{formatDateOnly this.estimated_ready_at}}</strong></span>
+            </div>
+            {{/if}}
+          {{/if}}
+        </div>
+
+        <div class="flex items-center justify-between sm:justify-end gap-6 pt-3 sm:pt-0 border-t sm:border-t-0 border-slate-100">
+          <div class="text-left sm:text-right">
+            <span class="text-[11px] text-slate-400 block font-medium">Total Tagihan</span>
+            <span class="text-base font-black text-slate-900">{{formatRupiah this.total}}</span>
+          </div>
+
+          <div class="flex items-center gap-2">
+            {{#if (canPayOnline this.payment_method this.payment_status this.status)}}
+            <a href="/pesanan/{{this.order_number}}/bayar" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">
+              Bayar
+            </a>
+            {{/if}}
+
+            <a href="/pesanan/{{this.order_number}}" class="px-3.5 py-1.5 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs font-bold transition">
+              Detail & Struk
+            </a>
+          </div>
+        </div>
+      </div>
+      {{/each}}
+    </div>
+  </div>
+  {{else}}
+  <div class="bg-white rounded-2xl border border-slate-200 p-12 text-center max-w-lg mx-auto">
+    <div class="w-16 h-16 mx-auto rounded-full bg-slate-100 flex items-center justify-center text-slate-400 mb-4">
+      <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+      </svg>
+    </div>
+    <h3 class="text-base font-bold text-slate-900">Belum Ada Riwayat Pesanan</h3>
+    <p class="text-xs text-slate-500 mt-1">Anda belum pernah melakukan pemesanan di Kopdes Merah Putih.</p>
+    <a href="/katalog" class="mt-5 inline-block px-5 py-2.5 bg-red-600 text-white rounded-xl text-xs font-bold hover:bg-red-700 transition">
+      Mulai Belanja
+    </a>
+  </div>
+  {{/if}}
+</div>
+

@@ -1,0 +1,193 @@
+<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+  <div class="mb-6">
+    <a href="/katalog" class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-red-600 transition">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+      </svg>
+      Kembali ke Katalog
+    </a>
+  </div>
+
+  <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-10 shadow-sm">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
+      <!-- Product Info & Image -->
+      <div class="space-y-4">
+        {{#if product.image_path}}
+        <div class="w-full h-64 bg-slate-100 rounded-2xl overflow-hidden border border-slate-200 shadow-2xs">
+          <img src="{{product.image_path}}" alt="{{product.name}}" class="w-full h-full object-cover">
+        </div>
+        {{/if}}
+
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">
+            {{product.category_name}}
+          </span>
+          <span class="text-xs font-mono text-slate-400">
+            {{product.sku}}
+          </span>
+        </div>
+
+        <h1 class="text-2xl sm:text-3xl font-black text-slate-900 leading-tight">
+          {{product.name}}
+        </h1>
+
+        <div class="pt-2">
+          <span class="text-xs text-slate-400 block font-semibold">Harga resmi</span>
+          <div class="text-3xl font-black text-slate-900 mt-0.5">
+            {{formatRupiah product.price}}
+            <span class="text-sm font-semibold text-slate-500">/ {{product.unit}}</span>
+          </div>
+          {{#if (and product.bulk_unit (gt product.bulk_content 1))}}
+          <div class="text-sm font-bold text-emerald-700 mt-1">
+            {{formatRupiah (mul product.price product.bulk_content)}} / {{product.bulk_unit}}
+            <span class="text-xs font-semibold text-slate-500">(isi {{product.bulk_content}} {{product.unit}})</span>
+          </div>
+          {{/if}}
+        </div>
+
+        <!-- Stock Status Notice -->
+        <div class="pt-2">
+          {{#if (gt product.stock 0)}}
+            <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center gap-3">
+              <svg class="w-5 h-5 text-emerald-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <div>
+                <span class="text-xs font-bold text-emerald-800 block">Stok Tersedia di Toko</span>
+                <span class="text-xs text-emerald-700">Tersisa <strong class="font-extrabold">{{formatStock product.stock product.unit product.bulk_unit product.bulk_content}}</strong> siap diambil langsung.</span>
+              </div>
+            </div>
+          {{else}}
+            <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-300 space-y-1">
+              <div class="flex items-center gap-2 text-amber-800 font-bold text-xs">
+                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+                Stok habis — bisa pre-order
+              </div>
+              <p class="text-xs text-amber-900 leading-relaxed">
+                Stok fisik saat ini 0. Anda tetap dapat melakukan pemesanan (Pre-Order) dengan estimasi siap diambil di toko dalam waktu <strong>4 hari</strong>.
+              </p>
+            </div>
+          {{/if}}
+        </div>
+
+        <div class="pt-4 border-t border-slate-100">
+          <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Deskripsi Produk</h4>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            {{#if product.description}}{{product.description}}{{else}}Komoditas sembako berkualitas dari Kopdes Merah Putih untuk pemenuhan kebutuhan pangan keluarga.{{/if}}
+          </p>
+        </div>
+      </div>
+
+      <!-- Add to Cart Card -->
+      <div class="bg-slate-50 rounded-2xl p-6 border border-slate-200">
+        <h3 class="text-sm font-bold text-slate-900 mb-4">Pesan Produk Ini</h3>
+
+        {{#if (eq currentUser.role 'admin')}}
+        <div class="p-3.5 rounded-xl bg-slate-100 border border-slate-200 text-xs text-slate-600 font-semibold text-center">
+          Mode lihat saja. Akun admin tidak dapat membuat pesanan.
+        </div>
+        {{else}}
+        {{#if (eq currentUser.role 'cashier')}}
+        <div class="p-3.5 rounded-xl bg-slate-100 border border-slate-200 text-xs text-slate-600 font-semibold text-center">
+          Mode lihat saja. Akun kasir tidak dapat membuat pesanan.
+        </div>
+        {{else}}
+        <form action="/keranjang/tambah" method="POST" class="space-y-4">
+          {{> csrf}}
+          <input type="hidden" name="productId" value="{{product.id}}">
+
+          {{#if (and product.bulk_unit (gt product.bulk_content 1))}}
+          <!-- Pilih satuan: ecer (per {{product.unit}}) atau grosir (per {{product.bulk_unit}}) -->
+          <div>
+            <span class="block text-xs font-bold text-slate-700 mb-1">Beli per</span>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="flex flex-col p-3 border border-slate-300 rounded-xl cursor-pointer bg-white transition has-[:checked]:border-blue-600 has-[:checked]:bg-blue-50">
+                <span class="flex items-center gap-2">
+                  <input type="radio" name="mode" value="ecer" checked class="pd-mode text-blue-600 focus:ring-blue-500"
+                    data-unit="{{product.unit}}" data-price="{{product.price}}" data-content="1">
+                  <span class="text-xs font-black text-slate-900">Ecer</span>
+                </span>
+                <span class="text-[11px] text-slate-500 mt-0.5">{{formatRupiah product.price}} / {{product.unit}}</span>
+              </label>
+              <label class="flex flex-col p-3 border border-slate-300 rounded-xl cursor-pointer bg-white transition has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50">
+                <span class="flex items-center gap-2">
+                  <input type="radio" name="mode" value="grosir" class="pd-mode text-emerald-600 focus:ring-emerald-500"
+                    data-unit="{{product.bulk_unit}}" data-price="{{mul product.price product.bulk_content}}" data-content="{{product.bulk_content}}">
+                  <span class="text-xs font-black text-slate-900 capitalize">{{product.bulk_unit}}</span>
+                </span>
+                <span class="text-[11px] text-slate-500 mt-0.5">{{formatRupiah (mul product.price product.bulk_content)}} / {{product.bulk_unit}}</span>
+              </label>
+            </div>
+          </div>
+          {{else}}
+          <input type="hidden" name="mode" value="ecer">
+          {{/if}}
+
+          <div>
+            <label for="quantity" class="block text-xs font-bold text-slate-700 mb-1">Jumlah</label>
+            <div class="flex items-center gap-2">
+              <input type="number" id="quantity" name="quantity" min="1" max="999" value="1"
+                class="w-24 px-3 py-2 border border-slate-300 rounded-xl text-center text-sm font-bold focus:outline-none focus:ring-2 focus:ring-red-500">
+              <span id="pdUnitLabel" class="text-xs text-slate-500 font-medium">{{product.unit}}</span>
+            </div>
+            <p class="text-xs text-slate-600 mt-2">
+              Subtotal: <strong id="pdSubtotal" class="text-slate-900">{{formatRupiah product.price}}</strong>
+              <span id="pdPcsNote" class="text-slate-400"></span>
+            </p>
+          </div>
+
+          <div class="pt-2">
+            <button type="submit"
+              class="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-bold text-white {{#if (gt product.stock 0)}}bg-red-600 hover:bg-red-700{{else}}bg-amber-600 hover:bg-amber-700{{/if}} shadow-sm transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+              </svg>
+              {{#if (gt product.stock 0)}}Tambah ke Keranjang{{else}}Pre-Order Sekarang (4 Hari){{/if}}
+            </button>
+          </div>
+        </form>
+        {{/if}}
+        {{/if}}
+
+        <div class="mt-4 pt-4 border-t border-slate-200 text-[11px] text-slate-500 space-y-1">
+          <p>✓ Pengambilan pesanan langsung di toko Kopdes</p>
+          <p>✓ Struk digital resmi dan validasi kasir</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Perkiraan subtotal saat pelanggan mengganti satuan (ecer / grosir) atau jumlah.
+  // Harga final tetap dihitung ulang oleh server saat checkout.
+  (function () {
+    const qtyInput = document.getElementById('quantity');
+    const unitLabel = document.getElementById('pdUnitLabel');
+    const subtotalEl = document.getElementById('pdSubtotal');
+    const pcsNote = document.getElementById('pdPcsNote');
+    if (!qtyInput || !subtotalEl) return;
+
+    const ecerUnit = {{{json product.unit}}};
+    const basePrice = Number({{{json product.price}}}) || 0;
+
+    function update() {
+      const selected = document.querySelector('.pd-mode:checked');
+      const unit = selected ? selected.dataset.unit : ecerUnit;
+      const price = selected ? Number(selected.dataset.price) : basePrice;
+      const content = selected ? Number(selected.dataset.content) || 1 : 1;
+      const qty = Math.max(1, parseInt(qtyInput.value, 10) || 1);
+
+      unitLabel.textContent = unit;
+      subtotalEl.textContent = 'Rp ' + (price * qty).toLocaleString('id-ID');
+      pcsNote.textContent = content > 1 ? `(= ${qty * content} ${ecerUnit})` : '';
+    }
+
+    document.querySelectorAll('.pd-mode').forEach(r => r.addEventListener('change', update));
+    qtyInput.addEventListener('input', update);
+    update();
+  })();
+</script>
+

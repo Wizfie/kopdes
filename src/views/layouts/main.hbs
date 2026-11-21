@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full bg-slate-50">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="{{csrfToken}}">
+  <title>{{title}}</title>
+  <!-- Google Fonts: Nunito Sans & Rubik -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@300;400;500;600;700;800&family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Nunito Sans"', 'sans-serif'],
+            display: ['"Rubik"', 'sans-serif']
+          },
+          colors: {
+            brand: {
+              50: '#fef2f2',
+              100: '#fee2e2',
+              500: '#ef4444',
+              600: '#dc2626',
+              700: '#b91c1c',
+              800: '#991b1b'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Nunito Sans', sans-serif; }
+    h1, h2, h3, h4, h5, h6, .font-display { font-family: 'Rubik', sans-serif; }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen text-slate-800 antialiased selection:bg-red-500 selection:text-white">
+  {{> navbar}}
+
+  {{#if readyOrdersCount}}
+  <div class="bg-emerald-600 text-white px-4 py-3 shadow-md border-b border-emerald-700 animate-pulse">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm">
+      <div class="flex items-center gap-2.5 font-bold">
+        <span class="p-1 bg-white/20 rounded-md text-base leading-none">📢</span>
+        <span>PEMBERITAHUAN: Ada <span class="underline font-black text-amber-200">{{readyOrdersCount}} pesanan Anda</span> telah SIAP DIAMBIL di toko Kopdes! Silakan bawa struk/nomor pesanan ke kasir.</span>
+      </div>
+      <a href="/pesanan-saya" class="px-3.5 py-1.5 bg-white text-emerald-900 rounded-lg font-black text-xs hover:bg-emerald-50 transition shadow-2xs whitespace-nowrap">
+        Buka Struk Pesanan &rarr;
+      </a>
+    </div>
+  </div>
+  {{/if}}
+
+  {{> alerts}}
+  
+  <main class="flex-grow">
+    {{{body}}}
+  </main>
+
+  {{> floating-cart-modal}}
+  {{> footer}}
+</body>
+</html>
+

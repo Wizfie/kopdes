@@ -1,0 +1,18 @@
+{{!--
+  Badge per baris pesanan: READY / PRE-ORDER (+ status pengambilan bila showStatus).
+  Pakai: {{> line-badge line=this showStatus=true}}
+--}}
+{{#if (eq line.fulfillment 'preorder')}}
+<span class="inline-block px-1.5 py-0.5 rounded text-[9px] font-black uppercase tracking-wider bg-amber-100 text-amber-800 border border-amber-300">Pre-Order</span>
+{{else}}
+<span class="inline-block px-1.5 py-0.5 rounded text-[9px] font-black uppercase tracking-wider bg-emerald-100 text-emerald-800 border border-emerald-300">Ready</span>
+{{/if}}
+{{#if showStatus}}
+{{#if (eq (lineStatusOf line) 'diambil')}}
+<span class="inline-block text-[10px] font-bold text-slate-500">✓ {{lineStatusLabel line}}</span>
+{{else if (eq (lineStatusOf line) 'siap')}}
+<span class="inline-block text-[10px] font-bold text-emerald-700">● {{lineStatusLabel line}}</span>
+{{else}}
+<span class="inline-block text-[10px] font-bold text-amber-700">⏳ {{lineStatusLabel line}}</span>
+{{/if}}
+{{/if}}

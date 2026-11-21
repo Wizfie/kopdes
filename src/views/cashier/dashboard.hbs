@@ -1,0 +1,163 @@
+{{!< admin}}
+
+<div class="space-y-7">
+  <!-- Cashier Operational Shift Banner -->
+  <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-red-700 via-red-600 to-red-800 text-white p-6 sm:p-8 shadow-lg border border-red-800">
+    <!-- Glow element -->
+    <div class="absolute -right-12 -bottom-12 w-56 h-56 bg-white/10 rounded-full filter blur-2xl pointer-events-none"></div>
+
+    <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div class="space-y-1.5">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-white text-xs font-semibold backdrop-blur-xs border border-white/20">
+          <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
+          Shift Kasir Aktif • Siap Melayani Warga
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-white font-display">
+          Kasir Bertugas: {{currentUser.name}}
+        </h1>
+        <p class="text-xs sm:text-sm text-red-100 max-w-lg leading-relaxed">
+          Gunakan modul POS untuk input barang cepat, hitung uang tunai & kembalian, atau proses pengambilan sembako.
+        </p>
+      </div>
+
+      <!-- Hero CTA: Open POS -->
+      <div class="flex items-center gap-3">
+        <a href="/kasir/pos" class="inline-flex items-center gap-2 px-6 py-3.5 bg-white hover:bg-slate-50 text-red-700 rounded-2xl text-sm font-black shadow-lg hover:shadow-xl transition transform hover:-translate-y-0.5">
+          <svg class="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
+          </svg>
+          Buka Mesin POS Kasir
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Metric Cards -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+    <!-- Omzet Hari Ini -->
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-md transition">
+      <div class="flex items-center justify-between text-slate-400 mb-3">
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Omzet Toko Hari Ini</span>
+        <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+      </div>
+      <div class="text-2xl font-black text-slate-900 tracking-tight">{{formatRupiah stats.todayRevenue}}</div>
+      <div class="text-[11px] text-slate-500 mt-2 pt-2 border-t border-slate-100 flex items-center justify-between">
+        <span>Status pembayaran:</span>
+        <span class="font-bold text-emerald-700">Lunas Terverifikasi</span>
+      </div>
+    </div>
+
+    <!-- Transaksi Hari Ini -->
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-md transition">
+      <div class="flex items-center justify-between text-slate-400 mb-3">
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Struk Terjual Hari Ini</span>
+        <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+          </svg>
+        </div>
+      </div>
+      <div class="text-2xl font-black text-slate-900 tracking-tight">{{stats.todayTransactions}} <span class="text-xs font-semibold text-slate-400">Transaksi</span></div>
+      <div class="text-[11px] text-slate-500 mt-2 pt-2 border-t border-slate-100 flex items-center justify-between">
+        <span>Rata-rata layanan:</span>
+        <span class="font-bold text-blue-700">POS & Online</span>
+      </div>
+    </div>
+
+    <!-- Siap Diambil di Toko -->
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-md transition">
+      <div class="flex items-center justify-between text-slate-400 mb-3">
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Siap Diambil di Toko</span>
+        <div class="w-9 h-9 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+          </svg>
+        </div>
+      </div>
+      <div class="text-2xl font-black text-purple-700 tracking-tight">{{stats.readyPickupCount}} <span class="text-xs font-semibold text-slate-400">Pesanan</span></div>
+      <div class="text-[11px] text-slate-500 mt-2 pt-2 border-t border-slate-100 flex items-center justify-between">
+        <span>Menunggu pelanggan:</span>
+        <a href="/kasir/pesanan?status=Siap+diambil" class="font-bold text-purple-700 hover:underline">Verifikasi Pickup &rarr;</a>
+      </div>
+    </div>
+
+    <!-- Pre-Order Berjalan -->
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-md transition">
+      <div class="flex items-center justify-between text-slate-400 mb-3">
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Pre-Order Aktif</span>
+        <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+      </div>
+      <div class="text-2xl font-black text-amber-700 tracking-tight">{{stats.preorderCount}} <span class="text-xs font-semibold text-slate-400">Antrean</span></div>
+      <div class="text-[11px] text-slate-500 mt-2 pt-2 border-t border-slate-100 flex items-center justify-between">
+        <span>Estimasi pengadaan:</span>
+        <span class="font-bold text-amber-800">4 Hari Kalender</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Orders Table -->
+  <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+    <div class="p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+      <div>
+        <h3 class="text-sm font-bold text-slate-900">Aktivitas Transaksi Kasir Terbaru</h3>
+        <p class="text-xs text-slate-400 mt-0.5">5 aktivitas transaksi POS & pesanan terbaru di toko.</p>
+      </div>
+      <a href="/kasir/pesanan" class="text-xs font-bold text-red-600 hover:text-red-700 transition">
+        Lihat Semua Pesanan &rarr;
+      </a>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-xs">
+        <thead class="bg-slate-50 text-slate-500 font-semibold border-b border-slate-200">
+          <tr>
+            <th class="p-3.5">No. Pesanan / Tanggal</th>
+            <th class="p-3.5">Pelanggan</th>
+            <th class="p-3.5">Tipe</th>
+            <th class="p-3.5">Metode Bayar</th>
+            <th class="p-3.5">Status Pesanan</th>
+            <th class="p-3.5 text-right">Total Transaksi</th>
+            <th class="p-3.5 text-center">Struk</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          {{#each recentOrders}}
+          <tr class="hover:bg-slate-50/50 transition">
+            <td class="p-3.5">
+              <span class="font-mono font-bold text-slate-900 block">{{this.order_number}}</span>
+              <span class="text-[10px] text-slate-400">{{formatDate this.created_at}}</span>
+            </td>
+
+            <td class="p-3.5 font-medium text-slate-700">
+              {{#if this.customer_name}}
+              <span class="font-bold text-slate-900">{{this.customer_name}}</span>
+              {{else}}
+              <span class="text-slate-500 italic">Pelanggan Walk-in</span>
+              {{/if}}
+            </td>
+
+            <td class="p-3.5">{{{typeBadge this.order_type}}}</td>
+            <td class="p-3.5 capitalize font-semibold text-slate-700">{{paymentLabel this.payment_method this.payment_channel}}</td>
+            <td class="p-3.5">{{{statusBadge this.status}}}</td>
+            <td class="p-3.5 text-right font-black text-slate-900 text-sm">{{formatRupiah this.total}}</td>
+            <td class="p-3.5 text-center">
+              <a href="/kasir/pesanan/{{this.order_number}}/struk" target="_blank"
+                class="px-2.5 py-1 text-[11px] font-bold rounded-lg border border-slate-300 hover:bg-slate-100 transition">
+                Cetak
+              </a>
+            </td>
+          </tr>
+          {{/each}}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

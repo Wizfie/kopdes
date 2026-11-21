@@ -1,0 +1,128 @@
+{{!< admin}}
+
+<div class="space-y-6">
+  <!-- Title -->
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-black text-slate-900 tracking-tight">Semua Pesanan & Transaksi Toko</h1>
+      <p class="text-xs text-slate-500 mt-1">Daftar menyeluruh transaksi POS walk-in dan pesanan daring pelanggan.</p>
+    </div>
+  </div>
+
+  <!-- Filter -->
+  <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+    <form action="/admin/pesanan" method="GET" class="flex flex-wrap gap-3 items-center">
+      <div class="relative flex-1 min-w-[200px]">
+        <input type="text" name="search" value="{{search}}" placeholder="Cari no. pesanan, pelanggan, kasir..."
+          class="w-full pl-9 pr-3 py-2 border border-slate-300 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-red-500">
+        <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+      </div>
+
+      <select name="status" class="px-3 py-2 border border-slate-300 rounded-xl text-xs font-semibold text-slate-700 bg-white">
+        <option value="">Semua Status</option>
+        <option value="Menunggu konfirmasi" {{#if (eq statusFilter 'Menunggu konfirmasi')}}selected{{/if}}>Menunggu Konfirmasi</option>
+        <option value="Diproses" {{#if (eq statusFilter 'Diproses')}}selected{{/if}}>Diproses</option>
+        <option value="Siap diambil" {{#if (eq statusFilter 'Siap diambil')}}selected{{/if}}>Siap Diambil</option>
+        <option value="Sebagian diambil" {{#if (eq statusFilter 'Sebagian diambil')}}selected{{/if}}>Sebagian Diambil</option>
+        <option value="Selesai" {{#if (eq statusFilter 'Selesai')}}selected{{/if}}>Selesai</option>
+        <option value="Dibatalkan" {{#if (eq statusFilter 'Dibatalkan')}}selected{{/if}}>Dibatalkan</option>
+      </select>
+
+      <select name="type" class="px-3 py-2 border border-slate-300 rounded-xl text-xs font-semibold text-slate-700 bg-white">
+        <option value="">Semua Tipe</option>
+        <option value="preorder" {{#if (eq typeFilter 'preorder')}}selected{{/if}}>Pre-Order</option>
+        <option value="online" {{#if (eq typeFilter 'online')}}selected{{/if}}>Online Reguler</option>
+        <option value="pos" {{#if (eq typeFilter 'pos')}}selected{{/if}}>POS Walk-in</option>
+      </select>
+
+      <button type="submit" class="px-4 py-2 bg-red-600 text-white rounded-xl text-xs font-bold hover:bg-red-700 transition">
+        Filter
+      </button>
+
+      {{#if (or search statusFilter typeFilter)}}
+      <a href="/admin/pesanan" class="px-3 py-2 bg-slate-100 text-slate-700 rounded-xl text-xs font-semibold hover:bg-slate-200 transition">
+        Reset
+      </a>
+      {{/if}}
+    </form>
+  </div>
+
+  <!-- Orders Table -->
+  <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-xs">
+        <thead class="bg-slate-50 text-slate-500 font-semibold border-b border-slate-200">
+          <tr>
+            <th class="p-3.5">No. Pesanan / Tanggal</th>
+            <th class="p-3.5">Pelanggan / Kasir</th>
+            <th class="p-3.5">Tipe & Estimasi</th>
+            <th class="p-3.5">Status Pesanan</th>
+            <th class="p-3.5">Pembayaran</th>
+            <th class="p-3.5 text-right">Total Tagihan</th>
+            <th class="p-3.5 text-center">Aksi</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          {{#each orders}}
+          <tr class="hover:bg-slate-50/50">
+            <td class="p-3.5">
+              <span class="font-mono font-bold text-slate-900 block">{{this.order_number}}</span>
+              <span class="text-[10px] text-slate-400">{{formatDate this.created_at}}</span>
+            </td>
+
+            <td class="p-3.5">
+              {{#if this.customer_name}}
+              <span class="font-bold text-slate-800 block">{{this.customer_name}}</span>
+              <span class="text-[11px] text-slate-400">{{this.customer_phone}}</span>
+              {{else}}
+              <span class="text-slate-500 font-medium">Walk-in {{#if this.cashier_name}}(Kasir: {{this.cashier_name}}){{/if}}</span>
+              {{/if}}
+            </td>
+
+            <td class="p-3.5">
+              {{{typeBadge this.order_type}}}
+              {{#if (eq this.order_type 'preorder')}}
+                {{#if this.estimated_ready_at}}
+                <div class="text-[11px] text-amber-800 font-bold mt-1">
+                  Est: {{formatDateOnly this.estimated_ready_at}}
+                </div>
+                {{/if}}
+              {{/if}}
+            </td>
+
+            <td class="p-3.5">
+              {{{statusBadge this.status}}}
+            </td>
+
+            <td class="p-3.5">
+              {{{paymentBadge this.payment_status}}}
+              <span class="block text-[10px] text-slate-400 uppercase mt-0.5">{{paymentLabel this.payment_method this.payment_channel}}</span>
+            </td>
+
+            <td class="p-3.5 text-right font-black text-slate-900">
+              {{formatRupiah this.total}}
+            </td>
+
+            <td class="p-3.5 text-center">
+              <a href="/kasir/pesanan/{{this.order_number}}/struk" target="_blank"
+                class="px-2.5 py-1 rounded border border-slate-300 hover:bg-slate-100 text-slate-700 text-[11px] font-bold transition">
+                Struk
+              </a>
+            </td>
+          </tr>
+          {{else}}
+          <tr>
+            <td colspan="7" class="p-8 text-center text-slate-400">
+              Tidak ada data transaksi yang sesuai filter.
+            </td>
+          </tr>
+          {{/each}}
+        </tbody>
+      </table>
+    </div>
+    {{> pagination pagination=pagination}}
+  </div>
+</div>
+
