@@ -23,6 +23,7 @@
         </ul>
       </div>
 
+      {{#if @root.showDemoInfo}}
       <div>
         <h4 class="text-xs font-bold text-slate-900 uppercase tracking-wider mb-3">Catatan Demo</h4>
         <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 text-xs text-slate-500 space-y-1">
@@ -33,6 +34,7 @@
           <p class="text-[11px] text-amber-700 pt-1">Password semua akun: <span class="font-mono font-bold">password123</span></p>
         </div>
       </div>
+      {{/if}}
     </div>
 
     <div class="mt-8 pt-6 border-t border-slate-100 flex flex-col sm:flex-row justify-between items-center text-xs text-slate-400">

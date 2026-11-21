@@ -50,7 +50,7 @@
   <!-- Users Table Card -->
   <div class="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
     <div class="overflow-x-auto">
-      <table class="w-full text-left text-xs text-slate-600">
+      <table class="rtable w-full text-left text-xs text-slate-600">
         <thead class="bg-slate-50 text-[11px] font-bold text-slate-700 uppercase tracking-wider border-b border-slate-200">
           <tr>
             <th class="px-5 py-3.5">Nama & Kontak</th>
@@ -64,7 +64,7 @@
           {{#if users.length}}
             {{#each users}}
             <tr class="hover:bg-slate-50/80 transition">
-              <td class="px-5 py-3.5">
+              <td data-label="Nama & Kontak" data-full class="px-5 py-3.5">
                 <div class="flex items-center gap-3">
                   <div class="w-8 h-8 rounded-full bg-slate-100 text-slate-700 font-bold flex items-center justify-center uppercase">
                     {{this.name.[0]}}
@@ -78,7 +78,7 @@
                   </div>
                 </div>
               </td>
-              <td class="px-5 py-3.5">
+              <td data-label="Role Akun" class="px-5 py-3.5">
                 {{#if (eq this.role 'admin')}}
                 <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-red-100 text-red-700 uppercase">
                   Admin
@@ -93,7 +93,7 @@
                 </span>
                 {{/if}}
               </td>
-              <td class="px-5 py-3.5">
+              <td data-label="Status" class="px-5 py-3.5">
                 {{#if this.is_active}}
                 <span class="inline-flex items-center gap-1 text-[11px] text-emerald-600 font-bold">
                   <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span> Aktif
@@ -104,10 +104,10 @@
                 </span>
                 {{/if}}
               </td>
-              <td class="px-5 py-3.5 text-slate-500">
+              <td data-label="Terdaftar Sejak" class="px-5 py-3.5 text-slate-500">
                 {{formatDate this.created_at}}
               </td>
-              <td class="px-5 py-3.5">
+              <td data-label="Aksi" data-full class="px-5 py-3.5">
                 <div class="flex items-center justify-end gap-2">
                   <button type="button" onclick="openEditModal('{{this.id}}', this.dataset)"
                     data-name="{{this.name}}" data-phone="{{this.phone}}" data-email="{{this.email}}"
@@ -208,9 +208,11 @@
           class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm font-mono focus:outline-none focus:ring-2 focus:ring-red-500">
         <div class="flex items-center justify-between mt-1">
           <span class="text-[11px] text-slate-400">Sampaikan ke pengguna, minta segera diganti.</span>
+          {{#if @root.showDemoInfo}}
           <button type="button" onclick="document.getElementById('create_password').value='password123'" class="text-[11px] font-bold text-red-600 hover:underline">
             Default: password123
           </button>
+          {{/if}}
         </div>
       </div>
 
@@ -305,9 +307,11 @@
           class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm font-mono focus:outline-none focus:ring-2 focus:ring-red-500">
         <div class="flex items-center justify-between mt-1">
           <span class="text-[11px] text-slate-400">Minimal 6 karakter.</span>
+          {{#if @root.showDemoInfo}}
           <button type="button" onclick="setDefaultPassword()" class="text-[11px] font-bold text-red-600 hover:underline">
             Gunakan Default: password123
           </button>
+          {{/if}}
         </div>
       </div>
 

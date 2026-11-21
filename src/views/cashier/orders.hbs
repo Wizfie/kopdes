@@ -88,7 +88,7 @@
   <!-- Orders Table -->
   <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
     <div class="overflow-x-auto">
-      <table class="w-full text-left text-xs">
+      <table class="rtable w-full text-left text-xs">
         <thead class="bg-slate-50 text-slate-500 font-semibold border-b border-slate-200">
           <tr>
             <th class="p-3.5">No. Pesanan / Tgl</th>
@@ -104,12 +104,12 @@
         <tbody class="divide-y divide-slate-100">
           {{#each orders}}
           <tr class="hover:bg-slate-50/50">
-            <td class="p-3.5">
+            <td data-label="No. Pesanan / Tgl" data-full class="p-3.5">
               <span class="font-mono font-bold text-slate-900 block">{{this.order_number}}</span>
               <span class="text-[10px] text-slate-400">{{formatDate this.created_at}}</span>
             </td>
 
-            <td class="p-3.5">
+            <td data-label="Pelanggan" class="p-3.5">
               {{#if this.customer_name}}
               <span class="font-bold text-slate-800 block">{{this.customer_name}}</span>
               <span class="text-[11px] text-slate-500">{{this.customer_phone}}</span>
@@ -118,7 +118,7 @@
               {{/if}}
             </td>
 
-            <td class="p-3.5">
+            <td data-label="Tipe & Estimasi" class="p-3.5">
               {{{typeBadge this.order_type}}}
               {{#if (eq this.order_type 'preorder')}}
               {{#if this.estimated_ready_at}}
@@ -129,11 +129,11 @@
               {{/if}}
             </td>
 
-            <td class="p-3.5">
+            <td data-label="Status Pesanan" class="p-3.5">
               {{{statusBadge this.status}}}
             </td>
 
-            <td class="p-3.5">
+            <td data-label="Pembayaran" class="p-3.5">
               {{{paymentBadge this.payment_status}}}
               <span class="block text-[10px] text-slate-400 capitalize mt-0.5">{{paymentLabel this.payment_method this.payment_channel}}</span>
               {{#if (and (eq this.payment_method 'midtrans') (eq this.payment_status 'pending'))}}
@@ -146,12 +146,12 @@
               {{/if}}
             </td>
 
-            <td class="p-3.5 text-right font-black text-slate-900">
+            <td data-label="Total" class="p-3.5 text-right font-black text-slate-900">
               {{formatRupiah this.total}}
             </td>
 
             <!-- Quick Status Workflow -->
-            <td class="p-3.5 text-center">
+            <td data-label="Update Status" data-full class="p-3.5 text-center">
               {{#if (neq this.status 'Selesai')}}
               {{#if (neq this.status 'Dibatalkan')}}
               <div class="flex flex-col items-center gap-1">
@@ -235,7 +235,7 @@
               {{/if}}
             </td>
 
-            <td class="p-3.5 text-center">
+            <td data-label="Aksi" data-full class="p-3.5 text-center">
               <a href="/kasir/pesanan/{{this.order_number}}/struk" target="_blank"
                 class="px-2.5 py-1 rounded border border-slate-300 hover:bg-slate-100 text-slate-700 text-[11px] font-bold transition">
                 Struk

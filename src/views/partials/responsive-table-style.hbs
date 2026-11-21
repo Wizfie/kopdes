@@ -1,0 +1,51 @@
+<style>
+  /*
+   * Tabel responsif (class "rtable"): di bawah 1024px (HP & tablet, termasuk
+   * tablet dengan sidebar) setiap baris menjadi KARTU. Label kolom diambil
+   * dari atribut data-label pada <td>; data-full = sel selebar kartu.
+   * Di desktop tetap tabel biasa.
+   */
+  @media (max-width: 1023.98px) {
+    table.rtable { width: 100%; min-width: 0 !important; }
+    table.rtable thead { display: none; }
+    table.rtable tbody { display: block; padding: .625rem; }
+    table.rtable tbody > tr {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: .75rem 1rem;
+      padding: .875rem 1rem;
+      margin-bottom: .625rem;
+      border: 1px solid rgb(226 232 240) !important;
+      border-radius: 1rem;
+      background: #fff;
+    }
+    table.rtable tbody > tr:last-child { margin-bottom: 0; }
+    table.rtable tbody > tr > td {
+      display: block;
+      min-width: 0;
+      padding: 0 !important;
+      border: 0 !important;
+      text-align: left !important;
+      white-space: normal !important;
+      overflow-wrap: anywhere;
+    }
+    table.rtable tbody > tr > td[data-label]::before {
+      content: attr(data-label);
+      display: block;
+      margin-bottom: .2rem;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      color: rgb(100 116 139);
+    }
+    table.rtable tbody > tr > td[data-full],
+    table.rtable tbody > tr > td[colspan] { grid-column: 1 / -1; }
+    table.rtable tbody > tr > td[colspan] { text-align: center !important; }
+    /* Tombol aksi rata kiri & boleh turun baris di dalam kartu */
+    table.rtable tbody > tr > td .justify-end,
+    table.rtable tbody > tr > td .justify-center { justify-content: flex-start; }
+    table.rtable tbody > tr > td .items-center.flex-col { align-items: flex-start; }
+    table.rtable tbody > tr > td .flex { flex-wrap: wrap; }
+  }
+</style>

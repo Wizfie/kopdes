@@ -40,6 +40,8 @@ Demo accounts (password `password123`): admin `081200000001`, kasir `08120000000
 - Routes (`src/routes/index.js`): `/` auth + customer, `/kasir` (cashier & admin; uses `admin` layout), `/admin` (admin), `POST /api/midtrans/notification` (public webhook). Controllers in `src/controllers/` hold the SQL directly (no model layer; always parameterized queries).
 - Roles: `admin`, `cashier`, `customer`. **Admin must not perform POS transactions** — enforced server-side by `cashierOnly` in `src/routes/cashier.js` (returns 403 JSON for XHR), not just hidden in UI. Cashiers have no access to the customer catalog.
 - Views: `src/views/{admin,cashier,customer,public,auth}`, layouts `main` / `admin` / `print` (receipts use `@media print`). Handlebars helpers in `src/helpers/hbsHelpers.js`.
+- **Responsive:** every page must work at ~360px (phone), 768px (tablet) and desktop without horizontal page scroll. Data tables use `class="rtable"` + `data-label="<column>"` on each `<td>` (`data-full` = full-width cell); below 1024px each row becomes a card via `partials/responsive-table-style.hbs` (included in both layouts) — new tables must follow this instead of relying on `overflow-x-auto`. Mobile nav wraps (`flex-wrap`), never hides items off-screen.
+- Demo-only UI (footer demo accounts, login "Coba Akun Demo", "Default: password123" buttons) is wrapped in `{{#if @root.showDemoInfo}}`; `app.locals.showDemoInfo` is false when `NODE_ENV=production`.
 - Uploads: `src/middleware/upload.js` (multer) → `public/uploads/products/`.
 
 ### Domain invariants

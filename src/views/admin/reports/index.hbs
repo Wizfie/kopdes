@@ -88,7 +88,7 @@
     </div>
 
     <div class="overflow-x-auto">
-      <table class="w-full text-left text-xs">
+      <table class="rtable w-full text-left text-xs">
         <thead class="bg-slate-50 text-slate-500 font-semibold border-b border-slate-200">
           <tr>
             <th class="p-3.5">No. Pesanan</th>
@@ -103,18 +103,18 @@
         <tbody class="divide-y divide-slate-100">
           {{#each orders}}
           <tr class="hover:bg-slate-50/50">
-            <td class="p-3.5 font-mono font-bold text-slate-900">{{this.order_number}}</td>
-            <td class="p-3.5 text-slate-500">{{formatDate this.created_at}}</td>
-            <td class="p-3.5 font-medium text-slate-800">
+            <td data-label="No. Pesanan" data-full class="p-3.5 font-mono font-bold text-slate-900">{{this.order_number}}</td>
+            <td data-label="Tanggal/Waktu" class="p-3.5 text-slate-500">{{formatDate this.created_at}}</td>
+            <td data-label="Pelanggan / Kasir" class="p-3.5 font-medium text-slate-800">
               {{#if this.customer_name}}{{this.customer_name}}{{else}}Walk-in ({{this.cashier_name}}){{/if}}
             </td>
-            <td class="p-3.5">{{{typeBadge this.order_type}}}</td>
-            <td class="p-3.5">{{{statusBadge this.status}}}</td>
-            <td class="p-3.5">
+            <td data-label="Tipe" class="p-3.5">{{{typeBadge this.order_type}}}</td>
+            <td data-label="Status Pesanan" class="p-3.5">{{{statusBadge this.status}}}</td>
+            <td data-label="Pembayaran" class="p-3.5">
               {{{paymentBadge this.payment_status}}}
               <span class="block text-[10px] text-slate-400 capitalize">{{paymentLabel this.payment_method this.payment_channel}}</span>
             </td>
-            <td class="p-3.5 text-right font-black text-slate-900">{{formatRupiah this.total}}</td>
+            <td data-label="Total Transaksi" class="p-3.5 text-right font-black text-slate-900">{{formatRupiah this.total}}</td>
           </tr>
           {{else}}
           <tr>

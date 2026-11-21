@@ -116,7 +116,7 @@
     </div>
 
     <div class="overflow-x-auto">
-      <table class="w-full text-left text-xs">
+      <table class="rtable w-full text-left text-xs">
         <thead class="bg-slate-50 text-slate-500 font-semibold border-b border-slate-200">
           <tr>
             <th class="p-3.5">No. Pesanan / Tanggal</th>
@@ -131,12 +131,12 @@
         <tbody class="divide-y divide-slate-100">
           {{#each recentOrders}}
           <tr class="hover:bg-slate-50/50 transition">
-            <td class="p-3.5">
+            <td data-label="No. Pesanan / Tanggal" data-full class="p-3.5">
               <span class="font-mono font-bold text-slate-900 block">{{this.order_number}}</span>
               <span class="text-[10px] text-slate-400">{{formatDate this.created_at}}</span>
             </td>
 
-            <td class="p-3.5 font-medium text-slate-700">
+            <td data-label="Pelanggan" class="p-3.5 font-medium text-slate-700">
               {{#if this.customer_name}}
               <span class="font-bold text-slate-900">{{this.customer_name}}</span>
               {{else}}
@@ -144,11 +144,11 @@
               {{/if}}
             </td>
 
-            <td class="p-3.5">{{{typeBadge this.order_type}}}</td>
-            <td class="p-3.5 capitalize font-semibold text-slate-700">{{paymentLabel this.payment_method this.payment_channel}}</td>
-            <td class="p-3.5">{{{statusBadge this.status}}}</td>
-            <td class="p-3.5 text-right font-black text-slate-900 text-sm">{{formatRupiah this.total}}</td>
-            <td class="p-3.5 text-center">
+            <td data-label="Tipe" class="p-3.5">{{{typeBadge this.order_type}}}</td>
+            <td data-label="Metode Bayar" class="p-3.5 capitalize font-semibold text-slate-700">{{paymentLabel this.payment_method this.payment_channel}}</td>
+            <td data-label="Status Pesanan" class="p-3.5">{{{statusBadge this.status}}}</td>
+            <td data-label="Total Transaksi" class="p-3.5 text-right font-black text-slate-900 text-sm">{{formatRupiah this.total}}</td>
+            <td data-label="Struk" data-full class="p-3.5 text-center">
               <a href="/kasir/pesanan/{{this.order_number}}/struk" target="_blank"
                 class="px-2.5 py-1 text-[11px] font-bold rounded-lg border border-slate-300 hover:bg-slate-100 transition">
                 Cetak

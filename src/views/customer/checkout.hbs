@@ -114,7 +114,7 @@
 
         <div class="divide-y divide-slate-100 max-h-72 overflow-y-auto space-y-2 pr-1">
           {{#each items}}
-          <div class="pt-2 first:pt-0 flex justify-between items-center text-xs">
+          <div class="pt-2 first:pt-0 flex justify-between items-center gap-3 text-xs">
             <div>
               <div class="font-bold text-slate-900">
                 {{this.name}}
@@ -127,7 +127,7 @@
                 {{> line-badge line=this}}
               </div>
             </div>
-            <div class="font-bold text-slate-900">{{formatRupiah this.line_total}}</div>
+            <div class="font-bold text-slate-900 whitespace-nowrap flex-shrink-0">{{formatRupiah this.line_total}}</div>
           </div>
           {{/each}}
         </div>
