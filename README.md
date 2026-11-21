@@ -241,7 +241,7 @@ Semua akun demo menggunakan password yang sama: **`password123`**
 | **Kasir** | Kasir Siti | `kasir` | `081200000002` | `password123` | `/kasir` (Mesin POS, Hitung Kembalian, Konfirmasi Pengambilan Pre-order) |
 | **Pelanggan** | Budi Santoso | `budi` | `081200000003` | `password123` | `/katalog` (Belanja Sembako, Pre-Order, Keranjang, Struk Digital Saya) |
 
-Masuk bisa memakai **username, email, atau nomor WhatsApp** (pilih salah satu). Username & email opsional dan unik; setiap pengguna bisa mengatur username, email, dan **mengganti password sendiri** di menu **Akun Saya** (`/akun`). Nomor WhatsApp diubah lewat admin.
+Masuk bisa memakai **username, email, atau nomor WhatsApp** (pilih salah satu). Username & email opsional dan unik; admin dan pelanggan bisa mengatur username, email, dan **mengganti password sendiri** di menu **Akun Saya** (`/akun`). **Kasir tidak punya menu ini**; data & password kasir diubah admin lewat Kelola Pengguna. Nomor WhatsApp diubah lewat admin.
 
 *(Tersedia tombol satu-klik "Coba Akun Demo Cepat" di halaman `/login` untuk memudahkan demonstrasi).*
 

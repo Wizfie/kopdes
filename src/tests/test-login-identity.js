@@ -202,12 +202,29 @@ async function run() {
       assert.strictEqual((await client(port).login(`baru${stamp}`, 'barubaru1')).location, '/katalog');
     });
 
-    await test('Akun Saya bisa dibuka kasir & admin (layout panel), tamu diminta login', async () => {
+    await test('Akun Saya: admin bisa (layout panel); KASIR ditolak & tidak ada menunya; tamu diminta login', async () => {
+      const admin = client(port);
+      await admin.login('admin', 'password123');
+      const a = await admin('GET', '/akun');
+      assert.strictEqual(a.status, 200);
+      assert(a.text.includes('Akun Saya') && a.text.includes('Panel Admin Kopdes'), 'admin memakai layout panel');
+
       const kasir = client(port);
       await kasir.login('kasir', 'password123');
       const k = await kasir('GET', '/akun');
-      assert.strictEqual(k.status, 200);
-      assert(k.text.includes('Akun Saya') && k.text.includes('Sistem Kasir POS'), 'kasir memakai layout panel');
+      assert.strictEqual(k.status, 302, 'kasir tidak boleh membuka /akun');
+      assert.strictEqual(k.location, '/kasir');
+      // Mengubah data lewat POST langsung juga ditolak
+      const t = await kasir.token('/kasir');
+      await kasir('POST', '/akun/profil', { _csrf: t, name: 'Kasir Diubah', username: 'kasir', email: '' });
+      const [[row]] = await pool.query("SELECT name FROM users WHERE phone = '081200000002'");
+      assert.strictEqual(row.name, 'Kasir Siti', 'nama kasir tidak boleh berubah');
+      // Tidak ada tautan Akun Saya di halaman kasir
+      for (const url of ['/kasir', '/kasir/pos', '/kasir/pesanan', '/katalog']) {
+        const page = await kasir('GET', url);
+        assert(!page.text.includes('href="/akun"'), `${url} tidak boleh punya tautan /akun`);
+      }
+
       const tamu = await client(port)('GET', '/akun');
       assert.strictEqual(tamu.status, 302);
     });
