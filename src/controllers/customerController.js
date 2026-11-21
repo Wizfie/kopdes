@@ -99,20 +99,52 @@ const customerController = {
   // 1. Landing Page
   async landing(req, res) {
     try {
+      // Produk pilihan: yang ada stoknya & punya foto didahulukan
       const [featured] = await pool.query(
-        `SELECT p.*, c.name AS category_name 
-         FROM products p 
-         LEFT JOIN categories c ON p.category_id = c.id 
-         WHERE p.is_active = 1 
-         ORDER BY p.id ASC LIMIT 6`
+        `SELECT p.*, c.name AS category_name
+         FROM products p
+         LEFT JOIN categories c ON p.category_id = c.id
+         WHERE p.is_active = 1
+         ORDER BY (p.stock > 0) DESC, (p.image_path IS NOT NULL) DESC, p.id ASC
+         LIMIT 8`
       );
+
+      // Kategori yang punya produk aktif, beserta jumlahnya
+      const [categories] = await pool.query(
+        `SELECT c.id, c.name, COUNT(p.id) AS product_count
+         FROM categories c
+         JOIN products p ON p.category_id = c.id AND p.is_active = 1
+         GROUP BY c.id, c.name
+         ORDER BY c.name ASC`
+      );
+
+      // Angka ringkas yang nyata (bukan klaim): diambil dari database
+      const [[stats]] = await pool.query(
+        `SELECT COUNT(*) AS product_count,
+                SUM(stock > 0) AS ready_count
+         FROM products WHERE is_active = 1`
+      );
+
       res.render('public/home', {
         title: 'Kopdes Merah Putih - Belanja Sembako Hemat & Mudah',
-        featured
+        featured,
+        heroProducts: featured.filter(p => p.image_path).slice(0, 4),
+        categories,
+        stats: {
+          productCount: Number(stats.product_count) || 0,
+          readyCount: Number(stats.ready_count) || 0,
+          categoryCount: categories.length
+        }
       });
     } catch (err) {
       console.error('Error landing:', err);
-      res.render('public/home', { title: 'Kopdes Merah Putih', featured: [] });
+      res.render('public/home', {
+        title: 'Kopdes Merah Putih',
+        featured: [],
+        heroProducts: [],
+        categories: [],
+        stats: { productCount: 0, readyCount: 0, categoryCount: 0 }
+      });
     }
   },
 

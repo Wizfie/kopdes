@@ -26,6 +26,9 @@ if (process.env.TRUST_PROXY) {
 // presentasi. Di production disembunyikan agar password tidak terpampang publik.
 app.locals.showDemoInfo = process.env.NODE_ENV !== 'production';
 
+// Info toko (nama, alamat, jam, telepon) untuk beranda, footer & struk
+app.locals.store = require('./config/store');
+
 // Jangan umumkan "X-Powered-By: Express"; pasang header keamanan dasar
 app.disable('x-powered-by');
 app.use(require('./middleware/securityHeaders'));

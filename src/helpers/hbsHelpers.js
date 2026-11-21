@@ -201,7 +201,25 @@ function linePrice(line) {
   return `${formatRupiah(amount)}${unit ? ' / ' + unit : ''}`;
 }
 
+// Ikon kategori di beranda, dipilih dari kata kunci nama kategori.
+// Emoji lama (didukung hampir semua HP); kategori baru memakai 🛒.
+const CATEGORY_ICONS = [
+  [/beras|gandum|tepung/i, '🌾'],
+  [/minyak|mentega/i, '🍳'],
+  [/gula|garam/i, '🧂'],
+  [/bumbu|dapur|kecap|saus/i, '🌶️'],
+  [/mi\b|mie|instan/i, '🍜'],
+  [/minum|susu|air/i, '🥛'],
+  [/telur|protein|daging|ikan/i, '🥚'],
+  [/sabun|deterjen|kebersihan/i, '🧼']
+];
+function categoryIcon(name) {
+  const found = CATEGORY_ICONS.find(([re]) => re.test(String(name || '')));
+  return found ? found[1] : '🛒';
+}
+
 module.exports = {
+  categoryIcon,
   lineStatusOf,
   lineStatusLabel,
   lineQty,
