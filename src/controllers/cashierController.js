@@ -349,7 +349,7 @@ const cashierController = {
         finalChangeAmount = finalCashReceived - total;
       }
 
-      // Nomor transaksi (WIB): POS-YYYYMMDD-HHMMSS-XXXXXX atau PO-OFF-... untuk pre-order
+      // Nomor transaksi (WIB): POS-YYYYMMDD-HHMMSS-XXXXXXXX atau PO-OFF-... untuk pre-order
       const orderNumber = posOrderNumber(isPreorder);
 
       const finalOrderType = isPreorder ? 'preorder' : 'pos';

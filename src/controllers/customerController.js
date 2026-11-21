@@ -443,7 +443,7 @@ const customerController = {
       const { split: orderItemsData, subtotal, hasPreorder: isPreorder } =
         await resolveCart(conn, cart, { lock: true, strict: true });
 
-      // Nomor pesanan (WIB): ORD-YYYYMMDD-XXXXXX
+      // Nomor pesanan (WIB): ORD-YYYYMMDD-XXXXXXXX
       const orderNumber = onlineOrderNumber();
 
       // Status dan Estimasi

@@ -47,13 +47,16 @@ async function run() {
     assert.strictEqual(time.isIsoDate("2026-11-21' OR 1=1"), false);
   });
 
-  await test('Nomor pesanan: format benar & 20.000 nomor tanpa bentrok', async () => {
-    assert(/^ORD-\d{8}-[A-Z2-9]{6}$/.test(onlineOrderNumber()));
-    assert(/^POS-\d{8}-\d{6}-[A-Z2-9]{6}$/.test(posOrderNumber(false)));
-    assert(/^PO-OFF-\d{8}-\d{6}-[A-Z2-9]{6}$/.test(posOrderNumber(true)));
+  await test('Nomor pesanan: format benar & 5.000 nomor (≈ 5 hari ramai) tanpa bentrok', async () => {
+    assert(/^ORD-\d{8}-[A-Z2-9]{8}$/.test(onlineOrderNumber()));
+    assert(/^POS-\d{8}-\d{6}-[A-Z2-9]{8}$/.test(posOrderNumber(false)));
+    assert(/^PO-OFF-\d{8}-\d{6}-[A-Z2-9]{8}$/.test(posOrderNumber(true)));
+    // Peluang ada yang kembar ≈ 5000² / (2 · 32^8) ≈ 1 : 88.000, jadi tes ini
+    // praktis tidak pernah gagal karena kebetulan. (Versi lama: 20.000 nomor
+    // dengan akhiran 6 karakter ≈ 17% gagal -> tes yang tidak stabil.)
     const seen = new Set();
-    for (let i = 0; i < 20000; i++) seen.add(onlineOrderNumber());
-    assert.strictEqual(seen.size, 20000);
+    for (let i = 0; i < 5000; i++) seen.add(onlineOrderNumber());
+    assert.strictEqual(seen.size, 5000);
   });
 
   await test('Nomor HP: format berbeda dinormalisasi jadi satu bentuk', async () => {
