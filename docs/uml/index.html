@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diagram UML — Kopdes Merah Putih POS</title>
+<style>
+  body{font-family:Tahoma,Verdana,"Segoe UI",sans-serif;margin:0;background:#f4f4f4;color:#222}
+  header{background:#8B0000;color:#fff;padding:20px 24px}
+  header h1{margin:0;font-size:22px} header p{margin:6px 0 0;opacity:.9;font-size:13px}
+  main{max-width:1200px;margin:0 auto;padding:16px}
+  .box{background:#fff;border:1px solid #ddd;border-radius:8px;padding:16px 20px;margin:16px 0}
+  h2{color:#8B0000;border-bottom:2px solid #8B0000;padding-bottom:4px;margin-top:36px}
+  figure{background:#fff;border:1px solid #ddd;border-radius:8px;margin:18px 0;padding:14px}
+  figcaption{margin-bottom:10px;font-size:14px} figcaption span{color:#555;font-size:13px}
+  figure img{max-width:100%;height:auto;border:1px solid #eee;display:block}
+  .files{font-size:12px;color:#666;margin-top:6px}
+  .tbl{overflow-x:auto} table{border-collapse:collapse;width:100%;font-size:12.5px;background:#fff}
+  th,td{border:1px solid #ccc;padding:6px 8px;vertical-align:top;text-align:left} th{background:#FFFFCC}
+  code{background:#f0f0f0;padding:1px 4px;border-radius:3px}
+  ol{margin:4px 0 8px} li{margin:2px 0}
+</style></head><body>
+<header><h1>Diagram UML — Kopdes Merah Putih POS</h1>
+<p>Sistem POS & Pre-Order Toko Sembako Koperasi Desa · 22 diagram · dibuat dari kode program & skema database</p></header>
+<main>
+<div class="box"><b>Isi:</b><ol><li><b>Use Case Diagram</b><ol><li><a href="#uc-pelanggan">Pengunjung &amp; Pelanggan</a></li><li><a href="#uc-kasir">Kasir</a></li><li><a href="#uc-admin">Admin</a></li></ol></li><li><b>Class Diagram</b><ol><li><a href="#class-erd">Model Data (ERD) kopdes_merah_putih</a></li><li><a href="#class-arsitektur">Arsitektur Modul Aplikasi</a></li></ol></li><li><b>Sequence Diagram</b><ol><li><a href="#sd-01-login">Login (Username / Email / No. HP)</a></li><li><a href="#sd-02-checkout-bayar">Checkout &amp; Pembayaran Online (Pelanggan)</a></li><li><a href="#sd-03-webhook">Notifikasi Pembayaran Midtrans (Webhook)</a></li><li><a href="#sd-04-pos">Transaksi POS Kasir</a></li><li><a href="#sd-05-kelola-pesanan">Kelola Status Pesanan &amp; Pengambilan Bertahap</a></li><li><a href="#sd-06-stok">Penyesuaian Stok oleh Admin</a></li></ol></li><li><b>Activity Diagram</b><ol><li><a href="#act-01-login">Login</a></li><li><a href="#act-02-registrasi">Registrasi Akun Pelanggan</a></li><li><a href="#act-03-belanja">Belanja di Katalog &amp; Keranjang</a></li><li><a href="#act-04-checkout">Checkout &amp; Pembayaran Online</a></li><li><a href="#act-05-pos">Transaksi POS Kasir</a></li><li><a href="#act-06-kelola-pesanan">Kelola Pesanan &amp; Pengambilan Bertahap</a></li><li><a href="#act-07-produk">Kelola Produk</a></li><li><a href="#act-08-stok">Penyesuaian Stok (Masuk / Keluar / Opname)</a></li><li><a href="#act-09-pengguna">Kelola Pengguna</a></li><li><a href="#act-10-laporan">Laporan Penjualan &amp; Ekspor</a></li><li><a href="#act-11-akun">Akun Saya (Ubah Profil &amp; Ganti Password)</a></li></ol></li></ol>
+<p style="font-size:13px;color:#444">Klik gambar untuk membuka ukuran penuh. Untuk laporan Word: <i>Insert → Pictures</i> lalu pilih file di folder <code>png/</code> (resolusi tinggi) atau <code>svg/</code> (tajam di semua ukuran, Word 365).
+File <code>kopdes-merah-putih.xmi</code> bisa dibuka di Enterprise Architect lewat <i>Publish → Import (XMI)</i>.</p></div>
+<h2>Use Case Diagram</h2>
+  <figure id="uc-pelanggan">
+    <figcaption><b>Pengunjung &amp; Pelanggan</b><br><span>Use Case Diagram — Pengunjung (tamu) dan Pelanggan. Pelanggan mewarisi semua use case Pengunjung.</span></figcaption>
+    <a href="png/01-uc-pelanggan.png" target="_blank"><img src="png/01-uc-pelanggan.png" alt="Pengunjung &amp; Pelanggan" loading="lazy"></a>
+    <div class="files">File: <a href="png/01-uc-pelanggan.png">png/01-uc-pelanggan.png</a> · <a href="svg/01-uc-pelanggan.svg">svg/01-uc-pelanggan.svg</a></div>
+  </figure>
+  <figure id="uc-kasir">
+    <figcaption><b>Kasir</b><br><span>Use Case Diagram — Kasir. Admin juga dapat mengelola pesanan &amp; mencetak struk, tetapi tidak boleh melakukan transaksi POS.</span></figcaption>
+    <a href="png/02-uc-kasir.png" target="_blank"><img src="png/02-uc-kasir.png" alt="Kasir" loading="lazy"></a>
+    <div class="files">File: <a href="png/02-uc-kasir.png">png/02-uc-kasir.png</a> · <a href="svg/02-uc-kasir.svg">svg/02-uc-kasir.svg</a></div>
+  </figure>
+  <figure id="uc-admin">
+    <figcaption><b>Admin</b><br><span>Use Case Diagram — Admin (pengelola koperasi).</span></figcaption>
+    <a href="png/03-uc-admin.png" target="_blank"><img src="png/03-uc-admin.png" alt="Admin" loading="lazy"></a>
+    <div class="files">File: <a href="png/03-uc-admin.png">png/03-uc-admin.png</a> · <a href="svg/03-uc-admin.svg">svg/03-uc-admin.svg</a></div>
+  </figure>
+  <h3>Daftar & Deskripsi Use Case</h3>
+  <div class="tbl"><table><thead><tr><th>No</th><th>Diagram</th><th>Use Case</th><th>Aktor</th><th>Relasi</th><th>Deskripsi</th></tr></thead><tbody><tr><td>1</td><td>Pengunjung &amp; Pelanggan</td><td><b>Lihat Beranda</b></td><td>Pengunjung</td><td>—</td><td>Melihat halaman utama: produk unggulan, kategori, info toko.</td></tr><tr><td>2</td><td>Pengunjung &amp; Pelanggan</td><td><b>Lihat Katalog &amp; Cari Produk</b></td><td>Pengunjung</td><td>—</td><td>Melihat produk aktif, mencari nama produk, filter kategori.</td></tr><tr><td>3</td><td>Pengunjung &amp; Pelanggan</td><td><b>Lihat Detail Produk</b></td><td>Pengunjung</td><td>—</td><td>Melihat harga ecer/grosir, stok, dan deskripsi produk.</td></tr><tr><td>4</td><td>Pengunjung &amp; Pelanggan</td><td><b>Kelola Keranjang Belanja</b></td><td>Pengunjung</td><td>—</td><td>Menambah, mengubah jumlah, dan menghapus isi keranjang (disimpan di sesi).</td></tr><tr><td>5</td><td>Pengunjung &amp; Pelanggan</td><td>Pilih Mode Ecer / Grosir</td><td>Pengunjung</td><td>«include» Kelola Keranjang Belanja</td><td>Grosir wajib kelipatan isi per kemasan (mis. 1 karung = 5 pcs).</td></tr><tr><td>6</td><td>Pengunjung &amp; Pelanggan</td><td><b>Daftar Akun</b></td><td>Pengunjung</td><td>—</td><td>Mendaftar sebagai pelanggan: nama, no. HP, username &amp; email (opsional), password.</td></tr><tr><td>7</td><td>Pengunjung &amp; Pelanggan</td><td><b>Login</b></td><td>Pengunjung</td><td>—</td><td>Masuk memakai username, email, atau nomor HP + password.</td></tr><tr><td>8</td><td>Pengunjung &amp; Pelanggan</td><td><b>Checkout Pesanan</b></td><td>Pelanggan</td><td>—</td><td>Membuat pesanan online dari isi keranjang.</td></tr><tr><td>9</td><td>Pengunjung &amp; Pelanggan</td><td>Pecah Ready / Pre-Order Otomatis</td><td>Pelanggan</td><td>«include» Checkout Pesanan</td><td>Bagian yang ada stoknya = Ready (stok dipotong), sisanya = Pre-Order (estimasi 4 hari).</td></tr><tr><td>10</td><td>Pengunjung &amp; Pelanggan</td><td>Pilih Metode Pembayaran</td><td>Pelanggan</td><td>«include» Checkout Pesanan</td><td>QRIS, Transfer Bank, atau E-Wallet. Tunai tidak tersedia untuk pesanan online.</td></tr><tr><td>11</td><td>Pengunjung &amp; Pelanggan</td><td><b>Bayar Pesanan (QRIS / Transfer / E-Wallet)</b></td><td>Pelanggan</td><td>—</td><td>Membayar lewat popup Midtrans Snap.</td></tr><tr><td>12</td><td>Pengunjung &amp; Pelanggan</td><td><b>Cek Status Pembayaran</b></td><td>Pelanggan</td><td>—</td><td>Memperbarui status bayar dari Midtrans (setelah popup ditutup / tombol Cek).</td></tr><tr><td>13</td><td>Pengunjung &amp; Pelanggan</td><td><b>Kirim Notifikasi Pembayaran (Webhook)</b></td><td>Midtrans</td><td>—</td><td>Dimulai oleh Midtrans: memberi tahu sistem bahwa pembayaran lunas / kedaluwarsa / dibatalkan.</td></tr><tr><td>14</td><td>Pengunjung &amp; Pelanggan</td><td><b>Lihat Pesanan Saya</b></td><td>Pelanggan</td><td>—</td><td>Daftar pesanan + notifikasi "Siap diambil".</td></tr><tr><td>15</td><td>Pengunjung &amp; Pelanggan</td><td>Lihat Detail &amp; Status Pengambilan</td><td>Pelanggan</td><td>«extend» Lihat Pesanan Saya</td><td>Status per barang: Sudah diambil / Siap diambil / Belum siap.</td></tr><tr><td>16</td><td>Pengunjung &amp; Pelanggan</td><td><b>Kelola Akun Saya</b></td><td>Pelanggan</td><td>—</td><td>Halaman /akun.</td></tr><tr><td>17</td><td>Pengunjung &amp; Pelanggan</td><td>Ubah Nama, Username &amp; Email</td><td>Pelanggan</td><td>«extend» Kelola Akun Saya</td><td></td></tr><tr><td>18</td><td>Pengunjung &amp; Pelanggan</td><td>Ganti Password</td><td>Pelanggan</td><td>«extend» Kelola Akun Saya</td><td>Wajib memasukkan password lama.</td></tr><tr><td>19</td><td>Pengunjung &amp; Pelanggan</td><td><b>Logout</b></td><td>Pelanggan</td><td>—</td><td></td></tr><tr><td>20</td><td>Kasir</td><td><b>Login</b></td><td>Kasir</td><td>—</td><td></td></tr><tr><td>21</td><td>Kasir</td><td><b>Logout</b></td><td>Kasir</td><td>—</td><td></td></tr><tr><td>22</td><td>Kasir</td><td><b>Lihat Dashboard Kasir</b></td><td>Kasir</td><td>—</td><td>Omzet &amp; transaksi hari ini, pesanan menunggu, pre-order aktif, siap diambil.</td></tr><tr><td>23</td><td>Kasir</td><td><b>Transaksi POS (Penjualan Langsung)</b></td><td>Kasir</td><td>—</td><td>Penjualan di toko. Stok produk dikunci saat transaksi agar tidak oversell.</td></tr><tr><td>24</td><td>Kasir</td><td>Pilih Produk Ecer / Grosir</td><td>Kasir</td><td>«include» Transaksi POS (Penjualan Langsung)</td><td></td></tr><tr><td>25</td><td>Kasir</td><td>Pecah Ready / Pre-Order Otomatis</td><td>Kasir</td><td>«include» Transaksi POS (Penjualan Langsung)</td><td></td></tr><tr><td>26</td><td>Kasir</td><td>Bayar Tunai &amp; Hitung Kembalian</td><td>Kasir</td><td>«extend» Transaksi POS (Penjualan Langsung)</td><td></td></tr><tr><td>27</td><td>Kasir</td><td>Bayar QRIS / Transfer / E-Wallet</td><td>Kasir</td><td>«extend» Transaksi POS (Penjualan Langsung)</td><td>Token Midtrans berlaku 15 menit.</td></tr><tr><td>28</td><td>Kasir</td><td>Cetak Struk</td><td>Kasir</td><td>«extend» Transaksi POS (Penjualan Langsung)</td><td></td></tr><tr><td>29</td><td>Kasir</td><td><b>Kelola Pesanan &amp; Pengambilan</b></td><td>Kasir, Admin</td><td>—</td><td>Daftar semua pesanan online &amp; pre-order.</td></tr><tr><td>30</td><td>Kasir</td><td>Proses Pesanan</td><td>Kasir, Admin</td><td>«extend» Kelola Pesanan &amp; Pengambilan</td><td>Menunggu konfirmasi → Diproses (hanya bila sudah lunas untuk non-tunai).</td></tr><tr><td>31</td><td>Kasir</td><td>Tandai Pre-Order Siap Diambil</td><td>Kasir, Admin</td><td>«extend» Kelola Pesanan &amp; Pengambilan</td><td>Memotong stok untuk semua baris pre-order yang menunggu.</td></tr><tr><td>32</td><td>Kasir</td><td>Serahkan Barang (Ambil Bertahap)</td><td>Kasir, Admin</td><td>«extend» Kelola Pesanan &amp; Pengambilan</td><td>Menyerahkan baris yang siap. Hasil: Sebagian diambil / Selesai.</td></tr><tr><td>33</td><td>Kasir</td><td>Batalkan Pesanan</td><td>Kasir, Admin</td><td>«extend» Kelola Pesanan &amp; Pengambilan</td><td>Hanya dari status Menunggu konfirmasi; stok dikembalikan.</td></tr><tr><td>34</td><td>Kasir</td><td>Cek Status Pembayaran</td><td>Kasir, Admin</td><td>«extend» Kelola Pesanan &amp; Pengambilan</td><td></td></tr><tr><td>35</td><td>Kasir</td><td>Lihat / Cetak Struk Pesanan</td><td>Kasir, Admin</td><td>«extend» Kelola Pesanan &amp; Pengambilan</td><td></td></tr><tr><td>36</td><td>Admin</td><td><b>Login</b></td><td>Admin</td><td>—</td><td></td></tr><tr><td>37</td><td>Admin</td><td><b>Lihat Dashboard &amp; Grafik Omzet</b></td><td>Admin</td><td>—</td><td>Kartu ringkasan, grafik omzet harian POS vs Online (7/30 hari), produk terlaris, stok kritis.</td></tr><tr><td>38</td><td>Admin</td><td><b>Kelola Produk</b></td><td>Admin</td><td>—</td><td></td></tr><tr><td>39</td><td>Admin</td><td>Tambah Produk &amp; Foto</td><td>Admin</td><td>«extend» Kelola Produk</td><td></td></tr><tr><td>40</td><td>Admin</td><td>Ubah Produk &amp; Foto</td><td>Admin</td><td>«extend» Kelola Produk</td><td></td></tr><tr><td>41</td><td>Admin</td><td>Aktifkan / Nonaktifkan Produk</td><td>Admin</td><td>«extend» Kelola Produk</td><td></td></tr><tr><td>42</td><td>Admin</td><td><b>Kelola Stok &amp; Mutasi</b></td><td>Admin</td><td>—</td><td></td></tr><tr><td>43</td><td>Admin</td><td>Catat Stok Masuk</td><td>Admin</td><td>«extend» Kelola Stok &amp; Mutasi</td><td></td></tr><tr><td>44</td><td>Admin</td><td>Catat Stok Keluar</td><td>Admin</td><td>«extend» Kelola Stok &amp; Mutasi</td><td></td></tr><tr><td>45</td><td>Admin</td><td>Stok Opname (Hitung Fisik)</td><td>Admin</td><td>«extend» Kelola Stok &amp; Mutasi</td><td></td></tr><tr><td>46</td><td>Admin</td><td>Lihat Riwayat Mutasi Stok</td><td>Admin</td><td>«include» Kelola Stok &amp; Mutasi</td><td></td></tr><tr><td>47</td><td>Admin</td><td><b>Lihat Semua Transaksi</b></td><td>Admin</td><td>—</td><td></td></tr><tr><td>48</td><td>Admin</td><td><b>Kelola Pengguna</b></td><td>Admin</td><td>—</td><td></td></tr><tr><td>49</td><td>Admin</td><td>Tambah Pengguna</td><td>Admin</td><td>«extend» Kelola Pengguna</td><td></td></tr><tr><td>50</td><td>Admin</td><td>Ubah Data Pengguna</td><td>Admin</td><td>«extend» Kelola Pengguna</td><td></td></tr><tr><td>51</td><td>Admin</td><td>Reset Password</td><td>Admin</td><td>«extend» Kelola Pengguna</td><td></td></tr><tr><td>52</td><td>Admin</td><td>Aktifkan / Nonaktifkan Akun</td><td>Admin</td><td>«extend» Kelola Pengguna</td><td></td></tr><tr><td>53</td><td>Admin</td><td><b>Lihat Laporan Penjualan</b></td><td>Admin</td><td>—</td><td>Filter periode; omzet = pesanan lunas dan tidak dibatalkan.</td></tr><tr><td>54</td><td>Admin</td><td>Export Excel</td><td>Admin</td><td>«extend» Lihat Laporan Penjualan</td><td></td></tr><tr><td>55</td><td>Admin</td><td>Export PDF</td><td>Admin</td><td>«extend» Lihat Laporan Penjualan</td><td></td></tr><tr><td>56</td><td>Admin</td><td><b>Kelola Akun Saya</b></td><td>Admin</td><td>—</td><td></td></tr><tr><td>57</td><td>Admin</td><td>Ubah Nama, Username &amp; Email</td><td>Admin</td><td>«extend» Kelola Akun Saya</td><td></td></tr><tr><td>58</td><td>Admin</td><td>Ganti Password</td><td>Admin</td><td>«extend» Kelola Akun Saya</td><td></td></tr><tr><td>59</td><td>Admin</td><td><b>Logout</b></td><td>Admin</td><td>—</td><td></td></tr></tbody></table></div><h2>Class Diagram</h2>
+  <figure id="class-erd">
+    <figcaption><b>Model Data (ERD) kopdes_merah_putih</b><br><span>Class Diagram «table» (gaya Data Modeling EA) — 7 tabel MySQL beserta kolom, Primary Key, Foreign Key, Unique, dan multiplisitas relasi. Tanda * = NOT NULL.</span></figcaption>
+    <a href="png/04-class-erd.png" target="_blank"><img src="png/04-class-erd.png" alt="Model Data (ERD) kopdes_merah_putih" loading="lazy"></a>
+    <div class="files">File: <a href="png/04-class-erd.png">png/04-class-erd.png</a> · <a href="svg/04-class-erd.svg">svg/04-class-erd.svg</a></div>
+  </figure>
+  <figure id="class-arsitektur">
+    <figcaption><b>Arsitektur Modul Aplikasi</b><br><span>Class Diagram — modul aplikasi (Express, pola Controller → Service → Utility). Operasi = fungsi yang diekspor tiap file di src/. Panah putus-putus = «use» (dependensi).</span></figcaption>
+    <a href="png/05-class-arsitektur.png" target="_blank"><img src="png/05-class-arsitektur.png" alt="Arsitektur Modul Aplikasi" loading="lazy"></a>
+    <div class="files">File: <a href="png/05-class-arsitektur.png">png/05-class-arsitektur.png</a> · <a href="svg/05-class-arsitektur.svg">svg/05-class-arsitektur.svg</a></div>
+  </figure><h2>Sequence Diagram</h2>
+  <figure id="sd-01-login">
+    <figcaption><b>Login (Username / Email / No. HP)</b><br><span>Sequence Diagram — Login dengan satu isian (username, email, atau nomor HP). Percobaan gagal dibatasi per akun (5×) dan per IP (20×) selama 15 menit.</span></figcaption>
+    <a href="png/06-sd-01-login.png" target="_blank"><img src="png/06-sd-01-login.png" alt="Login (Username / Email / No. HP)" loading="lazy"></a>
+    <div class="files">File: <a href="png/06-sd-01-login.png">png/06-sd-01-login.png</a> · <a href="svg/06-sd-01-login.svg">svg/06-sd-01-login.svg</a></div>
+  </figure>
+  <figure id="sd-02-checkout-bayar">
+    <figcaption><b>Checkout &amp; Pembayaran Online (Pelanggan)</b><br><span>Sequence Diagram — Checkout pelanggan: stok dikunci (FOR UPDATE), baris dipecah Ready / Pre-Order, lalu pembayaran Midtrans Snap. Token Snap dibuat SETELAH transaksi database selesai (di luar kunci stok).</span></figcaption>
+    <a href="png/07-sd-02-checkout-bayar.png" target="_blank"><img src="png/07-sd-02-checkout-bayar.png" alt="Checkout &amp; Pembayaran Online (Pelanggan)" loading="lazy"></a>
+    <div class="files">File: <a href="png/07-sd-02-checkout-bayar.png">png/07-sd-02-checkout-bayar.png</a> · <a href="svg/07-sd-02-checkout-bayar.svg">svg/07-sd-02-checkout-bayar.svg</a></div>
+  </figure>
+  <figure id="sd-03-webhook">
+    <figcaption><b>Notifikasi Pembayaran Midtrans (Webhook)</b><br><span>Sequence Diagram — Midtrans mengirim notifikasi ke POST /api/midtrans/notification. Satu-satunya jalur (selain cek status) yang boleh menandai pesanan lunas.</span></figcaption>
+    <a href="png/08-sd-03-webhook.png" target="_blank"><img src="png/08-sd-03-webhook.png" alt="Notifikasi Pembayaran Midtrans (Webhook)" loading="lazy"></a>
+    <div class="files">File: <a href="png/08-sd-03-webhook.png">png/08-sd-03-webhook.png</a> · <a href="svg/08-sd-03-webhook.svg">svg/08-sd-03-webhook.svg</a></div>
+  </figure>
+  <figure id="sd-04-pos">
+    <figcaption><b>Transaksi POS Kasir</b><br><span>Sequence Diagram — Penjualan langsung di kasir (tunai atau QRIS / Transfer / E-Wallet). Admin ditolak oleh cashierOnly. Barang Ready yang lunas langsung dianggap diambil.</span></figcaption>
+    <a href="png/09-sd-04-pos.png" target="_blank"><img src="png/09-sd-04-pos.png" alt="Transaksi POS Kasir" loading="lazy"></a>
+    <div class="files">File: <a href="png/09-sd-04-pos.png">png/09-sd-04-pos.png</a> · <a href="svg/09-sd-04-pos.svg">svg/09-sd-04-pos.svg</a></div>
+  </figure>
+  <figure id="sd-05-kelola-pesanan">
+    <figcaption><b>Kelola Status Pesanan &amp; Pengambilan Bertahap</b><br><span>Sequence Diagram — Perubahan status lewat transitionOrder(): maju saja; Selesai/Dibatalkan final; non-tunai wajib lunas dulu; Batalkan hanya dari Menunggu konfirmasi.</span></figcaption>
+    <a href="png/10-sd-05-kelola-pesanan.png" target="_blank"><img src="png/10-sd-05-kelola-pesanan.png" alt="Kelola Status Pesanan &amp; Pengambilan Bertahap" loading="lazy"></a>
+    <div class="files">File: <a href="png/10-sd-05-kelola-pesanan.png">png/10-sd-05-kelola-pesanan.png</a> · <a href="svg/10-sd-05-kelola-pesanan.svg">svg/10-sd-05-kelola-pesanan.svg</a></div>
+  </figure>
+  <figure id="sd-06-stok">
+    <figcaption><b>Penyesuaian Stok oleh Admin</b><br><span>Sequence Diagram — Stok Masuk, Stok Keluar, dan Stok Opname. Mutasi selalu mencatat selisih sehingga riwayat cocok dengan stok sebenarnya.</span></figcaption>
+    <a href="png/11-sd-06-stok.png" target="_blank"><img src="png/11-sd-06-stok.png" alt="Penyesuaian Stok oleh Admin" loading="lazy"></a>
+    <div class="files">File: <a href="png/11-sd-06-stok.png">png/11-sd-06-stok.png</a> · <a href="svg/11-sd-06-stok.svg">svg/11-sd-06-stok.svg</a></div>
+  </figure><h2>Activity Diagram</h2>
+  <figure id="act-01-login">
+    <figcaption><b>Login</b><br><span>Activity Diagram — Login dengan username, email, atau nomor HP.</span></figcaption>
+    <a href="png/12-act-01-login.png" target="_blank"><img src="png/12-act-01-login.png" alt="Login" loading="lazy"></a>
+    <div class="files">File: <a href="png/12-act-01-login.png">png/12-act-01-login.png</a> · <a href="svg/12-act-01-login.svg">svg/12-act-01-login.svg</a></div>
+  </figure>
+  <figure id="act-02-registrasi">
+    <figcaption><b>Registrasi Akun Pelanggan</b><br><span>Activity Diagram — Pendaftaran akun pelanggan baru. Username dan email opsional; nomor HP wajib.</span></figcaption>
+    <a href="png/13-act-02-registrasi.png" target="_blank"><img src="png/13-act-02-registrasi.png" alt="Registrasi Akun Pelanggan" loading="lazy"></a>
+    <div class="files">File: <a href="png/13-act-02-registrasi.png">png/13-act-02-registrasi.png</a> · <a href="svg/13-act-02-registrasi.svg">svg/13-act-02-registrasi.svg</a></div>
+  </figure>
+  <figure id="act-03-belanja">
+    <figcaption><b>Belanja di Katalog &amp; Keranjang</b><br><span>Activity Diagram — Memilih produk ecer / grosir dan mengelola keranjang (tanpa login pun bisa).</span></figcaption>
+    <a href="png/14-act-03-belanja.png" target="_blank"><img src="png/14-act-03-belanja.png" alt="Belanja di Katalog &amp; Keranjang" loading="lazy"></a>
+    <div class="files">File: <a href="png/14-act-03-belanja.png">png/14-act-03-belanja.png</a> · <a href="svg/14-act-03-belanja.svg">svg/14-act-03-belanja.svg</a></div>
+  </figure>
+  <figure id="act-04-checkout">
+    <figcaption><b>Checkout &amp; Pembayaran Online</b><br><span>Activity Diagram — Checkout pelanggan (wajib login) dan pembayaran QRIS / Transfer / E-Wallet lewat Midtrans.</span></figcaption>
+    <a href="png/15-act-04-checkout.png" target="_blank"><img src="png/15-act-04-checkout.png" alt="Checkout &amp; Pembayaran Online" loading="lazy"></a>
+    <div class="files">File: <a href="png/15-act-04-checkout.png">png/15-act-04-checkout.png</a> · <a href="svg/15-act-04-checkout.svg">svg/15-act-04-checkout.svg</a></div>
+  </figure>
+  <figure id="act-05-pos">
+    <figcaption><b>Transaksi POS Kasir</b><br><span>Activity Diagram — Penjualan langsung di kasir: ecer / grosir, pecah Ready / Pre-Order, bayar tunai atau non-tunai.</span></figcaption>
+    <a href="png/16-act-05-pos.png" target="_blank"><img src="png/16-act-05-pos.png" alt="Transaksi POS Kasir" loading="lazy"></a>
+    <div class="files">File: <a href="png/16-act-05-pos.png">png/16-act-05-pos.png</a> · <a href="svg/16-act-05-pos.svg">svg/16-act-05-pos.svg</a></div>
+  </figure>
+  <figure id="act-06-kelola-pesanan">
+    <figcaption><b>Kelola Pesanan &amp; Pengambilan Bertahap</b><br><span>Activity Diagram — Kasir / admin memproses pesanan. Status hanya maju; Batalkan hanya dari Menunggu konfirmasi; non-tunai wajib lunas sebelum diproses.</span></figcaption>
+    <a href="png/17-act-06-kelola-pesanan.png" target="_blank"><img src="png/17-act-06-kelola-pesanan.png" alt="Kelola Pesanan &amp; Pengambilan Bertahap" loading="lazy"></a>
+    <div class="files">File: <a href="png/17-act-06-kelola-pesanan.png">png/17-act-06-kelola-pesanan.png</a> · <a href="svg/17-act-06-kelola-pesanan.svg">svg/17-act-06-kelola-pesanan.svg</a></div>
+  </figure>
+  <figure id="act-07-produk">
+    <figcaption><b>Kelola Produk</b><br><span>Activity Diagram — Admin menambah, mengubah, atau mengaktifkan / menonaktifkan produk beserta fotonya.</span></figcaption>
+    <a href="png/18-act-07-produk.png" target="_blank"><img src="png/18-act-07-produk.png" alt="Kelola Produk" loading="lazy"></a>
+    <div class="files">File: <a href="png/18-act-07-produk.png">png/18-act-07-produk.png</a> · <a href="svg/18-act-07-produk.svg">svg/18-act-07-produk.svg</a></div>
+  </figure>
+  <figure id="act-08-stok">
+    <figcaption><b>Penyesuaian Stok (Masuk / Keluar / Opname)</b><br><span>Activity Diagram — Admin mencatat stok masuk, keluar, atau hasil hitung fisik. Riwayat mutasi selalu menyimpan selisih.</span></figcaption>
+    <a href="png/19-act-08-stok.png" target="_blank"><img src="png/19-act-08-stok.png" alt="Penyesuaian Stok (Masuk / Keluar / Opname)" loading="lazy"></a>
+    <div class="files">File: <a href="png/19-act-08-stok.png">png/19-act-08-stok.png</a> · <a href="svg/19-act-08-stok.svg">svg/19-act-08-stok.svg</a></div>
+  </figure>
+  <figure id="act-09-pengguna">
+    <figcaption><b>Kelola Pengguna</b><br><span>Activity Diagram — Admin menambah, mengubah, mereset password, atau mengaktifkan / menonaktifkan akun.</span></figcaption>
+    <a href="png/20-act-09-pengguna.png" target="_blank"><img src="png/20-act-09-pengguna.png" alt="Kelola Pengguna" loading="lazy"></a>
+    <div class="files">File: <a href="png/20-act-09-pengguna.png">png/20-act-09-pengguna.png</a> · <a href="svg/20-act-09-pengguna.svg">svg/20-act-09-pengguna.svg</a></div>
+  </figure>
+  <figure id="act-10-laporan">
+    <figcaption><b>Laporan Penjualan &amp; Ekspor</b><br><span>Activity Diagram — Laporan omzet per periode (hanya pesanan lunas dan tidak dibatalkan) serta ekspor Excel / PDF.</span></figcaption>
+    <a href="png/21-act-10-laporan.png" target="_blank"><img src="png/21-act-10-laporan.png" alt="Laporan Penjualan &amp; Ekspor" loading="lazy"></a>
+    <div class="files">File: <a href="png/21-act-10-laporan.png">png/21-act-10-laporan.png</a> · <a href="svg/21-act-10-laporan.svg">svg/21-act-10-laporan.svg</a></div>
+  </figure>
+  <figure id="act-11-akun">
+    <figcaption><b>Akun Saya (Ubah Profil &amp; Ganti Password)</b><br><span>Activity Diagram — Halaman Akun Saya untuk admin &amp; pelanggan. Kasir tidak punya menu ini; password kasir direset admin.</span></figcaption>
+    <a href="png/22-act-11-akun.png" target="_blank"><img src="png/22-act-11-akun.png" alt="Akun Saya (Ubah Profil &amp; Ganti Password)" loading="lazy"></a>
+    <div class="files">File: <a href="png/22-act-11-akun.png">png/22-act-11-akun.png</a> · <a href="svg/22-act-11-akun.svg">svg/22-act-11-akun.svg</a></div>
+  </figure>
+</main></body></html>

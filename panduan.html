@@ -2,7 +2,7 @@
 <!--
   BERKAS HASIL GENERATE — JANGAN DIEDIT MANUAL.
   Sumber isi: README.md.  Regenerate: node scripts/build-panduan.js
-  Dibuat: 21 November 2026 pukul 23.37
+  Dibuat: 22 November 2026 pukul 06.57
   Berdiri sendiri: bisa dibuka lewat file:// tanpa server & tanpa internet.
 -->
 <html lang="id">
@@ -272,6 +272,7 @@
         <li><a href="#konfigurasi-pembayaran-midtrans" data-target="konfigurasi-pembayaran-midtrans">💳 Konfigurasi Pembayaran Midtrans</a></li>
         <li><a href="#stack-teknologi" data-target="stack-teknologi">🛠️ Stack Teknologi</a></li>
         <li><a href="#skema-database" data-target="skema-database">🗄️ Skema Database</a></li>
+        <li><a href="#diagram-uml" data-target="diagram-uml" class="lvl-3">Diagram UML</a></li>
         <li><a href="#konsep-stok-satuan-besar-eceran-satu-angka" data-target="konsep-stok-satuan-besar-eceran-satu-angka">📦 Konsep Stok Satuan Besar &amp; Eceran (Satu Angka)</a></li>
         <li><a href="#jual-ecer-atau-grosir-di-pos" data-target="jual-ecer-atau-grosir-di-pos" class="lvl-3">Jual Ecer atau Grosir di POS</a></li>
         <li><a href="#form-tambahedit-produk-admin" data-target="form-tambahedit-produk-admin" class="lvl-3">Form Tambah/Edit Produk Admin</a></li>
@@ -319,6 +320,10 @@ APP_TIMEZONE=Asia/Jakarta      # zona waktu toko untuk tanggal laporan, nomor pe
 <h2 id="skema-database">🗄️ Skema Database<a class="anchor" href="#skema-database" aria-label="Tautan ke bagian 🗄️ Skema Database">&para;</a></h2>
 <p>Aplikasi menggunakan database MySQL <code>kopdes_merah_putih</code> dengan tabel ternormalisasi:</p>
 <ol><li><strong><code>users</code></strong>: Akun pengguna, peran (<code>admin</code>, <code>cashier</code>, <code>customer</code>), nomor telepon unik, email, dan hash password.</li><li><strong><code>categories</code></strong>: Klasifikasi komoditas (Beras, Minyak, Gula, Bumbu, dll).</li><li><strong><code>products</code></strong>: Data barang sembako, SKU unik, harga satuan eceran, satu angka stok fisik (selalu dalam satuan eceran), unit eceran, plus penyajian grosir opsional (<code>bulk_unit</code>, <code>bulk_content</code>), dan status aktif.</li><li><strong><code>orders</code></strong>: Transaksi penjualan dan pesanan daring, nomor pesanan unik (<code>POS-...</code> atau <code>ORD-...</code>), tipe (<code>pos</code>, <code>online</code>, <code>preorder</code>), status pemenuhan, status pembayaran, subtotal, total, uang diterima, kembalian, dan tanggal <code>estimated_ready_at</code>.</li><li><strong><code>order_items</code></strong>: Snapshot produk yang dibeli (nama, SKU, harga saat transaksi, kuantitas, total baris).</li><li><strong><code>stock_movements</code></strong>: Log audit mutasi stok masuk (<code>in</code>), keluar (<code>out</code>), penyesuaian opname (<code>adjustment</code>), dan retur pembatalan (<code>return</code>).</li><li><strong><code>sessions</code></strong>: Penyimpanan sesi login pengguna di MySQL.</li></ol>
+<h3 id="diagram-uml">Diagram UML<a class="anchor" href="#diagram-uml" aria-label="Tautan ke bagian Diagram UML">&para;</a></h3>
+<p>Folder <code>docs/uml/</code> berisi 22 diagram UML bergaya Enterprise Architect: 3 Use Case, 2 Class (ERD + arsitektur modul), 6 Sequence, dan 11 Activity.</p>
+<ul><li><code>docs/uml/index.html</code>: semua diagram dalam satu halaman, beserta tabel deskripsi use case.</li><li><code>docs/uml/png/</code> dan <code>docs/uml/svg/</code>: gambar untuk laporan.</li><li><code>docs/uml/kopdes-merah-putih.xmi</code>: untuk di-import ke Enterprise Architect.</li></ul>
+<p>Buat ulang dengan <code>node scripts/uml/build.js</code> (butuh Google Chrome) setelah rute, skema, atau alur berubah.</p>
 <hr>
 <h2 id="konsep-stok-satuan-besar-eceran-satu-angka">📦 Konsep Stok Satuan Besar &amp; Eceran (Satu Angka)<a class="anchor" href="#konsep-stok-satuan-besar-eceran-satu-angka" aria-label="Tautan ke bagian 📦 Konsep Stok Satuan Besar &amp; Eceran (Satu Angka)">&para;</a></h2>
 <p>Stok <strong>tidak</strong> dipisah menjadi dua modul/menu. Hanya ada <strong>satu</strong> kolom <code>products.stock</code> yang selalu disimpan dalam <strong>satuan eceran terkecil</strong>, ditambah dua kolom penyajian:</p>

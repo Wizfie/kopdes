@@ -91,6 +91,15 @@ Aplikasi menggunakan database MySQL `kopdes_merah_putih` dengan tabel ternormali
 6. **`stock_movements`**: Log audit mutasi stok masuk (`in`), keluar (`out`), penyesuaian opname (`adjustment`), dan retur pembatalan (`return`).
 7. **`sessions`**: Penyimpanan sesi login pengguna di MySQL.
 
+### Diagram UML
+
+Folder `docs/uml/` berisi 22 diagram UML bergaya Enterprise Architect: 3 Use Case, 2 Class (ERD + arsitektur modul), 6 Sequence, dan 11 Activity.
+- `docs/uml/index.html`: semua diagram dalam satu halaman, beserta tabel deskripsi use case.
+- `docs/uml/png/` dan `docs/uml/svg/`: gambar untuk laporan.
+- `docs/uml/kopdes-merah-putih.xmi`: untuk di-import ke Enterprise Architect.
+
+Buat ulang dengan `node scripts/uml/build.js` (butuh Google Chrome) setelah rute, skema, atau alur berubah.
+
 ---
 
 ## 📦 Konsep Stok Satuan Besar & Eceran (Satu Angka)

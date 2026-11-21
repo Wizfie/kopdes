@@ -20,6 +20,7 @@ npm.cmd run db:import    # import kopdes_merah_putih.sql only if `products` tabl
 npm.cmd run db:riwayat-demo   # (re)create 29 days of demo sales for the dashboard charts; `--hapus` removes them
 npm.cmd test             # run-tests, test-new-features, test-payment, test-stock-integrity, test-auth-security, test-buy-units, test-maintenance, test-snap-lock, test-login-identity, test-dashboard-chart
 node scripts/build-panduan.js   # regenerate panduan.html from README.md
+node scripts/uml/build.js       # regenerate UML (EA-style SVG/PNG, index.html, XMI) into docs/uml/ — needs Chrome; diagram content lives in scripts/uml/defs-*.js, update it when routes/schema/flows change
 ```
 
 `jalankan.bat` = npm install (if needed) → `scripts/import-sql.js` → `npm start`.
