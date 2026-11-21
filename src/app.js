@@ -12,6 +12,15 @@ const routes = require('./routes');
 
 const app = express();
 
+// Di balik reverse proxy HTTPS (Nginx, Caddy, panel hosting) set TRUST_PROXY=1.
+// Tanpa ini, di production cookie sesi `secure` tidak terkirim (Express
+// mengira koneksi bukan HTTPS) sehingga login gagal, dan req.ip berisi IP proxy
+// sehingga batas percobaan login menghitung semua pengguna sebagai satu IP.
+if (process.env.TRUST_PROXY) {
+  const value = process.env.TRUST_PROXY.trim();
+  app.set('trust proxy', /^\d+$/.test(value) ? Number(value) : value);
+}
+
 // Jangan umumkan "X-Powered-By: Express"; pasang header keamanan dasar
 app.disable('x-powered-by');
 app.use(require('./middleware/securityHeaders'));

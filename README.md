@@ -39,6 +39,9 @@ Aplikasi web sistem Point of Sale (POS) toko sembako koperasi desa dengan katalo
 
 ## 💳 Konfigurasi Pembayaran Midtrans
 
+> [!IMPORTANT]
+> **Akan dipakai sungguhan (uang asli)?** Ikuti checklist [`docs/PRODUKSI.md`](docs/PRODUKSI.md): key Midtrans Production, HTTPS + `TRUST_PROXY=1`, `SESSION_SECRET` baru, nonaktifkan akun demo, dan backup.
+
 - **Pesanan online pelanggan wajib dibayar non-tunai** (QRIS / Transfer Bank / E-Wallet). Pilihan tunai hanya ada di **POS kasir** untuk belanja langsung di toko.
 - **Pesanan yang pembayarannya belum lunas tidak bisa diproses** (Proses / Siap Diambil / Serahkan) — di Kelola Pesanan tampil *⏳ Menunggu pembayaran* dan tombol **↻ Cek Bayar**. Selama belum diproses, pesanan masih bisa dibatalkan.
 

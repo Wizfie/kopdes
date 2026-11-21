@@ -2,7 +2,7 @@
 <!--
   BERKAS HASIL GENERATE — JANGAN DIEDIT MANUAL.
   Sumber isi: README.md.  Regenerate: node scripts/build-panduan.js
-  Dibuat: 21 November 2026 pukul 19.06
+  Dibuat: 21 November 2026 pukul 21.01
   Berdiri sendiri: bisa dibuka lewat file:// tanpa server & tanpa internet.
 -->
 <html lang="id">
@@ -301,6 +301,7 @@
 <div class="callout alert-note"><div class="callout-label">Catatan</div><div class="callout-body"><p><strong>Pembayaran Non-Tunai lewat Midtrans:</strong> Pilihan <strong>QRIS</strong>, <strong>Transfer Bank (Virtual Account)</strong>, dan <strong>E-Wallet</strong> (GoPay/ShopeePay) diproses oleh Midtrans Snap. Popup pembayaran dibatasi ke kanal yang dipilih. Status lunas <strong>hanya</strong> diubah oleh Midtrans (webhook atau pengecekan status ke API Midtrans), bukan oleh tombol di browser. Lihat bagian <em>Konfigurasi Pembayaran Midtrans</em> di bawah.</p></div></div>
 <hr>
 <h2 id="konfigurasi-pembayaran-midtrans">💳 Konfigurasi Pembayaran Midtrans<a class="anchor" href="#konfigurasi-pembayaran-midtrans" aria-label="Tautan ke bagian 💳 Konfigurasi Pembayaran Midtrans">&para;</a></h2>
+<div class="callout alert-important"><div class="callout-label">Penting</div><div class="callout-body"><p><strong>Akan dipakai sungguhan (uang asli)?</strong> Ikuti checklist <a href="docs/PRODUKSI.md"><code>docs/PRODUKSI.md</code></a>: key Midtrans Production, HTTPS + <code>TRUST_PROXY=1</code>, <code>SESSION_SECRET</code> baru, nonaktifkan akun demo, dan backup.</p></div></div>
 <ul><li><strong>Pesanan online pelanggan wajib dibayar non-tunai</strong> (QRIS / Transfer Bank / E-Wallet). Pilihan tunai hanya ada di <strong>POS kasir</strong> untuk belanja langsung di toko.</li><li><strong>Pesanan yang pembayarannya belum lunas tidak bisa diproses</strong> (Proses / Siap Diambil / Serahkan) — di Kelola Pesanan tampil <em>⏳ Menunggu pembayaran</em> dan tombol <strong>↻ Cek Bayar</strong>. Selama belum diproses, pesanan masih bisa dibatalkan.</li></ul>
 <p>Isi di <code>.env</code> (ambil dari dashboard Midtrans → <em>Settings → Access Keys</em>):</p>
 <pre data-lang="ini"><code>MIDTRANS_SERVER_KEY=...        # &quot;API Key&quot; di tabel Server Keys (dashboard baru: SB-Mid-server-...). Rahasia!
