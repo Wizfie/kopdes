@@ -56,6 +56,25 @@ async function prepareWaitingLines(conn, order, userId) {
   return lines.length;
 }
 
+/**
+ * Batalkan transaksi POS yang belum dibayar (mis. token Midtrans gagal dibuat):
+ * stok yang sudah dipotong dikembalikan. Transaksi DB tersendiri.
+ */
+async function cancelUnpaidOrder(conn, orderId, orderNumber, userId) {
+  await conn.beginTransaction();
+  try {
+    await restoreOrderStock(conn, orderId, userId, `Batal otomatis (gateway pembayaran gagal) #${orderNumber}`);
+    await conn.query(
+      "UPDATE orders SET status = 'Dibatalkan', payment_status = 'cancelled' WHERE id = ? AND payment_status = 'pending'",
+      [orderId]
+    );
+    await conn.commit();
+  } catch (err) {
+    await conn.rollback();
+    console.error(`Gagal membatalkan otomatis #${orderNumber}:`, err.message);
+  }
+}
+
 /** Pembayaran non-tunai yang belum lunas harus dibayar sebelum pesanan diproses. */
 function requiresPaymentFirst(order) {
   return order.payment_status !== 'paid' && order.payment_method !== 'cash';
@@ -346,22 +365,9 @@ const cashierController = {
       const customerLabel = customer_name ? `${customer_name}${customer_phone ? ' (' + customer_phone + ')' : ''}` : '';
       const orderNotes = notes ? notes.trim() : (isPreorder ? `Pre-Order Kasir: ${customerLabel || 'Walk-in'}` : (customerLabel ? `Pelanggan: ${customerLabel}` : 'Transaksi POS Toko'));
 
-      // QRIS / Transfer / E-Wallet: buat Snap token dengan kanal yang dibatasi.
-      // Pembayaran di kasir diberi batas 15 menit supaya stok tidak tertahan lama.
+      // Token Midtrans dibuat SETELAH commit (di bawah), bukan selagi baris
+      // produk terkunci FOR UPDATE: bila Midtrans lambat, kasir lain tidak ikut tertahan.
       let snapToken = null;
-      if (chosenMethod === 'midtrans') {
-        snapToken = await payment.createSnapToken({
-          orderNumber,
-          total,
-          channel: choice.channel,
-          customer: {
-            name: customer_name ? customer_name.trim() : 'Pelanggan Kasir',
-            phone: customer_phone ? customer_phone.trim() : null
-          },
-          items: orderLines.toSnapItems(verifiedItems),
-          expiryMinutes: 15
-        });
-      }
 
       // Insert order
       const initialPaymentStatus = chosenMethod === 'midtrans' ? 'pending' : 'paid';
@@ -414,6 +420,32 @@ const cashierController = {
       }
 
       await conn.commit();
+
+      // QRIS / Transfer / E-Wallet: buat Snap token di luar kunci stok, dengan
+      // kanal dibatasi & batas bayar 15 menit. Bila gagal (Midtrans gangguan),
+      // transaksi dibatalkan saat itu juga dan stok dikembalikan.
+      if (chosenMethod === 'midtrans') {
+        try {
+          snapToken = await payment.createSnapToken({
+            orderNumber,
+            total,
+            channel: choice.channel,
+            customer: {
+              name: customer_name ? customer_name.trim() : 'Pelanggan Kasir',
+              phone: customer_phone ? customer_phone.trim() : null
+            },
+            items: orderLines.toSnapItems(verifiedItems),
+            expiryMinutes: 15
+          });
+          await conn.query('UPDATE orders SET snap_token = ? WHERE id = ?', [snapToken, orderId]);
+        } catch (tokenErr) {
+          await cancelUnpaidOrder(conn, orderId, orderNumber, req.session.user.id);
+          return res.status(502).json({
+            success: false,
+            message: `${userMessage(tokenErr, 'Gagal menghubungi layanan pembayaran.')} Transaksi dibatalkan dan stok dikembalikan; silakan coba lagi atau gunakan Tunai.`
+          });
+        }
+      }
 
       let message = 'Transaksi POS berhasil diselesaikan!';
       if (isPreorder && hasReady) {

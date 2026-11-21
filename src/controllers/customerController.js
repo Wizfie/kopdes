@@ -455,16 +455,10 @@ const customerController = {
         ? time.addDays(4)
         : null;
 
-      let snapToken = null;
-      if (chosenMethod === 'midtrans') {
-        snapToken = await payment.createSnapToken({
-          orderNumber,
-          total: subtotal,
-          channel: choice.channel,
-          customer: req.session.user,
-          items: orderLines.toSnapItems(orderItemsData)
-        });
-      }
+      // Token Midtrans TIDAK dibuat di sini: memanggil API Midtrans selagi baris
+      // produk terkunci (FOR UPDATE) membuat transaksi lain menunggu bila Midtrans
+      // lambat. Token dibuat di halaman bayar (paymentPage), setelah kunci dilepas.
+      const snapToken = null;
 
       const [orderResult] = await conn.query(
         `INSERT INTO orders (
@@ -588,19 +582,26 @@ const customerController = {
       let tokenError = null;
       if (order.payment_method === 'midtrans' && !order.snap_token) {
         try {
-          order.snap_token = await payment.createSnapToken({
+          // Dipanggil di luar transaksi/kunci stok (lihat processCheckout)
+          const newToken = await payment.createSnapToken({
             orderNumber: order.order_number,
             total: order.total,
             channel: order.payment_channel,
-            customer: { name: order.customer_name, phone: order.customer_phone },
-            items: items.map(it => ({
+            customer: { name: order.customer_name, phone: order.customer_phone, email: req.session.user.email },
+            items: orderLines.toSnapItems(items.map(it => ({
               productId: it.product_id,
-              price: it.unit_price,
+              unit_price: Number(it.unit_price),
               quantity: it.quantity,
-              name: it.product_name_snapshot
-            }))
+              name: it.product_name_snapshot,
+              unit_mode: it.unit_mode,
+              bulk_unit: it.bulk_unit,
+              bulk_content: it.bulk_content
+            })))
           });
-          await pool.query('UPDATE orders SET snap_token = ? WHERE id = ?', [order.snap_token, order.id]);
+          // Hanya isi bila belum ada (dua tab terbuka bersamaan tidak saling menimpa)
+          await pool.query('UPDATE orders SET snap_token = ? WHERE id = ? AND snap_token IS NULL', [newToken, order.id]);
+          const [[saved]] = await pool.query('SELECT snap_token FROM orders WHERE id = ?', [order.id]);
+          order.snap_token = saved.snap_token;
         } catch (tokenErr) {
           tokenError = tokenErr.message;
         }
