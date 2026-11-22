@@ -15,34 +15,34 @@ const useCases = [
       {
         actor: { id: 'a_tamu', name: 'Pengunjung', doc: 'Orang yang membuka website tanpa login.' },
         groups: [
-          { id: 'uc_beranda', name: 'Lihat Beranda', doc: 'Melihat halaman utama: produk unggulan, kategori, info toko.' },
-          { id: 'uc_katalog', name: 'Lihat Katalog & Cari Produk', doc: 'Melihat produk aktif, mencari nama produk, filter kategori.' },
-          { id: 'uc_detail', name: 'Lihat Detail Produk', doc: 'Melihat harga ecer/grosir, stok, dan deskripsi produk.' },
-          { id: 'uc_keranjang', name: 'Kelola Keranjang Belanja', doc: 'Menambah, mengubah jumlah, dan menghapus isi keranjang (disimpan di sesi).',
-            children: [{ id: 'uc_mode', name: 'Pilih Mode Ecer / Grosir', rel: 'include', doc: 'Grosir wajib kelipatan isi per kemasan (mis. 1 karung = 5 pcs).' }] },
-          { id: 'uc_daftar', name: 'Daftar Akun', doc: 'Mendaftar sebagai pelanggan: nama, no. HP, username & email (opsional), password.' },
-          { id: 'uc_login', name: 'Login', doc: 'Masuk memakai username, email, atau nomor HP + password.' }
+          { id: 'uc_beranda', name: 'Melihat Beranda', doc: 'Melihat halaman utama: produk unggulan, kategori, info toko.' },
+          { id: 'uc_katalog', name: 'Melihat Katalog & Mencari Produk', doc: 'Melihat produk aktif, mencari nama produk, filter kategori.' },
+          { id: 'uc_detail', name: 'Melihat Detail Produk', doc: 'Melihat harga ecer/grosir, stok, dan deskripsi produk.' },
+          { id: 'uc_keranjang', name: 'Mengelola Keranjang Belanja', doc: 'Menambah, mengubah jumlah, dan menghapus isi keranjang (disimpan di sesi).',
+            children: [{ id: 'uc_mode', name: 'Memilih Mode Ecer / Grosir', rel: 'include', doc: 'Grosir wajib kelipatan isi per kemasan (mis. 1 karung = 5 pcs).' }] },
+          { id: 'uc_daftar', name: 'Mendaftar Akun', doc: 'Mendaftar sebagai pelanggan: nama, no. HP, username & email (opsional), password.' },
+          { id: 'uc_login', name: 'Melakukan Login', doc: 'Masuk memakai username, email, atau nomor HP + password.' }
         ]
       },
       {
         actor: { id: 'a_pelanggan', name: 'Pelanggan', doc: 'Warga yang sudah punya akun dan login.' },
         groups: [
-          { id: 'uc_checkout', name: 'Checkout Pesanan', doc: 'Membuat pesanan online dari isi keranjang.',
+          { id: 'uc_checkout', name: 'Melakukan Checkout Pesanan', doc: 'Membuat pesanan online dari isi keranjang.',
             children: [
-              { id: 'uc_split', name: 'Pecah Ready / Pre-Order Otomatis', rel: 'include', doc: 'Bagian yang ada stoknya = Ready (stok dipotong), sisanya = Pre-Order (estimasi 4 hari).' },
-              { id: 'uc_pilihbayar', name: 'Pilih Metode Pembayaran', rel: 'include', doc: 'QRIS, Transfer Bank, atau E-Wallet. Tunai tidak tersedia untuk pesanan online.' }
+              { id: 'uc_split', name: 'Memisahkan Barang Ready & Pre-Order', rel: 'include', doc: 'Bagian yang ada stoknya = Ready (stok dipotong), sisanya = Pre-Order (estimasi 4 hari).' },
+              { id: 'uc_pilihbayar', name: 'Memilih Metode Pembayaran', rel: 'include', doc: 'QRIS, Transfer Bank, atau E-Wallet. Tunai tidak tersedia untuk pesanan online.' }
             ] },
-          { id: 'uc_bayar', name: 'Bayar Pesanan (QRIS / Transfer / E-Wallet)', doc: 'Membayar lewat popup Midtrans Snap.' },
-          { id: 'uc_cekbayar', name: 'Cek Status Pembayaran', doc: 'Memperbarui status bayar dari Midtrans (setelah popup ditutup / tombol Cek).' },
-          { id: 'uc_webhook', name: 'Kirim Notifikasi Pembayaran (Webhook)', noActor: true, doc: 'Dimulai oleh Midtrans: memberi tahu sistem bahwa pembayaran lunas / kedaluwarsa / dibatalkan.' },
-          { id: 'uc_pesanansaya', name: 'Lihat Pesanan Saya', doc: 'Daftar pesanan + notifikasi "Siap diambil".',
-            children: [{ id: 'uc_detailpesanan', name: 'Lihat Detail & Status Pengambilan', rel: 'extend', doc: 'Status per barang: Sudah diambil / Siap diambil / Belum siap.' }] },
-          { id: 'uc_akun', name: 'Kelola Akun Saya', doc: 'Halaman /akun.',
+          { id: 'uc_bayar', name: 'Membayar Pesanan (QRIS / Transfer / E-Wallet)', doc: 'Membayar lewat popup Midtrans Snap.' },
+          { id: 'uc_cekbayar', name: 'Mengecek Status Pembayaran', doc: 'Memperbarui status bayar dari Midtrans (setelah popup ditutup / tombol Cek).' },
+          { id: 'uc_webhook', name: 'Mengirim Notifikasi Pembayaran (Webhook)', noActor: true, doc: 'Dimulai oleh Midtrans: memberi tahu sistem bahwa pembayaran lunas / kedaluwarsa / dibatalkan.' },
+          { id: 'uc_pesanansaya', name: 'Melihat Pesanan Saya', doc: 'Daftar pesanan + notifikasi "Siap diambil".',
+            children: [{ id: 'uc_detailpesanan', name: 'Melihat Detail & Status Pengambilan', rel: 'extend', doc: 'Status per barang: Sudah diambil / Siap diambil / Belum siap.' }] },
+          { id: 'uc_akun', name: 'Mengelola Akun Saya', doc: 'Halaman /akun.',
             children: [
-              { id: 'uc_ubahprofil', name: 'Ubah Nama, Username & Email', rel: 'extend' },
-              { id: 'uc_gantipass', name: 'Ganti Password', rel: 'extend', doc: 'Wajib memasukkan password lama.' }
+              { id: 'uc_ubahprofil', name: 'Mengubah Nama, Username & Email', rel: 'extend' },
+              { id: 'uc_gantipass', name: 'Mengganti Password', rel: 'extend', doc: 'Wajib memasukkan password lama.' }
             ] },
-          { id: 'uc_logout', name: 'Logout' }
+          { id: 'uc_logout', name: 'Melakukan Logout' }
         ]
       }
     ],
@@ -58,25 +58,25 @@ const useCases = [
       {
         actor: { id: 'a_kasir', name: 'Kasir', doc: 'Petugas toko yang melayani penjualan langsung dan pengambilan pesanan.' },
         groups: [
-          { id: 'uc_k_login', name: 'Login' },
-          { id: 'uc_k_logout', name: 'Logout' },
-          { id: 'uc_k_dash', name: 'Lihat Dashboard Kasir', doc: 'Omzet & transaksi hari ini, pesanan menunggu, pre-order aktif, siap diambil.' },
-          { id: 'uc_pos', name: 'Transaksi POS (Penjualan Langsung)', doc: 'Penjualan di toko. Stok produk dikunci saat transaksi agar tidak oversell.',
+          { id: 'uc_k_login', name: 'Melakukan Login' },
+          { id: 'uc_k_logout', name: 'Melakukan Logout' },
+          { id: 'uc_k_dash', name: 'Melihat Dashboard Kasir', doc: 'Omzet & transaksi hari ini, pesanan menunggu, pre-order aktif, siap diambil.' },
+          { id: 'uc_pos', name: 'Melakukan Transaksi POS (Penjualan Langsung)', doc: 'Penjualan di toko. Stok produk dikunci saat transaksi agar tidak oversell.',
             children: [
-              { id: 'uc_pos_pilih', name: 'Pilih Produk Ecer / Grosir', rel: 'include' },
-              { id: 'uc_pos_split', name: 'Pecah Ready / Pre-Order Otomatis', rel: 'include' },
-              { id: 'uc_pos_tunai', name: 'Bayar Tunai & Hitung Kembalian', rel: 'extend' },
-              { id: 'uc_pos_nontunai', name: 'Bayar QRIS / Transfer / E-Wallet', rel: 'extend', doc: 'Token Midtrans berlaku 15 menit.' },
-              { id: 'uc_pos_struk', name: 'Cetak Struk', rel: 'extend' }
+              { id: 'uc_pos_pilih', name: 'Memilih Produk Ecer / Grosir', rel: 'include' },
+              { id: 'uc_pos_split', name: 'Memisahkan Barang Ready & Pre-Order', rel: 'include' },
+              { id: 'uc_pos_tunai', name: 'Menerima Pembayaran Tunai & Menghitung Kembalian', rel: 'extend' },
+              { id: 'uc_pos_nontunai', name: 'Menerima Pembayaran QRIS / Transfer / E-Wallet', rel: 'extend', doc: 'Token Midtrans berlaku 15 menit.' },
+              { id: 'uc_pos_struk', name: 'Mencetak Struk', rel: 'extend' }
             ] },
-          { id: 'uc_kelola', name: 'Kelola Pesanan & Pengambilan', doc: 'Daftar semua pesanan online & pre-order.',
+          { id: 'uc_kelola', name: 'Mengelola Pesanan & Pengambilan', doc: 'Daftar semua pesanan online & pre-order.',
             children: [
-              { id: 'uc_k_proses', name: 'Proses Pesanan', rel: 'extend', doc: 'Menunggu konfirmasi → Diproses (hanya bila sudah lunas untuk non-tunai).' },
-              { id: 'uc_k_siap', name: 'Tandai Pre-Order Siap Diambil', rel: 'extend', doc: 'Memotong stok untuk semua baris pre-order yang menunggu.' },
-              { id: 'uc_k_serah', name: 'Serahkan Barang (Ambil Bertahap)', rel: 'extend', doc: 'Menyerahkan baris yang siap. Hasil: Sebagian diambil / Selesai.' },
-              { id: 'uc_k_batal', name: 'Batalkan Pesanan', rel: 'extend', doc: 'Hanya dari status Menunggu konfirmasi; stok dikembalikan.' },
-              { id: 'uc_k_cekbayar', name: 'Cek Status Pembayaran', rel: 'extend' },
-              { id: 'uc_k_struk', name: 'Lihat / Cetak Struk Pesanan', rel: 'extend' }
+              { id: 'uc_k_proses', name: 'Memproses Pesanan', rel: 'extend', doc: 'Menunggu konfirmasi → Diproses (hanya bila sudah lunas untuk non-tunai).' },
+              { id: 'uc_k_siap', name: 'Menandai Pre-Order Siap Diambil', rel: 'extend', doc: 'Memotong stok untuk semua baris pre-order yang menunggu.' },
+              { id: 'uc_k_serah', name: 'Menyerahkan Barang (Ambil Bertahap)', rel: 'extend', doc: 'Menyerahkan baris yang siap. Hasil: Sebagian diambil / Selesai.' },
+              { id: 'uc_k_batal', name: 'Membatalkan Pesanan', rel: 'extend', doc: 'Hanya dari status Menunggu konfirmasi; stok dikembalikan.' },
+              { id: 'uc_k_cekbayar', name: 'Mengecek Status Pembayaran', rel: 'extend' },
+              { id: 'uc_k_struk', name: 'Melihat / Mencetak Struk Pesanan', rel: 'extend' }
             ] }
         ]
       }
@@ -93,40 +93,40 @@ const useCases = [
       {
         actor: { id: 'a_admin', name: 'Admin', doc: 'Pengurus koperasi yang mengelola produk, stok, pengguna, dan laporan.' },
         groups: [
-          { id: 'uc_a_login', name: 'Login' },
-          { id: 'uc_a_dash', name: 'Lihat Dashboard & Grafik Omzet', doc: 'Kartu ringkasan, grafik omzet harian POS vs Online (7/30 hari), produk terlaris, stok kritis.' },
-          { id: 'uc_produk', name: 'Kelola Produk',
+          { id: 'uc_a_login', name: 'Melakukan Login' },
+          { id: 'uc_a_dash', name: 'Melihat Dashboard & Grafik Omzet', doc: 'Kartu ringkasan, grafik omzet harian POS vs Online (7/30 hari), produk terlaris, stok kritis.' },
+          { id: 'uc_produk', name: 'Mengelola Produk',
             children: [
-              { id: 'uc_p_tambah', name: 'Tambah Produk & Foto', rel: 'extend' },
-              { id: 'uc_p_ubah', name: 'Ubah Produk & Foto', rel: 'extend' },
-              { id: 'uc_p_toggle', name: 'Aktifkan / Nonaktifkan Produk', rel: 'extend' }
+              { id: 'uc_p_tambah', name: 'Menambah Produk & Foto', rel: 'extend' },
+              { id: 'uc_p_ubah', name: 'Mengubah Produk & Foto', rel: 'extend' },
+              { id: 'uc_p_toggle', name: 'Mengaktifkan / Menonaktifkan Produk', rel: 'extend' }
             ] },
-          { id: 'uc_stok', name: 'Kelola Stok & Mutasi',
+          { id: 'uc_stok', name: 'Mengelola Stok & Mutasi',
             children: [
-              { id: 'uc_s_masuk', name: 'Catat Stok Masuk', rel: 'extend' },
-              { id: 'uc_s_keluar', name: 'Catat Stok Keluar', rel: 'extend' },
-              { id: 'uc_s_opname', name: 'Stok Opname (Hitung Fisik)', rel: 'extend' },
-              { id: 'uc_s_riwayat', name: 'Lihat Riwayat Mutasi Stok', rel: 'include' }
+              { id: 'uc_s_masuk', name: 'Mencatat Stok Masuk', rel: 'extend' },
+              { id: 'uc_s_keluar', name: 'Mencatat Stok Keluar', rel: 'extend' },
+              { id: 'uc_s_opname', name: 'Melakukan Stok Opname (Hitung Fisik)', rel: 'extend' },
+              { id: 'uc_s_riwayat', name: 'Melihat Riwayat Mutasi Stok', rel: 'include' }
             ] },
-          { id: 'uc_a_trx', name: 'Lihat Semua Transaksi' },
-          { id: 'uc_user', name: 'Kelola Pengguna',
+          { id: 'uc_a_trx', name: 'Melihat Semua Transaksi' },
+          { id: 'uc_user', name: 'Mengelola Pengguna',
             children: [
-              { id: 'uc_u_tambah', name: 'Tambah Pengguna', rel: 'extend' },
-              { id: 'uc_u_ubah', name: 'Ubah Data Pengguna', rel: 'extend' },
-              { id: 'uc_u_reset', name: 'Reset Password', rel: 'extend' },
-              { id: 'uc_u_toggle', name: 'Aktifkan / Nonaktifkan Akun', rel: 'extend' }
+              { id: 'uc_u_tambah', name: 'Menambah Pengguna', rel: 'extend' },
+              { id: 'uc_u_ubah', name: 'Mengubah Data Pengguna', rel: 'extend' },
+              { id: 'uc_u_reset', name: 'Mereset Password', rel: 'extend' },
+              { id: 'uc_u_toggle', name: 'Mengaktifkan / Menonaktifkan Akun', rel: 'extend' }
             ] },
-          { id: 'uc_lap', name: 'Lihat Laporan Penjualan', doc: 'Filter periode; omzet = pesanan lunas dan tidak dibatalkan.',
+          { id: 'uc_lap', name: 'Melihat Laporan Penjualan', doc: 'Filter periode; omzet = pesanan lunas dan tidak dibatalkan.',
             children: [
-              { id: 'uc_l_excel', name: 'Export Excel', rel: 'extend' },
-              { id: 'uc_l_pdf', name: 'Export PDF', rel: 'extend' }
+              { id: 'uc_l_excel', name: 'Mengekspor Laporan ke Excel', rel: 'extend' },
+              { id: 'uc_l_pdf', name: 'Mengekspor Laporan ke PDF', rel: 'extend' }
             ] },
-          { id: 'uc_a_akun', name: 'Kelola Akun Saya',
+          { id: 'uc_a_akun', name: 'Mengelola Akun Saya',
             children: [
-              { id: 'uc_a_profil', name: 'Ubah Nama, Username & Email', rel: 'extend' },
-              { id: 'uc_a_pass', name: 'Ganti Password', rel: 'extend' }
+              { id: 'uc_a_profil', name: 'Mengubah Nama, Username & Email', rel: 'extend' },
+              { id: 'uc_a_pass', name: 'Mengganti Password', rel: 'extend' }
             ] },
-          { id: 'uc_a_logout', name: 'Logout' }
+          { id: 'uc_a_logout', name: 'Melakukan Logout' }
         ]
       }
     ]

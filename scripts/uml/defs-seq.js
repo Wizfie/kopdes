@@ -4,7 +4,7 @@
 module.exports = [
   {
     key: 'sd-01-login',
-    title: 'Login (Username / Email / No. HP)',
+    title: 'Melakukan Login (Username / Email / No. HP)',
     caption: 'Sequence Diagram — Login dengan satu isian (username, email, atau nomor HP). Percobaan gagal dibatasi per akun (5×) dan per IP (20×) selama 15 menit.',
     parts: [
       { id: 'u', name: 'Pengguna', kind: 'actor' },
@@ -45,7 +45,7 @@ module.exports = [
   },
   {
     key: 'sd-02-checkout-bayar',
-    title: 'Checkout & Pembayaran Online (Pelanggan)',
+    title: 'Melakukan Checkout & Membayar Pesanan Online',
     caption: 'Sequence Diagram — Checkout pelanggan: stok dikunci (FOR UPDATE), baris dipecah Ready / Pre-Order, lalu pembayaran Midtrans Snap. Token Snap dibuat SETELAH transaksi database selesai (di luar kunci stok).',
     parts: [
       { id: 'u', name: 'Pelanggan', kind: 'actor' },
@@ -100,7 +100,7 @@ module.exports = [
   },
   {
     key: 'sd-03-webhook',
-    title: 'Notifikasi Pembayaran Midtrans (Webhook)',
+    title: 'Mengirim Notifikasi Pembayaran (Webhook Midtrans)',
     caption: 'Sequence Diagram — Midtrans mengirim notifikasi ke POST /api/midtrans/notification. Satu-satunya jalur (selain cek status) yang boleh menandai pesanan lunas.',
     parts: [
       { id: 'mt', name: 'Midtrans', kind: 'actor' },
@@ -140,7 +140,7 @@ module.exports = [
   },
   {
     key: 'sd-04-pos',
-    title: 'Transaksi POS Kasir',
+    title: 'Melakukan Transaksi POS',
     caption: 'Sequence Diagram — Penjualan langsung di kasir (tunai atau QRIS / Transfer / E-Wallet). Admin ditolak oleh cashierOnly. Barang Ready yang lunas langsung dianggap diambil.',
     parts: [
       { id: 'k', name: 'Kasir', kind: 'actor' },
@@ -194,7 +194,7 @@ module.exports = [
   },
   {
     key: 'sd-05-kelola-pesanan',
-    title: 'Kelola Status Pesanan & Pengambilan Bertahap',
+    title: 'Mengelola Status Pesanan & Pengambilan Bertahap',
     caption: 'Sequence Diagram — Perubahan status lewat transitionOrder(): maju saja; Selesai/Dibatalkan final; non-tunai wajib lunas dulu; Batalkan hanya dari Menunggu konfirmasi.',
     parts: [
       { id: 'k', name: 'Kasir / Admin', kind: 'actor' },
@@ -236,7 +236,7 @@ module.exports = [
   },
   {
     key: 'sd-06-stok',
-    title: 'Penyesuaian Stok oleh Admin',
+    title: 'Mengelola Stok (Penyesuaian oleh Admin)',
     caption: 'Sequence Diagram — Stok Masuk, Stok Keluar, dan Stok Opname. Mutasi selalu mencatat selisih sehingga riwayat cocok dengan stok sebenarnya.',
     parts: [
       { id: 'a', name: 'Admin', kind: 'actor' },

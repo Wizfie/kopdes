@@ -13,7 +13,7 @@ module.exports = [
   // ------------------------------------------------------------------ 1
   {
     key: 'act-01-login',
-    title: 'Login',
+    title: 'Melakukan Login',
     caption: 'Activity Diagram — Login dengan username, email, atau nomor HP.',
     lanes: [{ id: 'U', name: 'Pengguna', w: 300 }, { id: 'S', name: 'Sistem', w: 620 }],
     nodes: [
@@ -57,7 +57,7 @@ module.exports = [
   // ------------------------------------------------------------------ 2
   {
     key: 'act-02-registrasi',
-    title: 'Registrasi Akun Pelanggan',
+    title: 'Mendaftar Akun Pelanggan',
     caption: 'Activity Diagram — Pendaftaran akun pelanggan baru. Username dan email opsional; nomor HP wajib.',
     lanes: [{ id: 'P', name: 'Calon Pelanggan', w: 300 }, { id: 'S', name: 'Sistem', w: 620 }],
     nodes: [
@@ -88,7 +88,7 @@ module.exports = [
   // ------------------------------------------------------------------ 3
   {
     key: 'act-03-belanja',
-    title: 'Belanja di Katalog & Keranjang',
+    title: 'Memilih Produk & Mengelola Keranjang',
     caption: 'Activity Diagram — Memilih produk ecer / grosir dan mengelola keranjang (tanpa login pun bisa).',
     lanes: [{ id: 'P', name: 'Pengunjung / Pelanggan', w: 420 }, { id: 'S', name: 'Sistem', w: 560 }],
     nodes: [
@@ -131,7 +131,7 @@ module.exports = [
   // ------------------------------------------------------------------ 4
   {
     key: 'act-04-checkout',
-    title: 'Checkout & Pembayaran Online',
+    title: 'Melakukan Checkout & Membayar Pesanan',
     caption: 'Activity Diagram — Checkout pelanggan (wajib login) dan pembayaran QRIS / Transfer / E-Wallet lewat Midtrans.',
     lanes: [{ id: 'P', name: 'Pelanggan', w: 320 }, { id: 'S', name: 'Sistem', w: 620 }, { id: 'M', name: 'Midtrans', w: 280 }],
     nodes: [
@@ -181,7 +181,7 @@ module.exports = [
   // ------------------------------------------------------------------ 5
   {
     key: 'act-05-pos',
-    title: 'Transaksi POS Kasir',
+    title: 'Melakukan Transaksi POS',
     caption: 'Activity Diagram — Penjualan langsung di kasir: ecer / grosir, pecah Ready / Pre-Order, bayar tunai atau non-tunai.',
     lanes: [{ id: 'K', name: 'Kasir', w: 330 }, { id: 'S', name: 'Sistem', w: 770 }, { id: 'M', name: 'Midtrans', w: 260 }],
     nodes: [
@@ -241,7 +241,7 @@ module.exports = [
   // ------------------------------------------------------------------ 6
   {
     key: 'act-06-kelola-pesanan',
-    title: 'Kelola Pesanan & Pengambilan Bertahap',
+    title: 'Mengelola Pesanan & Pengambilan Bertahap',
     caption: 'Activity Diagram — Kasir / admin memproses pesanan. Status hanya maju; Batalkan hanya dari Menunggu konfirmasi; non-tunai wajib lunas sebelum diproses.',
     lanes: [{ id: 'K', name: 'Kasir / Admin', w: 300 }, { id: 'S', name: 'Sistem', w: 1060 }],
     nodes: [
@@ -298,7 +298,7 @@ module.exports = [
   // ------------------------------------------------------------------ 7
   {
     key: 'act-07-produk',
-    title: 'Kelola Produk',
+    title: 'Mengelola Produk',
     caption: 'Activity Diagram — Admin menambah, mengubah, atau mengaktifkan / menonaktifkan produk beserta fotonya.',
     lanes: [{ id: 'A', name: 'Admin', w: 420 }, { id: 'S', name: 'Sistem', w: 640 }],
     nodes: [
@@ -335,7 +335,7 @@ module.exports = [
   // ------------------------------------------------------------------ 8
   {
     key: 'act-08-stok',
-    title: 'Penyesuaian Stok (Masuk / Keluar / Opname)',
+    title: 'Mengelola Stok (Masuk / Keluar / Opname)',
     caption: 'Activity Diagram — Admin mencatat stok masuk, keluar, atau hasil hitung fisik. Riwayat mutasi selalu menyimpan selisih.',
     lanes: [{ id: 'A', name: 'Admin', w: 330 }, { id: 'S', name: 'Sistem', w: 780 }],
     nodes: [
@@ -379,7 +379,7 @@ module.exports = [
   // ------------------------------------------------------------------ 9
   {
     key: 'act-09-pengguna',
-    title: 'Kelola Pengguna',
+    title: 'Mengelola Pengguna',
     caption: 'Activity Diagram — Admin menambah, mengubah, mereset password, atau mengaktifkan / menonaktifkan akun.',
     lanes: [{ id: 'A', name: 'Admin', w: 300 }, { id: 'S', name: 'Sistem', w: 1000 }],
     nodes: [
@@ -422,7 +422,7 @@ module.exports = [
   // ------------------------------------------------------------------ 10
   {
     key: 'act-10-laporan',
-    title: 'Laporan Penjualan & Ekspor',
+    title: 'Melihat & Mengekspor Laporan Penjualan',
     caption: 'Activity Diagram — Laporan omzet per periode (hanya pesanan lunas dan tidak dibatalkan) serta ekspor Excel / PDF.',
     lanes: [{ id: 'A', name: 'Admin', w: 360 }, { id: 'S', name: 'Sistem', w: 640 }],
     nodes: [
@@ -456,7 +456,7 @@ module.exports = [
   // ------------------------------------------------------------------ 11
   {
     key: 'act-11-akun',
-    title: 'Akun Saya (Ubah Profil & Ganti Password)',
+    title: 'Mengelola Akun Saya (Mengubah Profil & Mengganti Password)',
     caption: 'Activity Diagram — Halaman Akun Saya untuk admin & pelanggan. Kasir tidak punya menu ini; password kasir direset admin.',
     lanes: [{ id: 'U', name: 'Admin / Pelanggan', w: 330 }, { id: 'S', name: 'Sistem', w: 640 }],
     nodes: [

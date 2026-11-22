@@ -118,7 +118,7 @@ function clipEllipse(cx, cy, rx, ry, tx, ty) {
 // =====================================================================
 function layoutUseCase(def) {
   const ucSize = name => {
-    const lines = wrap(name, 150, false);
+    const lines = wrap(name, 175, false);
     const w = Math.max(...lines.map(l => tw(l))) ;
     return { lines, rx: Math.max(62, w / 2 + 22), ry: Math.max(20, 12 + lines.length * 7) };
   };
@@ -142,19 +142,27 @@ function layoutUseCase(def) {
     const yStart = y;
     for (const g of sec.groups) {
       const kids = g.children || [];
-      const n = Math.max(1, kids.length);
       const gTop = y;
-      const mainY = gTop + ((n - 1) * rowH) / 2;
       const ms = ucSize(g.name);
+      // jarak antar elips anak mengikuti tingginya (elips 3 baris tidak menempel)
+      const kidY = [];
+      let ky = gTop, prevRy = null;
+      for (const k of kids) {
+        const ks = ucSize(k.name);
+        if (prevRy !== null) ky += Math.max(rowH, prevRy + ks.ry + 12);
+        kidY.push(ky); prevRy = ks.ry;
+      }
+      const span = kids.length ? kidY[kidY.length - 1] - gTop : 0;
+      const mainY = gTop + span / 2;
       nodes[g.id] = { kind: 'uc', id: g.id, name: g.name, x: X.mainL + ms.rx, y: mainY, ...ms, doc: g.doc };
       if (!g.noActor && sec.actor) links.push({ type: 'assoc', a: sec.actor.id, b: g.id });
       kids.forEach((k, i) => {
         const ks = ucSize(k.name);
-        nodes[k.id] = { kind: 'uc', id: k.id, name: k.name, x: X.childL + ks.rx, y: gTop + i * rowH, ...ks, doc: k.doc };
+        nodes[k.id] = { kind: 'uc', id: k.id, name: k.name, x: X.childL + ks.rx, y: kidY[i], ...ks, doc: k.doc };
         if (k.rel === 'include') links.push({ type: 'include', a: g.id, b: k.id });
         else links.push({ type: 'extend', a: k.id, b: g.id });
       });
-      y += n * rowH + (def.groupGap || 8);
+      y += span + Math.max(rowH, 2 * ms.ry + 14) + (def.groupGap || 8);
     }
     if (sec.actor) {
       const ay = sec.actorY || (yStart + (y - yStart - rowH) / 2 - 24);
