@@ -93,8 +93,8 @@ Aplikasi menggunakan database MySQL `kopdes_merah_putih` dengan tabel ternormali
 
 ### Diagram UML
 
-Folder `docs/uml/` berisi 22 diagram UML bergaya Enterprise Architect: 3 Use Case, 2 Class (ERD + arsitektur modul), 6 Sequence, dan 11 Activity.
-- `docs/uml/index.html`: semua diagram dalam satu halaman, beserta tabel deskripsi use case.
+Folder `docs/uml/` berisi 51 diagram UML untuk Enterprise Architect: 4 Use Case, 3 Class (domain, ERD, modul), 19 Activity, 19 Sequence, 3 State Machine, 1 Package, 1 Component, dan 1 Deployment.
+- `docs/uml/index.html`: semua diagram dalam satu halaman, beserta tabel dan skenario use case.
 - `docs/uml/png/` dan `docs/uml/svg/`: gambar untuk laporan.
 - `docs/uml/kopdes-merah-putih.xmi`: untuk di-import ke Enterprise Architect.
 
@@ -258,7 +258,6 @@ Semua akun demo menggunakan password yang sama: **`password123`**
 
 Masuk bisa memakai **username, email, atau nomor WhatsApp** (pilih salah satu). Username & email opsional dan unik; admin dan pelanggan bisa mengatur username, email, dan **mengganti password sendiri** di menu **Akun Saya** (`/akun`). **Kasir tidak punya menu ini**; data & password kasir diubah admin lewat Kelola Pengguna. Nomor WhatsApp diubah lewat admin.
 
-*(Tersedia tombol satu-klik "Coba Akun Demo Cepat" di halaman `/login` untuk memudahkan demonstrasi).*
 
 ---
 

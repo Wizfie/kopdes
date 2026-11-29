@@ -20,7 +20,7 @@ npm.cmd run db:import    # import kopdes_merah_putih.sql only if `products` tabl
 npm.cmd run db:riwayat-demo   # (re)create 29 days of demo sales for the dashboard charts; `--hapus` removes them
 npm.cmd test             # run-tests, test-new-features, test-payment, test-stock-integrity, test-auth-security, test-buy-units, test-maintenance, test-snap-lock, test-login-identity, test-dashboard-chart
 node scripts/build-panduan.js   # regenerate panduan.html from README.md
-node scripts/uml/build.js       # regenerate UML (EA-style SVG/PNG, index.html, XMI) into docs/uml/ — needs Chrome; diagram content lives in scripts/uml/defs-*.js, update it when routes/schema/flows change
+node scripts/uml/build.js       # regenerate UML (EA-style SVG/PNG, index.html, XMI) into docs/uml/ — needs Chrome; diagram content lives in scripts/uml/isi-*.js, update it when routes/schema/flows change
 ```
 
 `jalankan.bat` = npm install (if needed) → `scripts/import-sql.js` → `npm start`.
@@ -44,7 +44,7 @@ Demo accounts (password `password123`): admin `admin` / `081200000001`, kasir `k
 - Roles: `admin`, `cashier`, `customer`. **Admin must not perform POS transactions** — enforced server-side by `cashierOnly` in `src/routes/cashier.js` (returns 403 JSON for XHR), not just hidden in UI. Cashiers have no access to the customer catalog.
 - Views: `src/views/{admin,cashier,customer,public,auth}`, layouts `main` / `admin` / `print` (receipts use `@media print`). Handlebars helpers in `src/helpers/hbsHelpers.js`.
 - **Responsive:** every page must work at ~360px (phone), 768px (tablet) and desktop without horizontal page scroll. Data tables use `class="rtable"` + `data-label="<column>"` on each `<td>` (`data-full` = full-width cell); below 1024px each row becomes a card via `partials/responsive-table-style.hbs` (included in both layouts) — new tables must follow this instead of relying on `overflow-x-auto`. Mobile nav wraps (`flex-wrap`), never hides items off-screen.
-- Demo-only UI (footer demo accounts, login "Coba Akun Demo", "Default: password123" buttons) is wrapped in `{{#if @root.showDemoInfo}}`; `app.locals.showDemoInfo` is false when `NODE_ENV=production`.
+- Demo-only UI (footer demo accounts, "Default: password123" buttons) is wrapped in `{{#if @root.showDemoInfo}}`; `app.locals.showDemoInfo` is false when `NODE_ENV=production`.
 - Admin dashboard charts: data from `src/services/salesChart.js` (`dailySales` POS vs online by `user_id IS NULL`, `topProducts`; both use `revenueCondition()`), rendered by Chart.js (pinned cdnjs 4.4.1) in `partials/dashboard-charts.hbs` with a `<details>` table fallback. Demo sales history comes from `scripts/seed-riwayat-demo.js` (rows marked `[RIWAYAT-DEMO]`, stock-neutral via a balancing `in` movement, refuses `NODE_ENV=production`).
 - Uploads: `src/middleware/upload.js` (multer) → `public/uploads/products/`.
 

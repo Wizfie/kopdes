@@ -15,24 +15,6 @@
 
   <div class="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
     <div class="bg-white py-8 px-6 shadow-sm border border-slate-200 rounded-2xl sm:px-10">
-      {{#if @root.showDemoInfo}}
-      <!-- Demo Fast-Fill Selector -->
-      <div class="mb-6 p-3 bg-red-50 rounded-xl border border-red-200 text-xs">
-        <span class="font-bold text-red-900 block mb-1.5">⚡ Coba Akun Demo Cepat:</span>
-        <div class="flex flex-wrap gap-2">
-          <button type="button" onclick="fillDemo('admin', 'password123')" class="px-2.5 py-1 bg-white text-slate-800 font-semibold rounded border border-red-300 hover:bg-red-600 hover:text-white transition">
-            Admin
-          </button>
-          <button type="button" onclick="fillDemo('kasir', 'password123')" class="px-2.5 py-1 bg-white text-slate-800 font-semibold rounded border border-red-300 hover:bg-red-600 hover:text-white transition">
-            Kasir
-          </button>
-          <button type="button" onclick="fillDemo('budi', 'password123')" class="px-2.5 py-1 bg-white text-slate-800 font-semibold rounded border border-red-300 hover:bg-red-600 hover:text-white transition">
-            Pelanggan
-          </button>
-        </div>
-      </div>
-      {{/if}}
-
       <form class="space-y-5" action="/login" method="POST">
         {{> csrf}}
         <input type="hidden" name="redirect" value="{{redirect}}">
@@ -78,11 +60,6 @@
 </div>
 
 <script>
-  function fillDemo(identifier, pass) {
-    document.getElementById('identifier').value = identifier;
-    document.getElementById('password').value = pass;
-  }
-
   // Tombol lihat / sembunyikan password
   (function () {
     const btn = document.getElementById('togglePassword');

@@ -21,8 +21,8 @@ if (process.env.TRUST_PROXY) {
   app.set('trust proxy', /^\d+$/.test(value) ? Number(value) : value);
 }
 
-// Info akun demo (nomor & password123 di footer, tombol "Coba Akun Demo" di
-// login, tombol "Default: password123" di Kelola Pengguna) hanya untuk laptop/
+// Info akun demo (nomor & password123 di footer,
+// tombol "Default: password123" di Kelola Pengguna) hanya untuk laptop/
 // presentasi. Di production disembunyikan agar password tidak terpampang publik.
 app.locals.showDemoInfo = process.env.NODE_ENV !== 'production';
 

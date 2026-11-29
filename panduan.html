@@ -2,7 +2,7 @@
 <!--
   BERKAS HASIL GENERATE — JANGAN DIEDIT MANUAL.
   Sumber isi: README.md.  Regenerate: node scripts/build-panduan.js
-  Dibuat: 22 November 2026 pukul 06.57
+  Dibuat: 29 November 2026 pukul 14.15
   Berdiri sendiri: bisa dibuka lewat file:// tanpa server & tanpa internet.
 -->
 <html lang="id">
@@ -321,8 +321,8 @@ APP_TIMEZONE=Asia/Jakarta      # zona waktu toko untuk tanggal laporan, nomor pe
 <p>Aplikasi menggunakan database MySQL <code>kopdes_merah_putih</code> dengan tabel ternormalisasi:</p>
 <ol><li><strong><code>users</code></strong>: Akun pengguna, peran (<code>admin</code>, <code>cashier</code>, <code>customer</code>), nomor telepon unik, email, dan hash password.</li><li><strong><code>categories</code></strong>: Klasifikasi komoditas (Beras, Minyak, Gula, Bumbu, dll).</li><li><strong><code>products</code></strong>: Data barang sembako, SKU unik, harga satuan eceran, satu angka stok fisik (selalu dalam satuan eceran), unit eceran, plus penyajian grosir opsional (<code>bulk_unit</code>, <code>bulk_content</code>), dan status aktif.</li><li><strong><code>orders</code></strong>: Transaksi penjualan dan pesanan daring, nomor pesanan unik (<code>POS-...</code> atau <code>ORD-...</code>), tipe (<code>pos</code>, <code>online</code>, <code>preorder</code>), status pemenuhan, status pembayaran, subtotal, total, uang diterima, kembalian, dan tanggal <code>estimated_ready_at</code>.</li><li><strong><code>order_items</code></strong>: Snapshot produk yang dibeli (nama, SKU, harga saat transaksi, kuantitas, total baris).</li><li><strong><code>stock_movements</code></strong>: Log audit mutasi stok masuk (<code>in</code>), keluar (<code>out</code>), penyesuaian opname (<code>adjustment</code>), dan retur pembatalan (<code>return</code>).</li><li><strong><code>sessions</code></strong>: Penyimpanan sesi login pengguna di MySQL.</li></ol>
 <h3 id="diagram-uml">Diagram UML<a class="anchor" href="#diagram-uml" aria-label="Tautan ke bagian Diagram UML">&para;</a></h3>
-<p>Folder <code>docs/uml/</code> berisi 22 diagram UML bergaya Enterprise Architect: 3 Use Case, 2 Class (ERD + arsitektur modul), 6 Sequence, dan 11 Activity.</p>
-<ul><li><code>docs/uml/index.html</code>: semua diagram dalam satu halaman, beserta tabel deskripsi use case.</li><li><code>docs/uml/png/</code> dan <code>docs/uml/svg/</code>: gambar untuk laporan.</li><li><code>docs/uml/kopdes-merah-putih.xmi</code>: untuk di-import ke Enterprise Architect.</li></ul>
+<p>Folder <code>docs/uml/</code> berisi 51 diagram UML untuk Enterprise Architect: 4 Use Case, 3 Class (domain, ERD, modul), 19 Activity, 19 Sequence, 3 State Machine, 1 Package, 1 Component, dan 1 Deployment.</p>
+<ul><li><code>docs/uml/index.html</code>: semua diagram dalam satu halaman, beserta tabel dan skenario use case.</li><li><code>docs/uml/png/</code> dan <code>docs/uml/svg/</code>: gambar untuk laporan.</li><li><code>docs/uml/kopdes-merah-putih.xmi</code>: untuk di-import ke Enterprise Architect.</li></ul>
 <p>Buat ulang dengan <code>node scripts/uml/build.js</code> (butuh Google Chrome) setelah rute, skema, atau alur berubah.</p>
 <hr>
 <h2 id="konsep-stok-satuan-besar-eceran-satu-angka">📦 Konsep Stok Satuan Besar &amp; Eceran (Satu Angka)<a class="anchor" href="#konsep-stok-satuan-besar-eceran-satu-angka" aria-label="Tautan ke bagian 📦 Konsep Stok Satuan Besar &amp; Eceran (Satu Angka)">&para;</a></h2>
@@ -395,7 +395,6 @@ node scripts/seed-riwayat-demo.js --hapus    # hapus riwayat demo</code></pre>
 <p>Semua akun demo menggunakan password yang sama: <strong><code>password123</code></strong></p>
 <table><thead><tr><th>Role</th><th>Nama Pengguna</th><th>Username</th><th>Nomor WhatsApp</th><th>Password</th><th>Akses Utama</th></tr></thead><tbody><tr><td><strong>Admin</strong></td><td>Admin Kopdes</td><td><code>admin</code></td><td><code>081200000001</code></td><td><code>password123</code></td><td><code>/admin</code> (Dashboard, CRUD Produk, Manajemen Pengguna, Mutasi Stok, Laporan PDF/Excel). <strong>Tidak bisa</strong> akses POS transaksi</td></tr><tr><td><strong>Kasir</strong></td><td>Kasir Siti</td><td><code>kasir</code></td><td><code>081200000002</code></td><td><code>password123</code></td><td><code>/kasir</code> (Mesin POS, Hitung Kembalian, Konfirmasi Pengambilan Pre-order)</td></tr><tr><td><strong>Pelanggan</strong></td><td>Budi Santoso</td><td><code>budi</code></td><td><code>081200000003</code></td><td><code>password123</code></td><td><code>/katalog</code> (Belanja Sembako, Pre-Order, Keranjang, Struk Digital Saya)</td></tr></tbody></table>
 <p>Masuk bisa memakai <strong>username, email, atau nomor WhatsApp</strong> (pilih salah satu). Username &amp; email opsional dan unik; admin dan pelanggan bisa mengatur username, email, dan <strong>mengganti password sendiri</strong> di menu <strong>Akun Saya</strong> (<code>/akun</code>). <strong>Kasir tidak punya menu ini</strong>; data &amp; password kasir diubah admin lewat Kelola Pengguna. Nomor WhatsApp diubah lewat admin.</p>
-<p><em>(Tersedia tombol satu-klik &quot;Coba Akun Demo Cepat&quot; di halaman <code>/login</code> untuk memudahkan demonstrasi).</em></p>
 <hr>
 <h2 id="skenario-demonstrasi-presentasi-sidang-57-menit">⏱️ Skenario Demonstrasi / Presentasi Sidang (5–7 Menit)<a class="anchor" href="#skenario-demonstrasi-presentasi-sidang-57-menit" aria-label="Tautan ke bagian ⏱️ Skenario Demonstrasi / Presentasi Sidang (5–7 Menit)">&para;</a></h2>
 <p>Berikut panduan langkah demi langkah saat melakukan demo di hadapan dosen/penguji:</p>

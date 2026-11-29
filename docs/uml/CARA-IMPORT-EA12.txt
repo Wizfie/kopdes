@@ -1,0 +1,34 @@
+UML KOPDES MERAH PUTIH - CARA MEMBUKA DI ENTERPRISE ARCHITECT 12
+=================================================================
+
+Isi paket:
+  kopdes-merah-putih.eap  -> PROYEK EA 12 SIAP PAKAI (54 diagram, bisa langsung diedit)
+  kopdes-merah-putih.xmi  -> cadangan: model yang sama dalam format XMI
+  png\                    -> gambar semua diagram (untuk laporan Word)
+  skenario-use-case.docx -> skenario 21 use case (format tabel laporan, bisa diedit di Word)
+  index.html              -> semua diagram + daftar & skenario use case (buka di browser)
+
+CARA 1 (paling mudah):
+  1. Buka Enterprise Architect 12.
+  2. File > Open Project... > pilih kopdes-merah-putih.eap.
+  3. Di Project Browser buka folder, klik dua kali nama diagram.
+
+CARA 2 (jika .eap tidak bisa dibuka): import XMI
+  1. File > New Project, simpan misalnya kopdes.eap. Jika muncul
+     "Model Wizard", tekan Cancel.
+  2. Klik kanan model paling atas > Add a Package, beri nama "UML".
+  3. Klik kanan package "UML" > Import/Export > Import Package from XMI...
+     (atau Ctrl+Alt+I), pilih kopdes-merah-putih.xmi, tekan Import.
+  4. Buka setiap Sequence Diagram satu kali lalu simpan (Ctrl+S) supaya
+     EA menata posisi pesannya.
+
+Susunan folder di EA:
+  1. Use Case (21 use case: Pelanggan, Kasir, Admin, Midtrans)
+  2. Class Diagram (Class Domain, Model Data/ERD)
+  3. Activity Diagram (22 diagram, satu per use case, dengan swimlane)
+  4. Sequence Diagram (22 diagram, satu per use case)
+  5. Lampiran: State Machine, Modul Aplikasi, Package, Component, Deployment
+
+Catatan:
+  - Diagram bisa diedit biasa di EA (geser, tambah, ubah nama).
+  - Bila ada pesan error saat membuka, kirim screenshot pesannya.

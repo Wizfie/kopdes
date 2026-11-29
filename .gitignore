@@ -15,3 +15,6 @@ public/uploads/products/*
 *.log
 coverage/
 dist/
+
+# Paket zip kiriman UML (isinya sudah ada di docs/uml)
+docs/uml/*.zip
