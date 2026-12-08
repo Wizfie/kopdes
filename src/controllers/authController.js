@@ -89,7 +89,7 @@ const authController = {
       if (!user.is_active) {
         req.session.flash = {
           type: 'error',
-          message: 'Akun Anda sedang dinonaktifkan. Hubungi admin.'
+          message: 'Akun Anda sedang dinonaktifkan. Hubungi Super Admin.'
         };
         return req.session.save(() => res.redirect('/login'));
       }

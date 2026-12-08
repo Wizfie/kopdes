@@ -22,7 +22,7 @@ async function seed() {
     const passwordHash = await bcrypt.hash('password123', 10);
     // Bisa login pakai username, email, atau nomor HP
     const users = [
-      ['Admin Kopdes', 'admin', '081200000001', 'admin@kopdes.id', passwordHash, 'admin', 1],
+      ['Super Admin Kopdes', 'superadmin', '081200000001', 'superadmin@kopdes.id', passwordHash, 'admin', 1],
       ['Kasir Siti', 'kasir', '081200000002', 'kasir@kopdes.id', passwordHash, 'cashier', 1],
       ['Budi Santoso', 'budi', '081200000003', 'budi@gmail.com', passwordHash, 'customer', 1]
     ];
@@ -30,7 +30,7 @@ async function seed() {
       `INSERT INTO users (name, username, phone, email, password_hash, role, is_active) VALUES ?`,
       [users]
     );
-    console.log('Akun demo berhasil dibuat (Admin, Kasir, Pelanggan - password: password123)');
+    console.log('Akun demo berhasil dibuat (Super Admin, Kasir, Pelanggan - password: password123)');
 
     // 3. Buat Kategori
     const categories = [
@@ -52,20 +52,20 @@ async function seed() {
     // cara MENAMPILKAN stok itu dalam satuan besar, contoh: stock 7, bulk_unit 'karung',
     // bulk_content 5 -> tampil "1 karung 2 beras".
     const products = [
-      [catMap['Beras & Gandum'], 'SKU-BRS-01', 'Beras Ramos Super (Eceran)', 'Beras pulen premium dijual eceran per beras, bisa juga per karung (isi 5 beras)', 15000, 7, 'beras', 'karung', 5, '/images/beras.png', 1],
-      [catMap['Beras & Gandum'], 'SKU-BRS-02', 'Beras Pandan Wangi (Eceran)', 'Beras wangi asli Cianjur dijual eceran per beras', 18000, 0, 'beras', 'karung', 5, '/images/beras-pw.png', 1], // Stok 0: Pre-order
-      [catMap['Minyak & Mentega'], 'SKU-MYK-01', 'Minyak Goreng SunCo 2L', 'Minyak goreng kelapa sawit bening 2 liter', 36500, 40, 'pouch', null, 1, '/images/minyak.png', 1],
-      [catMap['Minyak & Mentega'], 'SKU-MYK-02', 'Minyak Goreng Bimoli 1L', 'Minyak goreng higienis kemasan 1 liter', 19000, 15, 'pouch', null, 1, '/images/minyak-1l.png', 1],
-      [catMap['Gula & Garam'], 'SKU-GLA-01', 'Gula Pasir Gulaku Putih 1kg', 'Gula pasir tebu kristal putih kemasan 1kg', 18500, 30, 'kg', null, 1, '/images/gulaku.png', 1],
-      [catMap['Gula & Garam'], 'SKU-GRM-01', 'Garam Beryodium Cap Kapal 250g', 'Garam beryodium dapur gurih higienis', 4000, 50, 'bks', 'dus', 20, '/images/garam.png', 1],
-      [catMap['Telur & Protein'], 'SKU-TLR-01', 'Telur Ayam Negeri 1kg', 'Telur ayam ras segar pilihan kualitas nomor 1', 29000, 20, 'kg', null, 1, '/images/telur.png', 1],
-      [catMap['Telur & Protein'], 'SKU-TLR-02', 'Telur Bebek Mentah (Isi 10)', 'Telur bebek segar untuk asin atau jamu', 32000, 0, 'pack', null, 1, '/images/telur-bebek.png', 1], // Stok 0: Pre-order
-      [catMap['Mi & Makanan Instan'], 'SKU-MIE-01', 'Indomie Goreng Spesial 85g', 'Mi instan kuah/goreng terfavorit', 3500, 120, 'bks', 'dus', 40, '/images/indomie-grg.png', 1],
-      [catMap['Mi & Makanan Instan'], 'SKU-MIE-02', 'Indomie Soto Mie 70g', 'Mi instan kuah rasa soto khas Nusantara', 3500, 80, 'bks', 'dus', 40, '/images/indomie-soto.png', 1],
-      [catMap['Beras & Gandum'], 'SKU-TPG-01', 'Tepung Terigu Segitiga Biru 1kg', 'Tepung terigu serbaguna protein sedang', 13000, 35, 'kg', null, 1, '/images/terigu.png', 1],
-      [catMap['Minuman & Susu'], 'SKU-MNM-01', 'Air Mineral Aqua Galon 19L', 'Air mineral pegunungan asli isi ulang galon', 22000, 15, 'galon', null, 1, '/images/aqua.png', 1],
-      [catMap['Minuman & Susu'], 'SKU-MNM-02', 'Susu Kental Manis Frisian Flag 370g', 'Susu kental manis rasa vanila kaleng', 13500, 25, 'kaleng', null, 1, '/images/susu.png', 1],
-      [catMap['Bumbu & Dapur'], 'SKU-BMB-01', 'Kecap Manis Bango 520ml', 'Kecap manis kedelai hitam Mallika pouch', 24000, 18, 'pouch', null, 1, '/images/kecap.png', 1]
+      [catMap['Beras & Gandum'], 'SKU-BRS-01', 'Beras Ramos Super (Eceran)', 'Beras pulen premium dijual eceran per beras, bisa juga per karung (isi 5 beras)', 15000, 7, 'beras', 'karung', 5, '/uploads/products/prod-1795268404461-2402600bca00.jpg', 1],
+      [catMap['Beras & Gandum'], 'SKU-BRS-02', 'Beras Pandan Wangi (Eceran)', 'Beras wangi asli Cianjur dijual eceran per beras', 18000, 0, 'beras', 'karung', 5, '/uploads/products/prod-1795268642679-32d2c6b479d3.jpg', 1], // Stok 0: Pre-order
+      [catMap['Minyak & Mentega'], 'SKU-MYK-01', 'Minyak Goreng SunCo 2L', 'Minyak goreng kelapa sawit bening 2 liter', 36500, 40, 'pouch', null, 1, '/uploads/products/prod-1795268966361-b4ee9e711941.jpg', 1],
+      [catMap['Minyak & Mentega'], 'SKU-MYK-02', 'Minyak Goreng Bimoli 1L', 'Minyak goreng higienis kemasan 1 liter', 19000, 15, 'pouch', null, 1, '/uploads/products/prod-1795268805295-edb88be5384c.jpg', 1],
+      [catMap['Gula & Garam'], 'SKU-GLA-01', 'Gula Pasir Gulaku Putih 1kg', 'Gula pasir tebu kristal putih kemasan 1kg', 18500, 30, 'kg', null, 1, '/uploads/products/prod-1795268729074-d291dbfb6aa1.jpg', 1],
+      [catMap['Gula & Garam'], 'SKU-GRM-01', 'Garam Beryodium Cap Kapal 250g', 'Garam beryodium dapur gurih higienis', 4000, 50, 'bks', 'dus', 20, '/uploads/products/prod-1795269216774-74a2c4953407.jpg', 1],
+      [catMap['Telur & Protein'], 'SKU-TLR-01', 'Telur Ayam Negeri 1kg', 'Telur ayam ras segar pilihan kualitas nomor 1', 29000, 20, 'kg', null, 1, '/uploads/products/prod-1795266604097-b532df45a49c.jpg', 1],
+      [catMap['Telur & Protein'], 'SKU-TLR-02', 'Telur Bebek Mentah (Isi 10)', 'Telur bebek segar untuk asin atau jamu', 32000, 0, 'pack', null, 1, '/uploads/products/prod-1795269433384-0962198e89a8.jpg', 1], // Stok 0: Pre-order
+      [catMap['Mi & Makanan Instan'], 'SKU-MIE-01', 'Indomie Goreng Spesial 85g', 'Mi instan kuah/goreng terfavorit', 3500, 120, 'bks', 'dus', 40, '/uploads/products/prod-1795269259646-2352608da68c.jpg', 1],
+      [catMap['Mi & Makanan Instan'], 'SKU-MIE-02', 'Indomie Soto Mie 70g', 'Mi instan kuah rasa soto khas Nusantara', 3500, 80, 'bks', 'dus', 40, '/uploads/products/prod-1795269229815-64294dba852d.jpg', 1],
+      [catMap['Beras & Gandum'], 'SKU-TPG-01', 'Tepung Terigu Segitiga Biru 1kg', 'Tepung terigu serbaguna protein sedang', 13000, 35, 'kg', null, 1, '/uploads/products/prod-1795266807968-17f9e0efc1ff.jpg', 1],
+      [catMap['Minuman & Susu'], 'SKU-MNM-01', 'Air Mineral Aqua Galon 19L', 'Air mineral pegunungan asli isi ulang galon', 22000, 15, 'galon', null, 1, '/uploads/products/prod-1795267591473-13919da260d2.webp', 1],
+      [catMap['Minuman & Susu'], 'SKU-MNM-02', 'Susu Kental Manis Frisian Flag 370g', 'Susu kental manis rasa vanila kaleng', 13500, 25, 'kaleng', null, 1, '/uploads/products/prod-1795268009802-0ba61e16623a.jpg', 1],
+      [catMap['Bumbu & Dapur'], 'SKU-BMB-01', 'Kecap Manis Bango 520ml', 'Kecap manis kedelai hitam Mallika pouch', 24000, 18, 'pouch', null, 1, '/uploads/products/prod-1795267529934-cda663b7a985.jpg', 1]
     ];
 
     await conn.query(

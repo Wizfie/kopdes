@@ -16,7 +16,7 @@ async function attachAuthData(req, res, next) {
         if (cart) req.session.cart = cart;
         req.session.flash = {
           type: 'error',
-          message: 'Akun Anda dinonaktifkan atau tidak ditemukan. Silakan hubungi admin.'
+          message: 'Akun Anda dinonaktifkan atau tidak ditemukan. Silakan hubungi Super Admin.'
         };
         return req.session.save(() => res.redirect('/login'));
       }

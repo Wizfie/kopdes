@@ -7,13 +7,13 @@ Aplikasi web sistem Point of Sale (POS) toko sembako koperasi desa dengan katalo
 ## 📌 Ringkasan Fitur & Keunggulan
 
 1. **Tiga Role Pengguna & Otorisasi Ketat:**
-   - **Admin:** Kelola produk (CRUD), manajemen stok & mutasi (*stock movements*), **manajemen akun pengguna** (tambah kasir/pelanggan/admin, edit nama & kontak, reset password), pantau seluruh transaksi, unduh laporan penjualan PDF dan Excel. Admin **tidak diizinkan melakukan transaksi POS** — pembatasan ditegakkan di server (endpoint POS menolak role admin), bukan sekadar menyembunyikan tombol.
+   - **Super Admin:** Kelola produk (CRUD), manajemen stok & mutasi (*stock movements*), **manajemen akun pengguna** (tambah kasir/pelanggan/Super Admin, edit nama & kontak, reset password), pantau seluruh transaksi, unduh laporan penjualan PDF dan Excel. Super Admin **tidak diizinkan melakukan transaksi POS** — pembatasan ditegakkan di server (endpoint POS menolak role Super Admin), bukan sekadar menyembunyikan tombol.
    - **Kasir:** Mesin POS cepat (pencarian produk instan, kalkulator uang tunai & kembalian, pembayaran QRIS/Transfer/E-Wallet via Midtrans), verifikasi antrean pesanan daring, konfirmasi pengambilan barang (*pickup*), dan cetak struk. Kasir tidak memiliki akses ke katalog belanja warga.
    - **Pelanggan:** Registrasi/login WhatsApp, katalog sembako & filter kategori, keranjang belanja, checkout reguler atau pre-order, pelacakan status pesanan, dan struk digital.
 2. **Alur Pre-Order Otomatis (Estimasi 4 Hari):**
    - Komoditas dengan stok fisik `0` diberi tanda *Stok habis — bisa pre-order*.
    - Saat di-checkout, sistem secara otomatis menetapkan estimasi ketersediaan barang **4 hari kalender** ke depan yang disimpan presisi sebagai tanggal di database.
-   - Stok tidak dipotong negatif. Kasir/Admin memverifikasi barang tiba dan mengonfirmasi saat warga mengambil sembako.
+   - Stok tidak dipotong negatif. Kasir/Super Admin memverifikasi barang tiba dan mengonfirmasi saat warga mengambil sembako.
    - **Ready + Pre-Order dalam satu struk:** bila stok kurang sebagian, pesanan dipecah otomatis (contoh stok 3, minta 5 → **3 Ready** + **2 Pre-Order**; grosir dipecah per kelipatan isi). Berlaku di katalog pelanggan dan POS kasir.
    - **Pre-order bisa ecer atau grosir** di katalog pelanggan maupun POS: produk stok habis tetap punya tombol **Ecer** + nama grosir (**karung**, **dus**, …).
    - **Pengambilan bertahap:** kasir klik **✓ Serahkan Barang Ready** → status *Sebagian diambil*; saat barang pre-order siap klik **Siap Diambil** (stok dipotong) → *Siap diambil*; lalu **Konfirmasi Ambil** → *Selesai*. Tunai dibayar penuh saat penyerahan pertama; pembayaran online harus lunas dulu.
@@ -133,7 +133,7 @@ Aturan server (`processPosTransaction` di `src/controllers/cashierController.js`
 - `unitMode: 'grosir'` ditolak bila `quantity` bukan kelipatan `bulk_content`.
 - Harga grosir = `price × bulk_content`. **Tidak ada diskon grosir** (asumsi default agar skema tetap sederhana).
 
-### Form Tambah/Edit Produk Admin
+### Form Tambah/Edit Produk Super Admin
 
 Form `/admin/produk/tambah` dan `/admin/produk/:id/edit` memisahkan input menjadi:
 
@@ -151,9 +151,9 @@ Contoh: stok grosir `2`, isi per grosir `5`, sisa `3` → `stock = 13` → tampi
 
 ---
 
-## 👤 Manajemen Pengguna oleh Admin
+## 👤 Manajemen Pengguna oleh Super Admin
 
-Menu **`/admin/pengguna`** memungkinkan admin:
+Menu **`/admin/pengguna`** memungkinkan Super Admin:
 
 - **Tambah pengguna** baru dengan role `admin`, `cashier`, atau `customer` (nama, nomor WhatsApp, email opsional, password).
 - **Edit nama & kontak** (nomor WhatsApp/email) pengguna.
@@ -161,7 +161,7 @@ Menu **`/admin/pengguna`** memungkinkan admin:
 
 Validasi server-side: nama minimal 2 karakter, nomor telepon minimal 8 digit (`0-9 + - spasi`), nomor WhatsApp unik, email opsional, role dibatasi tiga nilai di atas, password minimal 6 karakter. Password selalu di-hash dengan `bcryptjs` (cost 10). Semua query memakai *prepared statement*.
 
-Akun demo tetap dibuat lewat `src/db/seed.js`, bukan melalui registrasi admin publik.
+Akun demo tetap dibuat lewat `src/db/seed.js`, bukan melalui registrasi Super Admin publik.
 
 ---
 
@@ -206,7 +206,7 @@ Jalankan perintah berikut untuk membuat database, tabel, serta data sembako dan 
 npm.cmd run db:setup
 ```
 
-`db:setup` juga membuat **riwayat penjualan demo 29 hari** (pesanan lunas bertanda `[RIWAYAT-DEMO]`) agar grafik dashboard admin terisi. Stok produk tidak berubah karena setiap penjualan demo diimbangi mutasi restock. Riwayat ini bisa diperbarui atau dihapus kapan saja (ditolak saat `NODE_ENV=production`):
+`db:setup` juga membuat **riwayat penjualan demo 29 hari** (pesanan lunas bertanda `[RIWAYAT-DEMO]`) agar grafik dashboard Super Admin terisi. Stok produk tidak berubah karena setiap penjualan demo diimbangi mutasi restock. Riwayat ini bisa diperbarui atau dihapus kapan saja (ditolak saat `NODE_ENV=production`):
 ```powershell
 npm.cmd run db:riwayat-demo                  # buat / perbarui riwayat demo
 node scripts/seed-riwayat-demo.js --hapus    # hapus riwayat demo
@@ -252,11 +252,11 @@ Semua akun demo menggunakan password yang sama: **`password123`**
 
 | Role | Nama Pengguna | Username | Nomor WhatsApp | Password | Akses Utama |
 |---|---|---|---|---|---|
-| **Admin** | Admin Kopdes | `admin` | `081200000001` | `password123` | `/admin` (Dashboard, CRUD Produk, Manajemen Pengguna, Mutasi Stok, Laporan PDF/Excel). **Tidak bisa** akses POS transaksi |
+| **Super Admin** | Super Admin Kopdes | `superadmin` | `081200000001` | `password123` | `/admin` (Dashboard, CRUD Produk, Manajemen Pengguna, Mutasi Stok, Laporan PDF/Excel). **Tidak bisa** akses POS transaksi |
 | **Kasir** | Kasir Siti | `kasir` | `081200000002` | `password123` | `/kasir` (Mesin POS, Hitung Kembalian, Konfirmasi Pengambilan Pre-order) |
 | **Pelanggan** | Budi Santoso | `budi` | `081200000003` | `password123` | `/katalog` (Belanja Sembako, Pre-Order, Keranjang, Struk Digital Saya) |
 
-Masuk bisa memakai **username, email, atau nomor WhatsApp** (pilih salah satu). Username & email opsional dan unik; admin dan pelanggan bisa mengatur username, email, dan **mengganti password sendiri** di menu **Akun Saya** (`/akun`). **Kasir tidak punya menu ini**; data & password kasir diubah admin lewat Kelola Pengguna. Nomor WhatsApp diubah lewat admin.
+Masuk bisa memakai **username, email, atau nomor WhatsApp** (pilih salah satu). Username & email opsional dan unik; Super Admin dan pelanggan bisa mengatur username, email, dan **mengganti password sendiri** di menu **Akun Saya** (`/akun`). **Kasir tidak punya menu ini**; data & password kasir diubah Super Admin lewat Kelola Pengguna. Nomor WhatsApp diubah lewat Super Admin.
 
 
 ---
@@ -289,12 +289,12 @@ Berikut panduan langkah demi langkah saat melakukan demo di hadapan dosen/penguj
    - Klik tombol **Siap Diambil** untuk menyimulasikan barang telah tiba dari distributor.
    - Saat pelanggan datang ke toko membawa nomor pesanan/struk, klik **Konfirmasi Selesai** untuk menyelesaikan pesanan.
 
-4. **Alur 4: Panel Admin, Manajemen Pengguna, Audit Mutasi Stok, dan Ekspor Laporan (1.5 Menit)**
-   - Logout, lalu login sebagai **Admin** (Admin Kopdes).
-   - Tinjau **Dashboard Admin**: omzet lunas, jumlah transaksi riil, dan widget peringatan produk dengan stok kritis.
+4. **Alur 4: Panel Super Admin, Manajemen Pengguna, Audit Mutasi Stok, dan Ekspor Laporan (1.5 Menit)**
+   - Logout, lalu login sebagai **Super Admin** (Super Admin Kopdes).
+   - Tinjau **Dashboard Super Admin**: omzet lunas, jumlah transaksi riil, dan widget peringatan produk dengan stok kritis.
    - Tunjukkan **Grafik Omzet Harian** (batang biru = kasir POS, oranye = pesanan online; tombol 7/30 hari, arahkan kursor ke batang untuk rincian) dan grafik **Komoditas Terlaris** (5 produk dengan omzet terbesar). Angkanya memakai aturan yang sama dengan laporan: hanya pesanan lunas dan tidak dibatalkan.
    - Buka menu **Manajemen Pengguna** (`/admin/pengguna`): tunjukkan tombol **+ Tambah Pengguna** (buat akun kasir baru), lalu **Edit** untuk mengubah nama/kontak dan **Reset Password**.
-   - Tunjukkan bahwa admin **tidak** bisa membuka `/kasir/pos` — sistem menolak dan mengembalikan ke dashboard admin.
+   - Tunjukkan bahwa Super Admin **tidak** bisa membuka `/kasir/pos` — sistem menolak dan mengembalikan ke dashboard Super Admin.
    - Buka **Produk**: tunjukkan stok beras yang tampil **"1 karung 2 beras"** dari satu angka stok (7 eceran) — bukti stok & eceran bukan modul terpisah. Buka form tambah/edit produk dan tunjukkan input satuan grosir + isi per grosir dengan preview `stok grosir × isi + sisa`.
    - Buka menu **Manajemen Stok**: tunjukkan audit log mutasi stok (*stock movements*) yang mencatat setiap stok masuk/keluar dari POS dan pre-order secara transparan. Lakukan simulasi restock pasokan barang.
    - Buka menu **Laporan Penjualan**: filter rentang tanggal transaksi, lalu klik **Ekspor Excel (.xlsx)** dan **Unduh PDF** untuk membuktikan kedua berkas dapat diunduh dan dibuka secara valid.
@@ -324,7 +324,7 @@ Hasil pengujian mencakup 15 skenario penting (10 suite utama + 5 suite fitur bar
 - Ekspor PDF: Menghasilkan Dokumen PDF Valid
 
 **Suite fitur baru (`src/tests/test-new-features.js`) — 5 PASS:**
-- Reset Password oleh Admin (diverifikasi dengan bcrypt)
+- Reset Password oleh Super Admin (diverifikasi dengan bcrypt)
 - Pre-Order Offline di POS Kasir saat stok 0 (stok tidak negatif, estimasi 4 hari tersimpan)
 - Kasir Konfirmasi Barang Tiba -> status "Siap diambil"
 - Notifikasi In-App Pelanggan saat pesanan siap diambil

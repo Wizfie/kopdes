@@ -108,7 +108,7 @@ async function run() {
         };
         const loginPage = await req('GET', '/login');
         const _csrf = loginPage.text.match(/name="csrf-token" content="([a-f0-9]+)"/)[1];
-        await req('POST', '/login', { identifier: 'admin', password: 'password123', _csrf });
+        await req('POST', '/login', { identifier: 'superadmin', password: 'password123', _csrf });
         const page = await req('GET', '/admin');
         assert.strictEqual(page.status, 200);
         assert(page.text.includes('id="chartDailySales"'), 'grafik omzet harian ada');

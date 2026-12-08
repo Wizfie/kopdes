@@ -14,9 +14,9 @@ function cashierOnly(req, res, next) {
       (req.headers.accept || '').includes('application/json') ||
       req.is('application/json');
     if (wantsJson) {
-      return res.status(403).json({ success: false, message: 'Admin tidak diizinkan melakukan transaksi POS.' });
+      return res.status(403).json({ success: false, message: 'Super Admin tidak diizinkan melakukan transaksi POS.' });
     }
-    req.session.flash = { type: 'error', message: 'Admin tidak diizinkan melakukan transaksi POS. Gunakan akun kasir.' };
+    req.session.flash = { type: 'error', message: 'Super Admin tidak diizinkan melakukan transaksi POS. Gunakan akun kasir.' };
     return res.redirect('/admin');
   }
   next();

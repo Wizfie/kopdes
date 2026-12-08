@@ -204,10 +204,10 @@ async function run() {
 
     await test('Akun Saya: admin bisa (layout panel); KASIR ditolak & tidak ada menunya; tamu diminta login', async () => {
       const admin = client(port);
-      await admin.login('admin', 'password123');
+      await admin.login('superadmin', 'password123');
       const a = await admin('GET', '/akun');
       assert.strictEqual(a.status, 200);
-      assert(a.text.includes('Akun Saya') && a.text.includes('Panel Admin Kopdes'), 'admin memakai layout panel');
+      assert(a.text.includes('Akun Saya') && a.text.includes('Panel Super Admin Kopdes'), 'Super Admin memakai layout panel');
 
       const kasir = client(port);
       await kasir.login('kasir', 'password123');

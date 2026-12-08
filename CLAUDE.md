@@ -27,7 +27,7 @@ node scripts/uml/build.js       # regenerate UML (EA-style SVG/PNG, index.html, 
 
 Tests are plain Node scripts using `assert` (no test framework) and run **against the real MySQL database from `.env`** — MySQL must be running and seeded. Run a single suite directly: `node src/tests/run-tests.js`, `node src/tests/test-new-features.js`, `node src/tests/test-payment.js`, `node src/tests/test-stock-integrity.js`, `node src/tests/test-auth-security.js`, `node src/tests/test-buy-units.js`, `node src/tests/test-maintenance.js`, `node src/tests/test-snap-lock.js`, `node src/tests/test-login-identity.js`, `node src/tests/test-preorder-deduction.js`, `node src/tests/test-http.js` (the last two are not part of `npm test`). There is no linter configured.
 
-Demo accounts (password `password123`): admin `admin` / `081200000001`, kasir `kasir` / `081200000002`, pelanggan `budi` / `081200000003`. Users log in with **username, email, or WhatsApp number** (one field).
+Demo accounts (password `password123`): Super Admin `superadmin` / `081200000001`, kasir `kasir` / `081200000002`, pelanggan `budi` / `081200000003`. Users log in with **username, email, or WhatsApp number** (one field).
 
 ## Architecture
 

@@ -1,0 +1,11 @@
+node_modules
+.git
+.env
+.claude
+public/uploads/products/*
+!public/uploads/products/.gitkeep
+docs/uml
+*.log
+*.zip
+*.pptx
+.DS_Store

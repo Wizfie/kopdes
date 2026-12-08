@@ -99,7 +99,7 @@ function buildSnapParam({ orderNumber, total, channel, customer, items, expiryMi
 
 async function createSnapToken(params) {
   if (!isConfigured) {
-    throw new Error('Pembayaran online belum dikonfigurasi (key Midtrans belum diisi). Silakan pilih Tunai atau hubungi admin.');
+    throw new Error('Pembayaran online belum dikonfigurasi (key Midtrans belum diisi). Silakan pilih Tunai atau hubungi Super Admin.');
   }
   try {
     return await snap.createTransactionToken(buildSnapParam(params));

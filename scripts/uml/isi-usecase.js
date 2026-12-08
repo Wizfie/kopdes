@@ -14,7 +14,7 @@ const UC = {
   struk: ['Mencetak Struk', 'Mencetak struk digital dari halaman detail pesanan.'],
   registrasi: ['Melakukan Registrasi', 'Mendaftar akun pelanggan baru.'],
   login: ['Melakukan Login', 'Masuk dengan username, email, atau nomor HP.'],
-  dashAdmin: ['Melihat Dashboard Admin', 'Ringkasan omzet, grafik 30 hari, produk terlaris, stok kritis.'],
+  dashAdmin: ['Melihat Dashboard Super Admin', 'Ringkasan omzet, grafik 30 hari, produk terlaris, stok kritis.'],
   produk: ['Mengelola Produk dan Kategori', 'Tambah / ubah / aktif-nonaktif produk, foto, dan kategori produk.'],
   stok: ['Mengelola Stok dan Mutasi', 'Stok masuk, keluar, opname, dan riwayat mutasi.'],
   trx: ['Melihat Semua Transaksi', 'Seluruh pesanan POS & online, filter dan pencarian.'],
@@ -30,7 +30,7 @@ const UC = {
 const AKTOR = {
   a_pel: ['Pelanggan', 'Warga yang berbelanja (sudah memiliki akun untuk checkout).'],
   a_kas: ['Kasir', 'Petugas toko: transaksi POS dan penyerahan pesanan.'],
-  a_adm: ['Admin', 'Pengurus koperasi: produk, stok, pengguna, laporan.'],
+  a_adm: ['Super Admin', 'Pengurus koperasi: produk, stok, pengguna, laporan.'],
   a_mid: ['Midtrans', 'Payment gateway: QRIS, Transfer Bank, E-Wallet.']
 };
 // Relasi (gaya EA: semua use case utama «include» Login)

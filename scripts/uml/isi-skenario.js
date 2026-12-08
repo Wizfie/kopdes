@@ -4,7 +4,7 @@
 // alternatif: [kondisi, aksi aktor, reaksi sistem]
 module.exports = {
   login: {
-    tujuan: 'Pengguna (pelanggan, kasir, admin) masuk ke sistem agar dapat memakai fitur sesuai perannya.',
+    tujuan: 'Pengguna (pelanggan, kasir, Super Admin) masuk ke sistem agar dapat memakai fitur sesuai perannya.',
     pre: 'Pengguna sudah memiliki akun yang aktif.',
     post: 'Sesi login dibuat dan pengguna diarahkan ke halaman sesuai perannya.',
     utama: [
@@ -13,13 +13,13 @@ module.exports = {
       ['', 'Mengenali jenis isian (email, nomor HP, atau username) dan mencari akun.'],
       ['', 'Memastikan akun / alamat IP tidak sedang terkunci, lalu mencocokkan password.'],
       ['', 'Memastikan akun aktif, menghapus hitungan gagal, dan membuat sesi baru.'],
-      ['', 'Membuka halaman sesuai peran: Dashboard Admin (admin), Dashboard Kasir (kasir), atau Katalog (pelanggan). Bila sebelumnya ada halaman tujuan, halaman itu yang dibuka.']
+      ['', 'Membuka halaman sesuai peran: Dashboard Super Admin (role admin), Dashboard Kasir (kasir), atau Katalog (pelanggan). Bila sebelumnya ada halaman tujuan, halaman itu yang dibuka.']
     ],
     alternatif: [
       ['Isian kosong atau halaman sudah kedaluwarsa (token CSRF tidak cocok).', '', 'Menampilkan pesan kesalahan; kembali ke langkah 2.'],
       ['Gagal login 5 kali untuk satu akun atau 20 kali dari satu IP dalam 15 menit.', '', 'Menampilkan pesan terlalu banyak percobaan; login ditolak sementara.'],
       ['Akun tidak ditemukan atau password salah.', '', 'Mencatat percobaan gagal dan menampilkan pesan login salah; kembali ke langkah 2.'],
-      ['Akun dinonaktifkan oleh admin.', '', 'Menampilkan pesan akun dinonaktifkan; login ditolak.'],
+      ['Akun dinonaktifkan oleh Super Admin.', '', 'Menampilkan pesan akun dinonaktifkan; login ditolak.'],
       ['Pengguna belum memiliki akun.', 'Menekan tautan Daftar.', 'Menjalankan use case Melakukan Registrasi (extend).']
     ]
   },
@@ -75,7 +75,7 @@ module.exports = {
     pre: 'Pelanggan sudah login (include Melakukan Login) dan berada di Katalog / detail produk.',
     post: 'Isi keranjang tersimpan di sesi dengan harga dan stok terbaru.',
     utama: [
-      ['Memilih mode ecer / grosir dan jumlah, lalu menekan Tambah ke Keranjang.', 'Memastikan pengguna bukan admin / kasir dan produk masih aktif.'],
+      ['Memilih mode ecer / grosir dan jumlah, lalu menekan Tambah ke Keranjang.', 'Memastikan pengguna bukan Super Admin / kasir dan produk masih aktif.'],
       ['', 'Memastikan mode grosir hanya untuk produk yang memiliki satuan grosir.'],
       ['', 'Mengubah jumlah ke satuan pcs, menggabungkan produk dengan mode yang sama, dan menyimpan keranjang ke sesi.'],
       ['Membuka halaman Keranjang.', 'Membaca harga dan stok terbaru, membuang produk yang sudah nonaktif.'],
@@ -83,7 +83,7 @@ module.exports = {
       ['Menekan Checkout.', 'Menjalankan use case Melakukan Checkout Pesanan.']
     ],
     alternatif: [
-      ['Pengguna login sebagai admin atau kasir.', '', 'Menolak: hanya pelanggan yang boleh berbelanja.'],
+      ['Pengguna login sebagai Super Admin atau kasir.', '', 'Menolak: hanya pelanggan yang boleh berbelanja.'],
       ['Produk nonaktif atau tidak dijual grosir.', '', 'Menampilkan pesan kesalahan; barang tidak ditambahkan.'],
       ['Pelanggan mengubah jumlah atau menghapus barang.', 'Mengubah jumlah / menekan Hapus.', 'Memperbarui keranjang; kembali ke langkah 5.']
     ]
@@ -191,12 +191,12 @@ module.exports = {
       ['Memilih menu POS, Kelola Pesanan, atau Struk.', 'Membuka halaman yang dipilih.']
     ],
     alternatif: [
-      ['Pengguna belum login atau bukan kasir / admin.', '', 'Mengarahkan ke halaman Login / halaman sesuai peran.']
+      ['Pengguna belum login atau bukan kasir / Super Admin.', '', 'Mengarahkan ke halaman Login / halaman sesuai peran.']
     ]
   },
   transaksi: {
     tujuan: 'Kasir melayani penjualan langsung di toko (POS) secara tunai atau non-tunai.',
-    pre: 'Kasir sudah login (include Melakukan Login). Admin tidak boleh melakukan transaksi POS.',
+    pre: 'Kasir sudah login (include Melakukan Login). Super Admin tidak boleh melakukan transaksi POS.',
     post: 'Transaksi tersimpan, stok barang Ready dipotong dan dicatat; pembayaran tunai langsung lunas.',
     utama: [
       ['Membuka halaman POS.', 'Menampilkan produk dan stok (diperbarui otomatis setiap 20 detik).'],
@@ -209,7 +209,7 @@ module.exports = {
       ['Menekan Cetak Struk.', 'Menjalankan use case Mencetak Struk Pesanan (extend).']
     ],
     alternatif: [
-      ['Pengguna login sebagai admin.', '', 'Menolak: admin tidak boleh melakukan transaksi POS.'],
+      ['Pengguna login sebagai Super Admin.', '', 'Menolak: Super Admin tidak boleh melakukan transaksi POS.'],
       ['Tidak ada barang / metode tidak sah / produk nonaktif / stok berubah.', '', 'Membatalkan transaksi (ROLLBACK) dan menampilkan pesan; kembali ke langkah 2.'],
       ['Uang tunai kurang dari total.', '', 'Membatalkan transaksi dengan pesan uang kurang; kembali ke langkah 2.'],
       ['Metode QRIS / Transfer / E-Wallet.', 'Pelanggan membayar lewat popup Midtrans.', 'Menjalankan use case Mengelola Pembayaran (extend); bila token gagal dibuat, transaksi dibatalkan dan stok dikembalikan.'],
@@ -218,7 +218,7 @@ module.exports = {
   },
   pesanan: {
     tujuan: 'Kasir memproses pesanan: menerima, menandai siap diambil, menyerahkan, atau membatalkan.',
-    pre: 'Kasir / admin sudah login (include Melakukan Login) dan ada pesanan.',
+    pre: 'Kasir / Super Admin sudah login (include Melakukan Login) dan ada pesanan.',
     post: 'Status pesanan berubah sesuai aksi (Diproses, Siap diambil, Sebagian diambil, Selesai, atau Dibatalkan) dan stok disesuaikan.',
     utama: [
       ['Membuka menu Kelola Pesanan.', 'Menampilkan pesanan sesuai pencarian dan filter.'],
@@ -256,7 +256,7 @@ module.exports = {
   },
   strukKasir: {
     tujuan: 'Kasir mencetak struk transaksi / pesanan dari panel kasir.',
-    pre: 'Kasir / admin sudah login dan transaksi tersimpan (extend dari Melakukan Transaksi).',
+    pre: 'Kasir / Super Admin sudah login dan transaksi tersimpan (extend dari Melakukan Transaksi).',
     post: 'Struk pesanan tercetak.',
     utama: [
       ['Menekan tombol Struk / Cetak Struk.', 'Mencari pesanan berdasarkan nomor.'],
@@ -265,28 +265,28 @@ module.exports = {
       ['Mencetak struk.', '']
     ],
     alternatif: [
-      ['Belum login sebagai kasir / admin.', '', 'Mengarahkan ke halaman Login.'],
+      ['Belum login sebagai kasir / Super Admin.', '', 'Mengarahkan ke halaman Login.'],
       ['Pesanan tidak ditemukan.', '', 'Kembali ke Kelola Pesanan dengan pesan.']
     ]
   },
   dashAdmin: {
-    tujuan: 'Admin melihat ringkasan kinerja toko.',
-    pre: 'Admin sudah login (include Melakukan Login).',
-    post: 'Dashboard Admin tampil dengan ringkasan, grafik, dan transaksi terbaru.',
+    tujuan: 'Super Admin melihat ringkasan kinerja toko.',
+    pre: 'Super Admin sudah login (include Melakukan Login).',
+    post: 'Dashboard Super Admin tampil dengan ringkasan, grafik, dan transaksi terbaru.',
     utama: [
-      ['Membuka Dashboard Admin.', 'Menghitung omzet total dan omzet hari ini (hanya pesanan lunas dan tidak dibatalkan).'],
+      ['Membuka Dashboard Super Admin.', 'Menghitung omzet total dan omzet hari ini (hanya pesanan lunas dan tidak dibatalkan).'],
       ['', 'Menghitung jumlah produk, stok kritis (≤ 5), pre-order aktif, dan pesanan menunggu.'],
       ['', 'Menyusun grafik omzet 30 hari (POS vs online) dan 5 produk terlaris.'],
-      ['', 'Mengambil 5 transaksi terbaru dan menampilkan Dashboard Admin.']
+      ['', 'Mengambil 5 transaksi terbaru dan menampilkan Dashboard Super Admin.']
     ],
     alternatif: [
-      ['Pengguna belum login atau bukan admin.', '', 'Mengarahkan ke halaman Login / dashboard sesuai peran.'],
-      ['Admin mengganti periode grafik.', 'Memilih 7 atau 30 hari.', 'Memperbarui grafik.']
+      ['Pengguna belum login atau bukan Super Admin.', '', 'Mengarahkan ke halaman Login / dashboard sesuai peran.'],
+      ['Super Admin mengganti periode grafik.', 'Memilih 7 atau 30 hari.', 'Memperbarui grafik.']
     ]
   },
   produk: {
-    tujuan: 'Admin menambah, mengubah, dan mengaktifkan / menonaktifkan produk beserta kategori dan fotonya.',
-    pre: 'Admin sudah login (include Melakukan Login).',
+    tujuan: 'Super Admin menambah, mengubah, dan mengaktifkan / menonaktifkan produk beserta kategori dan fotonya.',
+    pre: 'Super Admin sudah login (include Melakukan Login).',
     post: 'Data produk tersimpan; perubahan stok tercatat sebagai mutasi.',
     utama: [
       ['Membuka menu Kelola Produk.', 'Menampilkan produk sesuai pencarian dan filter kategori.'],
@@ -296,15 +296,15 @@ module.exports = {
       ['', 'Menampilkan pesan berhasil.']
     ],
     alternatif: [
-      ['Admin mengubah produk.', 'Menekan Edit, mengubah data, menekan Simpan.', 'Memeriksa data dan SKU, menyimpan perubahan; selisih stok dicatat sebagai mutasi; foto lama dihapus bila diganti.'],
+      ['Super Admin mengubah produk.', 'Menekan Edit, mengubah data, menekan Simpan.', 'Memeriksa data dan SKU, menyimpan perubahan; selisih stok dicatat sebagai mutasi; foto lama dihapus bila diganti.'],
       ['Stok berubah sejak form edit dibuka.', '', 'Membatalkan perubahan dengan pesan stok berubah.'],
-      ['Admin mengaktifkan / menonaktifkan produk.', 'Menekan Aktifkan / Nonaktifkan.', 'Membalik status aktif produk.'],
+      ['Super Admin mengaktifkan / menonaktifkan produk.', 'Menekan Aktifkan / Nonaktifkan.', 'Membalik status aktif produk.'],
       ['Data tidak lengkap, SKU sudah dipakai, atau foto tidak sah.', '', 'Menolak, menghapus foto yang baru diunggah, dan menampilkan pesan.']
     ]
   },
   stok: {
-    tujuan: 'Admin mencatat stok masuk, stok keluar, dan stok opname serta melihat riwayat mutasi.',
-    pre: 'Admin sudah login (include Melakukan Login).',
+    tujuan: 'Super Admin mencatat stok masuk, stok keluar, dan stok opname serta melihat riwayat mutasi.',
+    pre: 'Super Admin sudah login (include Melakukan Login).',
     post: 'Stok produk diperbarui dan mutasi stok tercatat.',
     utama: [
       ['Membuka menu Manajemen Stok.', 'Menampilkan stok produk dan 30 mutasi terakhir.'],
@@ -319,8 +319,8 @@ module.exports = {
     ]
   },
   trx: {
-    tujuan: 'Admin melihat seluruh transaksi POS dan online.',
-    pre: 'Admin sudah login (include Melakukan Login).',
+    tujuan: 'Super Admin melihat seluruh transaksi POS dan online.',
+    pre: 'Super Admin sudah login (include Melakukan Login).',
     post: 'Daftar transaksi tampil sesuai filter.',
     utama: [
       ['Membuka menu Semua Transaksi.', 'Mengambil pesanan (25 baris per halaman).'],
@@ -328,12 +328,12 @@ module.exports = {
       ['Memilih Struk pada salah satu transaksi.', 'Membuka struk transaksi.']
     ],
     alternatif: [
-      ['Admin mencari / memfilter / pindah halaman.', 'Mengisi status, tipe, kata kunci, atau memilih halaman.', 'Menampilkan daftar sesuai filter.']
+      ['Super Admin mencari / memfilter / pindah halaman.', 'Mengisi status, tipe, kata kunci, atau memilih halaman.', 'Menampilkan daftar sesuai filter.']
     ]
   },
   laporan: {
-    tujuan: 'Admin melihat laporan penjualan per periode dan mengekspornya.',
-    pre: 'Admin sudah login (include Melakukan Login).',
+    tujuan: 'Super Admin melihat laporan penjualan per periode dan mengekspornya.',
+    pre: 'Super Admin sudah login (include Melakukan Login).',
     post: 'Laporan tampil; file Excel / PDF terunduh bila diminta.',
     utama: [
       ['Membuka menu Laporan.', 'Menampilkan form periode.'],
@@ -343,12 +343,12 @@ module.exports = {
     ],
     alternatif: [
       ['Tanggal kosong atau tidak valid.', '', 'Memakai periode awal bulan sampai hari ini.'],
-      ['Admin mengganti periode.', 'Memilih tanggal lain dan menekan Tampilkan.', 'Kembali ke langkah 2.']
+      ['Super Admin mengganti periode.', 'Memilih tanggal lain dan menekan Tampilkan.', 'Kembali ke langkah 2.']
     ]
   },
   pengguna: {
-    tujuan: 'Admin mengelola akun pengguna (tambah, ubah, reset password, aktif / nonaktif).',
-    pre: 'Admin sudah login (include Melakukan Login).',
+    tujuan: 'Super Admin mengelola akun pengguna (tambah, ubah, reset password, aktif / nonaktif).',
+    pre: 'Super Admin sudah login (include Melakukan Login).',
     post: 'Data akun pengguna tersimpan.',
     utama: [
       ['Membuka menu Kelola Pengguna.', 'Menampilkan pengguna sesuai pencarian dan peran.'],
@@ -357,9 +357,9 @@ module.exports = {
       ['', 'Menyimpan akun (password di-hash) dan menampilkan pesan berhasil.']
     ],
     alternatif: [
-      ['Admin mengubah data pengguna.', 'Menekan Edit, mengubah data, menekan Simpan.', 'Memeriksa dan menyimpan nama, username, nomor HP, email.'],
-      ['Admin mereset password.', 'Mengisi password baru.', 'Menyimpan hash password baru (minimal 6 karakter).'],
-      ['Admin mengaktifkan / menonaktifkan akun.', 'Menekan Aktifkan / Nonaktifkan.', 'Membalik status aktif; menolak bila akun sendiri atau admin aktif terakhir.'],
+      ['Super Admin mengubah data pengguna.', 'Menekan Edit, mengubah data, menekan Simpan.', 'Memeriksa dan menyimpan nama, username, nomor HP, email.'],
+      ['Super Admin mereset password.', 'Mengisi password baru.', 'Menyimpan hash password baru (minimal 6 karakter).'],
+      ['Super Admin mengaktifkan / menonaktifkan akun.', 'Menekan Aktifkan / Nonaktifkan.', 'Membalik status aktif; menolak bila akun sendiri atau Super Admin aktif terakhir.'],
       ['Data tidak valid atau sudah dipakai.', '', 'Menampilkan pesan kesalahan.']
     ]
   }

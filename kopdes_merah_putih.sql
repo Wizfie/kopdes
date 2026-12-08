@@ -268,7 +268,7 @@ CREATE TABLE `users` (
 --
 
 INSERT INTO `users` (`id`, `name`, `phone`, `email`, `password_hash`, `role`, `is_active`, `created_at`, `updated_at`) VALUES
-(1, 'Admin Kopdes', '081200000001', 'admin@kopdes.id', '$2a$10$mP1EccbKK1g3okCmrhSjierl0MdutRO6m1/tcOaDm/LxZGoLzs6BW', 'admin', 1, '2026-11-08 13:30:56', '2026-11-08 13:30:56'),
+(1, 'Super Admin Kopdes', '081200000001', 'superadmin@kopdes.id', '$2a$10$mP1EccbKK1g3okCmrhSjierl0MdutRO6m1/tcOaDm/LxZGoLzs6BW', 'admin', 1, '2026-11-08 13:30:56', '2026-11-08 13:30:56'),
 (2, 'Kasir Siti', '081200000002', 'kasir@kopdes.id', '$2a$10$mP1EccbKK1g3okCmrhSjierl0MdutRO6m1/tcOaDm/LxZGoLzs6BW', 'cashier', 1, '2026-11-08 13:30:56', '2026-11-08 13:30:56'),
 (3, 'Budi Santoso', '081200000003', 'budi@gmail.com', '$2a$10$rUgWkZtJBksQZ4TZdtsSg.ciNJsaGmsUXxwz1LY8YchroZZp7my3u', 'customer', 1, '2026-11-08 13:30:56', '2026-11-20 09:03:26');
 

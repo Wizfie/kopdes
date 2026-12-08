@@ -38,7 +38,7 @@ async function prepareWaitingLines(conn, order, userId) {
   for (const entry of perProduct.values()) {
     if (entry.stock < entry.qty) {
       throw new Error(
-        `Stok barang pre-order "${entry.name}" belum mencukupi (Tersedia: ${entry.stock}, Dibutuhkan: ${entry.qty}). Admin harus menginput/restock barang terlebih dahulu.`
+        `Stok barang pre-order "${entry.name}" belum mencukupi (Tersedia: ${entry.stock}, Dibutuhkan: ${entry.qty}). Super Admin harus menginput/restock barang terlebih dahulu.`
       );
     }
   }

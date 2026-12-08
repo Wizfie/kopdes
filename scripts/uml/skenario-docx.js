@@ -6,7 +6,7 @@ const { DAFTAR } = require('./susunan');
 const SK = require('./isi-skenario');
 
 // aktor untuk use case extend yang tidak punya garis asosiasi langsung
-const AKTOR = { login: 'Pelanggan, Kasir, Admin', registrasi: 'Calon Pelanggan', struk: 'Pelanggan', bayar: 'Pelanggan, Kasir, Midtrans («system»)', strukKasir: 'Kasir' };
+const AKTOR = { login: 'Pelanggan, Kasir, Super Admin', registrasi: 'Calon Pelanggan', struk: 'Pelanggan', bayar: 'Pelanggan, Kasir, Midtrans («system»)', strukKasir: 'Kasir' };
 const info = Object.fromEntries(daftar().map(q => [q.id, q]));
 const urut = [...new Set(DAFTAR.map(q => q[0]))];
 const relasi = id => {
