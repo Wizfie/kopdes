@@ -111,7 +111,8 @@ async function runTests() {
       const [orderCheck] = await conn.query('SELECT change_amount FROM orders WHERE id = ?', [orderId]);
       assert.strictEqual(Number(orderCheck[0].change_amount), 10000, 'Kembalian harus tepat Rp 10.000');
 
-      // Clean up test order
+      // Clean up test order (termasuk mutasinya agar tidak mengotori Riwayat Mutasi Stok)
+      await conn.query('DELETE FROM stock_movements WHERE order_id = ?', [orderId]);
       await conn.query('DELETE FROM orders WHERE id = ?', [orderId]);
       await conn.query('UPDATE products SET stock = ? WHERE id = ?', [initialStock, prod.id]);
     } catch (err) {

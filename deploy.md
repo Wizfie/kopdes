@@ -146,10 +146,7 @@ STORE_PHONE=08xxxxxxxxxx
 
 > **Jika belum punya domain** dan masih ingin uji coba lewat IP VPS (HTTP): isi `APP_DOMAIN=:80` dan sementara set `NODE_ENV=development` (karena di `NODE_ENV=production`, cookie login hanya dikirim lewat HTTPS).
 
-> **Catatan Foto Produk:** Folder `public/uploads/products/` tidak ikut ke Git (`.gitignore`). Untuk menyalin foto produk awal dari laptop ke VPS, jalankan dari laptop:
-> ```powershell
-> scp -r public/uploads/products/* user@IP_VPS:/var/www/kopdes/public/uploads/products/
-> ```
+> **Catatan Foto Produk:** Foto produk contoh sudah ikut di Git dan ikut masuk ke image Docker. Tidak perlu menyalin gambar manual ke server. Foto baru yang diunggah admin disimpan di folder host `public/uploads/products/` (volume di `docker-compose.yml`), jadi tetap ada setelah container di-rebuild.
 
 ---
 
@@ -170,6 +167,16 @@ Script `scripts/deploy.sh` otomatis menjalankan:
 5. Health check aplikasi
 
 Buka `https://domainanda.com` di browser — SSL Let's Encrypt otomatis aktif oleh Caddy dalam beberapa detik.
+
+### 5.1 Buat akun admin pertama (sekali saja)
+
+Database production tidak diisi akun demo. Buat admin pertama lewat perintah ini (ganti `GANTI_PASSWORD_KUAT`):
+
+```bash
+docker compose exec -T app node -e "require('dotenv').config();const b=require('bcryptjs');const p=require('./src/config/database');(async()=>{await p.query(\"INSERT INTO users (name,username,phone,email,password_hash,role,is_active) VALUES ('Admin Kopdes','admin','081200000001','admin@kopdes.id',?,'admin',1) ON DUPLICATE KEY UPDATE password_hash=VALUES(password_hash),role='admin',is_active=1\",[await b.hash('GANTI_PASSWORD_KUAT',10)]);console.log('Akun admin siap');process.exit(0)})().catch(e=>{console.error(e.message);process.exit(1)})"
+```
+
+Login dengan username `admin` atau nomor `081200000001`, lalu ganti password lewat menu **Akun Saya**. Jika memakai nomor lain, ubah nomor di perintah tersebut.
 
 Setelah HTTPS aktif, atur **Payment Notification URL** di dashboard Midtrans ke:
 `https://domainanda.com/api/midtrans/notification`
@@ -247,3 +254,27 @@ Tambahkan baris berikut (backup setiap hari pukul 02.00 WIB):
 0 2 * * * cd /var/www/kopdes && docker compose exec -T db mysqldump -u kopdes_app -p'PASSWORD_DB_ANDA' kopdes_merah_putih > /var/backups/kopdes/db-$(date +\%F).sql
 10 2 * * * tar -czf /var/backups/kopdes/uploads-$(date +\%F).tar.gz -C /var/www/kopdes/public/uploads products
 ```
+
+---
+
+## 8. Daftar yang Harus Diisi Manual di Server
+
+Semua berkas aplikasi (termasuk 16 foto produk contoh) sudah ikut di Git dan image Docker. Yang tetap manual hanya hal berikut:
+
+| No | Hal | Di mana |
+|---|---|---|
+| 1 | Record DNS `A` domain → IP VPS | Panel domain |
+| 2 | Buka port 22, 80, 443 | UFW VPS + Security Group cloud |
+| 3 | Swap 2 GB | VPS 2 GB RAM |
+| 4 | Install Docker & Docker Compose | VPS |
+| 5 | Salin `.env.example` → `.env` | Folder proyek di VPS |
+| 6 | Isi `SESSION_SECRET` (64 karakter acak) | `.env` |
+| 7 | Isi `MYSQL_ROOT_PASSWORD` dan `DB_PASSWORD` (password kuat) | `.env` |
+| 8 | Isi `APP_DOMAIN=domainanda.com` | `.env` |
+| 9 | Isi key Midtrans: `MIDTRANS_SERVER_KEY`, `MIDTRANS_SIGNATURE_KEY`, `MIDTRANS_CLIENT_KEY`, `MIDTRANS_IS_PRODUCTION=true` | `.env` |
+| 10 | Set `PAYMENT_DEMO_MODE=false` dan `NODE_ENV=production` | `.env` |
+| 11 | Buat akun admin pertama (bagian 5.1) | Perintah SSH |
+| 12 | Atur Payment Notification URL Midtrans ke `https://domainanda.com/api/midtrans/notification` | Dashboard Midtrans |
+| 13 | Jadwalkan backup database & folder uploads | Cron VPS |
+
+Tidak perlu menjalankan `db:seed` atau menyalin foto produk manual di production.

@@ -15,8 +15,30 @@ function verifyCsrf(req, res, next) {
   return rejectCsrf(req, res);
 }
 
-// Hanya admin
-router.use(requireRole('admin'));
+// Admin & Pengawas. Pengawas hanya boleh MELIHAT data dan mengekspor laporan.
+router.use(requireRole('admin', 'supervisor'));
+
+// Halaman GET yang isinya hanya form perubahan (tidak untuk Pengawas)
+const FORM_ONLY_PAGES = [/^\/produk\/tambah$/, /^\/produk\/\d+\/edit$/];
+
+// Pengawas: tolak semua perubahan (POST) dan halaman form di server, bukan
+// hanya menyembunyikan tombol. Dipasang sebelum multer agar foto tidak tersimpan.
+function supervisorReadOnly(req, res, next) {
+  if (req.session.user.role !== 'supervisor') return next();
+  const isFormPage = FORM_ONLY_PAGES.some(re => re.test(req.path));
+  if (req.method === 'GET' && !isFormPage) return next();
+
+  const section = req.path.split('/')[1];
+  const backTo = ['produk', 'stok', 'pesanan', 'pengguna', 'laporan'].includes(section)
+    ? `/admin/${section}`
+    : '/admin';
+  req.session.flash = {
+    type: 'error',
+    message: 'Akun Pengawas hanya dapat melihat data dan mengekspor laporan, tidak dapat mengubah data.'
+  };
+  return res.redirect(backTo);
+}
+router.use(supervisorReadOnly);
 
 // Gunakan layout khusus Dashboard Admin
 router.use((req, res, next) => {

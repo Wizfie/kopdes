@@ -5,9 +5,8 @@ node_modules/
 .env
 .claude/settings.local.json
 
-# Foto produk hasil upload admin = data toko (seperti database), bukan kode.
-# Folder tetap ada lewat .gitkeep.
-public/uploads/products/*
+# Foto produk contoh ikut di-commit agar server tidak perlu menyalin gambar
+# manual. Foto baru dari admin juga ikut ter-track (data toko).
 !public/uploads/products/.gitkeep
 
 # Lain-lain

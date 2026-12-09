@@ -225,21 +225,10 @@ INSERT INTO `stock_movements` (`id`, `product_id`, `order_id`, `user_id`, `movem
 (10, 12, NULL, 1, 'in', 15, 'Stok awal seeding sistem', '2026-11-08 13:30:56'),
 (11, 13, NULL, 1, 'in', 25, 'Stok awal seeding sistem', '2026-11-08 13:30:56'),
 (12, 14, NULL, 1, 'in', 18, 'Stok awal seeding sistem', '2026-11-08 13:30:56'),
-(13, 1, NULL, 2, 'out', 2, 'Test POS Transaction', '2026-11-08 13:36:21'),
 (14, 15, NULL, 1, 'in', 10, 'Penambahan stok awal pembuatan produk', '2026-11-10 14:22:01'),
-(20, 1, NULL, 2, 'out', 2, 'Test POS Transaction', '2026-11-10 14:35:23'),
 (24, 1, NULL, NULL, 'in', 2, 'Pembersihan data uji regresi drawer', '2026-11-10 14:44:02'),
 (25, 1, NULL, NULL, 'in', 2, 'Pembersihan data uji regresi drawer', '2026-11-10 14:44:02'),
-(26, 1, NULL, 2, 'out', 2, 'Test POS Transaction', '2026-11-10 14:44:09'),
-(27, 1, NULL, 2, 'out', 2, 'Test POS Transaction', '2026-11-10 14:52:37'),
-(35, 1, NULL, 2, 'out', 2, 'Test POS Transaction', '2026-11-10 15:09:41'),
-(36, 1, NULL, 2, 'out', 2, 'Test POS Transaction', '2026-11-13 14:35:48'),
-(37, 1, NULL, 2, 'out', 2, 'Test POS Transaction', '2026-11-13 14:41:14'),
-(40, 1, NULL, 2, 'out', 2, 'Test POS Transaction', '2026-11-20 08:28:22'),
-(43, 1, NULL, 2, 'out', 2, 'Test POS Transaction', '2026-11-20 08:34:14'),
 (46, 1, 61, 2, 'out', 5, 'Penjualan POS #POS-20261120-153555-323', '2026-11-20 08:35:55'),
-(47, 1, NULL, 2, 'out', 2, 'Test POS Transaction', '2026-11-20 08:41:16'),
-(50, 1, NULL, 2, 'out', 2, 'Test POS Transaction', '2026-11-20 09:03:25'),
 (53, 1, NULL, 2, 'out', 1, 'Penjualan POS #POS-20261120-160345-616', '2026-11-20 09:03:45'),
 (54, 6, 77, 2, 'out', 1, 'Penjualan POS #POS-20261120-160623-312', '2026-11-20 09:06:23'),
 (55, 1, 77, 2, 'out', 1, 'Penjualan POS #POS-20261120-160623-312', '2026-11-20 09:06:23');
@@ -257,7 +246,7 @@ CREATE TABLE `users` (
   `phone` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
   `email` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `password_hash` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
-  `role` enum('admin','cashier','customer') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'customer',
+  `role` enum('admin','cashier','customer','supervisor') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'customer',
   `is_active` tinyint(1) NOT NULL DEFAULT '1',
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
@@ -268,9 +257,13 @@ CREATE TABLE `users` (
 --
 
 INSERT INTO `users` (`id`, `name`, `phone`, `email`, `password_hash`, `role`, `is_active`, `created_at`, `updated_at`) VALUES
-(1, 'Super Admin Kopdes', '081200000001', 'superadmin@kopdes.id', '$2a$10$mP1EccbKK1g3okCmrhSjierl0MdutRO6m1/tcOaDm/LxZGoLzs6BW', 'admin', 1, '2026-11-08 13:30:56', '2026-11-08 13:30:56'),
+(1, 'Admin Kopdes', '081200000001', 'admin@kopdes.id', '$2a$10$mP1EccbKK1g3okCmrhSjierl0MdutRO6m1/tcOaDm/LxZGoLzs6BW', 'admin', 1, '2026-11-08 13:30:56', '2026-11-08 13:30:56'),
 (2, 'Kasir Siti', '081200000002', 'kasir@kopdes.id', '$2a$10$mP1EccbKK1g3okCmrhSjierl0MdutRO6m1/tcOaDm/LxZGoLzs6BW', 'cashier', 1, '2026-11-08 13:30:56', '2026-11-08 13:30:56'),
 (3, 'Budi Santoso', '081200000003', 'budi@gmail.com', '$2a$10$rUgWkZtJBksQZ4TZdtsSg.ciNJsaGmsUXxwz1LY8YchroZZp7my3u', 'customer', 1, '2026-11-08 13:30:56', '2026-11-20 09:03:26');
+
+-- Akun Pengawas (hanya melihat & ekspor laporan), password: password123
+INSERT INTO `users` (`id`, `name`, `username`, `phone`, `email`, `password_hash`, `role`, `is_active`, `created_at`, `updated_at`) VALUES
+(4, 'Pengawas Kopdes', 'pengawas', '081200000004', 'pengawas@kopdes.id', '$2a$10$mP1EccbKK1g3okCmrhSjierl0MdutRO6m1/tcOaDm/LxZGoLzs6BW', 'supervisor', 1, '2026-12-08 08:00:00', '2026-12-08 08:00:00');
 
 --
 -- Indeks untuk tabel yang dibuang

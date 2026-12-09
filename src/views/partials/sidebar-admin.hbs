@@ -8,7 +8,7 @@
     </div>
     <div class="flex flex-col">
       <div class="text-white font-black text-sm tracking-tight leading-tight">KOPDES</div>
-      <div class="text-[10px] text-red-500 font-bold uppercase tracking-wider">Merah Putih Super Admin</div>
+      <div class="text-[10px] text-red-500 font-bold uppercase tracking-wider">Merah Putih {{roleLabel currentUser.role}}</div>
     </div>
   </div>
 
@@ -86,7 +86,7 @@
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
             d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
         </svg>
-        Lihat Katalog (Mode Lihat)
+        Lihat Katalog Toko
       </a>
     </div>
   </nav>
@@ -100,7 +100,7 @@
       </div>
       <div class="truncate">
         <div class="text-xs font-bold text-white truncate">{{currentUser.name}}</div>
-        <div class="text-[10px] text-slate-400 capitalize">Super Admin</div>
+        <div class="text-[10px] text-slate-400">{{#if isSupervisor}}Pengawas Koperasi{{else}}Administrator{{/if}}</div>
       </div>
     </div>
     <form action="/logout" method="POST" class="inline-flex">{{> csrf}}<button type="submit" class="p-1.5 text-slate-400 hover:text-red-400 hover:bg-slate-900 rounded-lg transition"

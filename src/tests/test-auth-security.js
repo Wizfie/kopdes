@@ -88,7 +88,7 @@ async function run() {
       });
       assert.strictEqual(r1.location, '/login', `login tanpa token harus kembali ke /login, dapat ${r1.location}`);
       const home = await c('GET', '/katalog');
-      assert(!home.text.includes('Super Admin Kopdes'), 'tidak boleh sudah login');
+      assert(!home.text.includes('Admin Kopdes'), 'tidak boleh sudah login');
 
       const r2 = await c('POST', '/keranjang/tambah', {
         form: { productId: '1', quantity: '1' }, headers: { Accept: 'application/json' }

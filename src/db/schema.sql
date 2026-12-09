@@ -8,7 +8,7 @@ CREATE TABLE IF NOT EXISTS `users` (
   `phone` VARCHAR(30) NOT NULL UNIQUE,
   `email` VARCHAR(100) NULL,
   `password_hash` VARCHAR(255) NOT NULL,
-  `role` ENUM('admin', 'cashier', 'customer') NOT NULL DEFAULT 'customer',
+  `role` ENUM('admin', 'cashier', 'customer', 'supervisor') NOT NULL DEFAULT 'customer',
   `is_active` TINYINT(1) NOT NULL DEFAULT 1,
   `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,

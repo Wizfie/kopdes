@@ -41,7 +41,7 @@
   <div class="flex h-screen overflow-hidden">
     <!-- Desktop Dedicated Sidebar -->
     <div class="hidden md:flex md:flex-shrink-0 z-20">
-      {{#if (eq currentUser.role 'admin')}}
+      {{#if isPanelUser}}
         {{> sidebar-admin}}
       {{else}}
         {{> sidebar-cashier}}
@@ -54,9 +54,9 @@
       <header class="hidden md:flex items-center justify-between h-16 bg-white border-b border-slate-200 px-6 sm:px-8 z-10">
         <!-- Left: Workspace Context -->
         <div class="flex items-center gap-3">
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-bold uppercase tracking-wider {{#if (eq currentUser.role 'admin')}}bg-red-50 text-red-700 border border-red-200{{else}}bg-slate-100 text-slate-700 border border-slate-200{{/if}}">
-            <span class="w-1.5 h-1.5 rounded-full {{#if (eq currentUser.role 'admin')}}bg-red-600{{else}}bg-emerald-600{{/if}}"></span>
-            {{#if (eq currentUser.role 'admin')}}Panel Super Admin Kopdes{{else}}Sistem Kasir POS{{/if}}
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-bold uppercase tracking-wider {{#if isSupervisor}}bg-sky-50 text-sky-700 border border-sky-200{{else if (eq currentUser.role 'admin')}}bg-red-50 text-red-700 border border-red-200{{else}}bg-slate-100 text-slate-700 border border-slate-200{{/if}}">
+            <span class="w-1.5 h-1.5 rounded-full {{#if isSupervisor}}bg-sky-600{{else if (eq currentUser.role 'admin')}}bg-red-600{{else}}bg-emerald-600{{/if}}"></span>
+            {{#if isSupervisor}}Panel Pengawas Kopdes{{else if (eq currentUser.role 'admin')}}Panel Admin Kopdes{{else}}Sistem Kasir POS{{/if}}
           </span>
           <span class="text-xs text-slate-400 font-medium">Sistem POS Toko Sembako & Pre-Order Desa</span>
         </div>
@@ -80,7 +80,7 @@
             </div>
             <div class="text-left">
               <span class="text-xs font-bold text-slate-900 block leading-tight">{{currentUser.name}}</span>
-              <span class="text-[10px] text-slate-400 capitalize">{{currentUser.role}}</span>
+              <span class="text-[10px] text-slate-400">{{roleLabel currentUser.role}}</span>
             </div>
           </div>
         </div>
@@ -97,7 +97,7 @@
         </div>
         {{!-- Menu HP: turun ke baris berikutnya bila tidak muat (dulu tersembunyi di samping) --}}
         <div class="flex flex-wrap items-center gap-1 mt-2 -mx-1">
-          {{#if (eq currentUser.role 'admin')}}
+          {{#if isPanelUser}}
             <a href="/admin" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap hover:bg-white/10 {{#if (eq currentPath '/admin')}}bg-white/15 text-red-300{{/if}}">Dashboard</a>
             <a href="/admin/produk" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap hover:bg-white/10 {{#if (eq currentPath '/admin/produk')}}bg-white/15 text-red-300{{/if}}">Produk</a>
             <a href="/admin/stok" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap hover:bg-white/10 {{#if (eq currentPath '/admin/stok')}}bg-white/15 text-red-300{{/if}}">Stok</a>
@@ -115,6 +115,7 @@
 
       <!-- Floating Notification Container -->
       {{> alerts}}
+
 
       <!-- Page Body (Dedicated Scrollable Workspace) -->
       <main class="flex-1 relative overflow-y-auto focus:outline-none p-4 sm:p-6 lg:p-8">

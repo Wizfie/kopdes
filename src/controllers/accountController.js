@@ -7,7 +7,7 @@ const bcrypt = require('bcryptjs');
 const pool = require('../config/database');
 const { validateAccountFields, findIdentityConflict, duplicateKeyMessage } = require('../services/accounts');
 
-const STAFF_ROLES = ['admin', 'cashier'];
+const STAFF_ROLES = ['admin', 'supervisor', 'cashier'];
 
 function viewOptions(req, extra = {}) {
   return {

@@ -110,6 +110,11 @@
           Mode lihat saja
         </div>
         {{else}}
+        {{#if (eq ../currentUser.role 'supervisor')}}
+        <a href="/produk/{{this.id}}" class="block w-full py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold border border-slate-200 text-center transition">
+          Lihat detail
+        </a>
+        {{else}}
         {{#if (eq ../currentUser.role 'cashier')}}
         <div class="w-full py-2 bg-slate-100 text-slate-500 rounded-xl text-xs font-bold border border-slate-200 text-center">
           Mode lihat saja
@@ -119,6 +124,7 @@
           {{> csrf}}
           {{> buy-buttons product=this}}
         </form>
+        {{/if}}
         {{/if}}
         {{/if}}
       </div>

@@ -55,9 +55,9 @@
         </a>
 
         {{#if currentUser}}
-          {{#if (eq currentUser.role 'admin')}}
+          {{#if isPanelUser}}
             <a href="/admin" class="hidden sm:inline-flex items-center px-3.5 py-2 text-xs font-semibold rounded-lg bg-slate-900 text-white hover:bg-slate-800 transition">
-              Panel Super Admin
+              Panel {{roleLabel currentUser.role}}
             </a>
           {{/if}}
           {{#if (eq currentUser.role 'cashier')}}
@@ -119,9 +119,9 @@
         <span>POS Kasir</span>
       </a>
       {{/if}}
-      {{#if (eq currentUser.role 'admin')}}
+      {{#if isPanelUser}}
       <a href="/admin" class="flex flex-col items-center gap-1 text-slate-900 font-bold">
-        <span>Super Admin</span>
+        <span>{{roleLabel currentUser.role}}</span>
       </a>
       {{/if}}
       {{#if (neq currentUser.role 'cashier')}}

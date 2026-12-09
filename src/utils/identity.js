@@ -12,7 +12,7 @@ const { normalizePhone } = require('./phone');
 // 3–30 karakter: huruf kecil, angka, titik, garis bawah; diawali huruf.
 const USERNAME_RE = /^[a-z][a-z0-9._]{2,29}$/;
 const RESERVED_USERNAMES = new Set([
-  'admin', 'administrator', 'kasir', 'cashier', 'root', 'system', 'sistem', 'kopdes', 'support', 'null', 'undefined'
+  'admin', 'administrator', 'kasir', 'cashier', 'pengawas', 'supervisor', 'root', 'system', 'sistem', 'kopdes', 'support', 'null', 'undefined'
 ]);
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 

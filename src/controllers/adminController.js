@@ -7,6 +7,7 @@ const { validateAccountFields, findIdentityConflict, duplicateKeyMessage } = req
 const { userMessage } = require('../utils/http');
 const { removeProductImage } = require('../middleware/upload');
 const salesChart = require('../services/salesChart');
+const { ROLES, roleLabel } = require('../utils/roles');
 
 const adminController = {
   // 1. Dashboard Admin
@@ -75,7 +76,7 @@ const adminController = {
       const stockHealth = totalProd > 0 ? Math.round(((totalProd - lowStock) / totalProd) * 100) : 100;
 
       res.render('admin/dashboard', {
-        title: 'Dashboard Super Admin - Kopdes Merah Putih',
+        title: 'Dashboard Admin - Kopdes Merah Putih',
         stats: {
           totalRevenue: revRows[0].total_revenue,
           totalTransactions: revRows[0].total_transactions,
@@ -99,7 +100,7 @@ const adminController = {
       });
     } catch (err) {
       console.error('Error admin dashboard:', err);
-      req.session.flash = { type: 'error', message: 'Gagal memuat dashboard Super Admin.' };
+      req.session.flash = { type: 'error', message: 'Gagal memuat dashboard admin.' };
       res.redirect('/login');
     }
   },
@@ -135,7 +136,7 @@ const adminController = {
 
       res.render('admin/products/index', {
         pagination,
-        title: 'Manajemen Produk - Super Admin Kopdes',
+        title: 'Manajemen Produk - Admin Kopdes',
         products,
         categories,
         search,
@@ -152,7 +153,7 @@ const adminController = {
     try {
       const [categories] = await pool.query('SELECT * FROM categories ORDER BY name ASC');
       res.render('admin/products/create', {
-        title: 'Tambah Produk Baru - Super Admin Kopdes',
+        title: 'Tambah Produk Baru - Admin Kopdes',
         categories
       });
     } catch (err) {
@@ -427,10 +428,19 @@ const adminController = {
          ORDER BY sm.created_at DESC LIMIT 30`
       );
 
+      // Ringkasan stok: produk aktif sudah urut dari stok paling sedikit
+      const stockSummary = {
+        total: products.length,
+        habis: products.filter(p => p.stock <= 0).length,
+        menipis: products.filter(p => p.stock > 0 && p.stock <= 5).length,
+        perluRestock: products.filter(p => p.stock <= 5).slice(0, 8)
+      };
+
       res.render('admin/stock/index', {
-        title: 'Manajemen Stok & Mutasi - Super Admin Kopdes',
+        title: 'Manajemen Stok & Mutasi - Admin Kopdes',
         products,
-        movements
+        movements,
+        stockSummary
       });
     } catch (err) {
       console.error('Error stock management:', err);
@@ -485,7 +495,7 @@ const adminController = {
       const movementQty = chosenType === 'adjustment' ? newStock - prod.stock : qty;
       const defaultNote = chosenType === 'adjustment'
         ? `Stok opname: ${prod.stock} → ${newStock} pcs`
-        : 'Penyesuaian stok oleh Super Admin';
+        : 'Penyesuaian stok oleh admin';
       if (movementQty !== 0) {
         await conn.query(
           `INSERT INTO stock_movements (product_id, user_id, movement_type, quantity, note)
@@ -552,7 +562,7 @@ const adminController = {
 
       res.render('admin/orders/index', {
         pagination,
-        title: 'Semua Pesanan & Transaksi - Super Admin Kopdes',
+        title: 'Semua Pesanan & Transaksi - Admin Kopdes',
         orders,
         statusFilter,
         typeFilter,
@@ -592,7 +602,7 @@ const adminController = {
 
       res.render('admin/users/index', {
         pagination,
-        title: 'Kelola Pengguna & Reset Password - Super Admin Kopdes',
+        title: 'Kelola Pengguna & Reset Password - Admin Kopdes',
         users,
         search,
         roleFilter
@@ -667,7 +677,7 @@ const adminController = {
           [userId]
         );
         if (Number(n) === 0) {
-          req.session.flash = { type: 'error', message: 'Tidak dapat menonaktifkan Super Admin aktif terakhir.' };
+          req.session.flash = { type: 'error', message: 'Tidak dapat menonaktifkan admin aktif terakhir.' };
           return res.redirect('/admin/pengguna');
         }
       }
@@ -693,7 +703,7 @@ const adminController = {
   async createUser(req, res) {
     const role = String(req.body.role || '').trim();
     const password = String(req.body.password || '').trim();
-    const allowedRoles = ['admin', 'cashier', 'customer'];
+    const allowedRoles = ROLES;
     const back = message => {
       req.session.flash = { type: 'error', message };
       return res.redirect('/admin/pengguna');
@@ -719,8 +729,7 @@ const adminController = {
         [data.name, data.username, data.phone, data.email, passwordHash, role]
       );
 
-      const roleLabel = role === 'cashier' ? 'Kasir' : role === 'admin' ? 'Super Admin' : 'Pelanggan';
-      req.session.flash = { type: 'success', message: `Akun ${roleLabel} "${data.name}" berhasil dibuat.` };
+      req.session.flash = { type: 'success', message: `Akun ${roleLabel(role)} "${data.name}" berhasil dibuat.` };
       return res.redirect('/admin/pengguna');
     } catch (err) {
       const dup = duplicateKeyMessage(err);

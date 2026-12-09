@@ -3,8 +3,18 @@ const router = express.Router();
 const cashierController = require('../controllers/cashierController');
 const { requireRole } = require('../middleware/auth');
 
-// Kasir & Admin boleh mengakses kelola pesanan; POS hanya kasir
-router.use(requireRole('cashier', 'admin'));
+// Kasir & Admin boleh mengakses kelola pesanan; POS hanya kasir.
+// Pengawas hanya boleh membuka struk (tautan dari daftar Semua Transaksi).
+router.use(requireRole('cashier', 'admin', 'supervisor'));
+router.use((req, res, next) => {
+  if (req.session.user.role !== 'supervisor') return next();
+  if (req.method === 'GET' && /^\/pesanan\/[^/]+\/struk$/.test(req.path)) return next();
+  req.session.flash = {
+    type: 'error',
+    message: 'Akun Pengawas hanya dapat melihat data, tidak dapat mengelola pesanan atau transaksi.'
+  };
+  return res.redirect('/admin');
+});
 
 // Admin tidak boleh melakukan transaksi kasir (POS)
 function cashierOnly(req, res, next) {
@@ -14,9 +24,9 @@ function cashierOnly(req, res, next) {
       (req.headers.accept || '').includes('application/json') ||
       req.is('application/json');
     if (wantsJson) {
-      return res.status(403).json({ success: false, message: 'Super Admin tidak diizinkan melakukan transaksi POS.' });
+      return res.status(403).json({ success: false, message: 'Admin tidak diizinkan melakukan transaksi POS.' });
     }
-    req.session.flash = { type: 'error', message: 'Super Admin tidak diizinkan melakukan transaksi POS. Gunakan akun kasir.' };
+    req.session.flash = { type: 'error', message: 'Admin tidak diizinkan melakukan transaksi POS. Gunakan akun kasir.' };
     return res.redirect('/admin');
   }
   next();

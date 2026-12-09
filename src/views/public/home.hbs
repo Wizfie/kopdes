@@ -41,9 +41,9 @@
         </p>
 
         <div class="mt-8 flex flex-col sm:flex-row gap-3">
-          {{#if (eq currentUser.role 'admin')}}
+          {{#if isPanelUser}}
           <a href="/admin" class="inline-flex justify-center items-center gap-2 px-6 py-3.5 rounded-xl bg-white text-red-700 font-black text-sm shadow-lg shadow-red-900/20 hover:bg-red-50 focus:outline-none focus:ring-4 focus:ring-white/40 transition">
-            Buka Dashboard Super Admin <span aria-hidden="true">&rarr;</span>
+            Buka Dashboard {{roleLabel currentUser.role}} <span aria-hidden="true">&rarr;</span>
           </a>
           {{else if (eq currentUser.role 'cashier')}}
           <a href="/kasir/pos" class="inline-flex justify-center items-center gap-2 px-6 py-3.5 rounded-xl bg-white text-red-700 font-black text-sm shadow-lg shadow-red-900/20 hover:bg-red-50 focus:outline-none focus:ring-4 focus:ring-white/40 transition">
@@ -217,7 +217,7 @@
         </p>
 
         <div class="mt-auto pt-3">
-          {{#if (or (eq @root.currentUser.role 'admin') (eq @root.currentUser.role 'cashier'))}}
+          {{#if (and @root.currentUser (neq @root.currentUser.role 'customer'))}}
           <a href="/produk/{{this.id}}" class="block w-full py-2 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold text-center">Lihat detail</a>
           {{else}}
           <form action="/keranjang/tambah" method="POST">

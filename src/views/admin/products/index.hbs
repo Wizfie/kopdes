@@ -5,6 +5,7 @@
       <h1 class="text-2xl font-black text-slate-900 tracking-tight">Manajemen Produk Sembako</h1>
       <p class="text-xs text-slate-500 mt-1">Daftar harga, kode SKU, dan kontrol keaktifan katalog.</p>
     </div>
+    {{#unless isSupervisor}}
     <a href="/admin/produk/tambah"
       class="inline-flex items-center gap-1.5 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-bold shadow-sm transition">
       <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -12,6 +13,7 @@
       </svg>
       + Tambah Produk Baru
     </a>
+    {{/unless}}
   </div>
 
   <!-- Filter -->
@@ -111,6 +113,12 @@
               {{/if}}
             </td>
             <td data-label="Aksi" data-full class="p-3.5 text-center">
+              {{#if @root.isSupervisor}}
+              <a href="/produk/{{this.id}}" target="_blank" rel="noopener"
+                class="px-2.5 py-1 text-[11px] font-semibold text-slate-700 border border-slate-300 hover:bg-slate-100 rounded-lg transition">
+                Lihat
+              </a>
+              {{else}}
               <div class="inline-flex items-center gap-1.5">
                 <a href="/admin/produk/{{this.id}}/edit"
                   class="px-2.5 py-1 text-[11px] font-semibold text-slate-700 border border-slate-300 hover:bg-slate-100 rounded-lg transition">
@@ -125,6 +133,7 @@
                   </button>
                 </form>
               </div>
+              {{/if}}
             </td>
           </tr>
           {{else}}

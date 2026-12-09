@@ -6,7 +6,7 @@ const SYS = 'Sistem POS & Pre-Order Kopdes Merah Putih';
 const DOC = {
   tamu: 'Orang yang membuka website tanpa login.', pel: 'Warga yang memiliki akun dan sudah login.',
   kas: 'Petugas toko: penjualan langsung dan penyerahan pesanan.', adm: 'Pengurus koperasi: produk, stok, pengguna, laporan. Tidak boleh melakukan transaksi POS.',
-  mid: 'Payment gateway: QRIS, Transfer Bank (Virtual Account), E-Wallet.', usr: 'Semua pemilik akun (Pelanggan, Kasir, Super Admin).'
+  mid: 'Payment gateway: QRIS, Transfer Bank (Virtual Account), E-Wallet.', usr: 'Semua pemilik akun (Pelanggan, Kasir, Admin).'
 };
 const MID = { id: 'a_mid', name: 'Midtrans', doc: DOC.mid };
 const G = (id, name, doc, kids) => ({ id, name, doc, kids });
@@ -27,7 +27,7 @@ const ucGabungan = {
   actors: [
     { id: 'a_usr', name: 'Pengguna Terdaftar', x: 575, y: 45, doc: DOC.usr },
     { id: 'a_tamu', name: 'Pengunjung', x: 75, row: 1.5, doc: DOC.tamu }, { id: 'a_pel', name: 'Pelanggan', x: 75, row: 6, doc: DOC.pel },
-    { id: 'a_adm', name: 'Super Admin', x: 1085, row: 4, doc: DOC.adm }, { id: 'a_kas', name: 'Kasir', x: 1085, row: 8.3, doc: DOC.kas },
+    { id: 'a_adm', name: 'Admin', x: 1085, row: 4, doc: DOC.adm }, { id: 'a_kas', name: 'Kasir', x: 1085, row: 8.3, doc: DOC.kas },
     { id: 'a_mid', name: 'Midtrans', x: 575, y: 975, stereo: 'system', doc: DOC.mid }
   ],
   links: [
@@ -100,7 +100,7 @@ const ucPelanggan = {
 };
 const ucKasir = {
   key: 'uc-02-kasir', title: 'Kasir', boundary: SYS,
-  caption: 'Super Admin juga boleh mengelola pesanan dan mencetak struk, tetapi tidak boleh melakukan transaksi POS.',
+  caption: 'Admin juga boleh mengelola pesanan dan mencetak struk, tetapi tidak boleh melakukan transaksi POS.',
   sections: [{ actor: { id: 'a_kas', name: 'Kasir', doc: DOC.kas }, groups: [
     G('k_login', 'Melakukan Login', 'Username, email, atau nomor HP.'),
     G('k_logout', 'Melakukan Logout'),
@@ -122,12 +122,12 @@ const ucKasir = {
       K('extend', 'k_cek', 'Mengecek Status Pembayaran'),
       K('extend', 'k_struk2', 'Mencetak Struk Pesanan')]) ] }],
   externals: [{ ...MID, links: ['k_non', 'k_cek'] }],
-  extra: [{ id: 'a_adm', name: 'Super Admin', links: ['k_kelola'], doc: DOC.adm, dy: 30 }]
+  extra: [{ id: 'a_adm', name: 'Admin', links: ['k_kelola'], doc: DOC.adm, dy: 30 }]
 };
 const ucAdmin = {
-  key: 'uc-03-admin', title: 'Super Admin', boundary: SYS,
-  caption: 'Use case Super Admin. Pengelolaan pesanan oleh Super Admin digambarkan pada diagram Kasir.',
-  sections: [{ actor: { id: 'a_adm', name: 'Super Admin', doc: DOC.adm }, groups: [
+  key: 'uc-03-admin', title: 'Admin', boundary: SYS,
+  caption: 'Use case Admin. Pengelolaan pesanan oleh Admin digambarkan pada diagram Kasir.',
+  sections: [{ actor: { id: 'a_adm', name: 'Admin', doc: DOC.adm }, groups: [
     G('a_login', 'Melakukan Login'),
     G('a_dash', 'Melihat Dashboard & Grafik Omzet', 'Ringkasan, grafik omzet 7 / 30 hari, produk terlaris, stok kritis.'),
     G('a_produk', 'Mengelola Produk', 'Daftar produk, pencarian, dan filter kategori.', [
@@ -395,7 +395,7 @@ function deployment() {
   const s = scene('dep', { key: 'dep-01-deployment', title: 'Deployment Diagram', caption: 'Penempatan saat dijalankan di laptop / server toko. Di server produksi, HTTPS ditangani reverse proxy (opsional).' });
   const D = (id, text, stereo, x, y, w, h) => s.add({ id, t: 'device', x, y, w, h, text, stereo });
   const A = (id, text, x, y, sub, stereo, w = 200) => s.add({ id, t: 'artifact', x, y, w, h: 36 + sub.length * 13 + 8, text, sub, stereo });
-  D('pc', 'Perangkat Pengguna', 'device', 60, 110, 260, 190); A('bw', 'Web Browser', 90, 175, ['Pelanggan, Kasir, Super Admin', 'HTML, Tailwind, Chart.js, Snap.js'], 'executionEnvironment');
+  D('pc', 'Perangkat Pengguna', 'device', 60, 110, 260, 190); A('bw', 'Web Browser', 90, 175, ['Pelanggan, Kasir, Admin', 'HTML, Tailwind, Chart.js, Snap.js'], 'executionEnvironment');
   D('sr', 'Server Toko / Laptop', 'device', 460, 80, 300, 490); A('nd', 'Node.js + Express', 510, 145, ['src/server.js, src/app.js', 'port 3000'], 'executionEnvironment');
   A('up', 'uploads/products', 510, 260, ['foto produk']); A('en', '.env', 510, 350, ['kunci & koneksi (rahasia)']); A('my', 'MySQL 8', 510, 455, ['kopdes_merah_putih', 'port 3306'], 'executionEnvironment');
   D('mt', 'Midtrans Cloud', 'device', 920, 110, 260, 190); A('sn', 'Snap & Status API', 950, 175, ['api.sandbox.midtrans.com', 'app.sandbox.midtrans.com'], 'executionEnvironment');

@@ -218,7 +218,19 @@ function categoryIcon(name) {
   return found ? found[1] : '🛒';
 }
 
+// Label peran untuk tampilan: admin -> Admin, supervisor -> Pengawas, dst.
+const { roleLabel } = require('../utils/roles');
+const { normalizePhone } = require('../utils/phone');
+
+// Nomor untuk tautan https://wa.me/<nomor>: "0812..." -> "62812..."
+function waNumber(phone) {
+  const p = normalizePhone(phone).replace(/\D/g, '');
+  return p.startsWith('0') ? '62' + p.slice(1) : p;
+}
+
 module.exports = {
+  roleLabel,
+  waNumber,
   categoryIcon,
   lineStatusOf,
   lineStatusLabel,

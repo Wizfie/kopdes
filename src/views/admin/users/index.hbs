@@ -5,8 +5,9 @@
   <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
     <div>
       <h1 class="text-2xl font-black text-slate-900 tracking-tight">Kelola Pengguna & Reset Password</h1>
-      <p class="text-xs text-slate-500 mt-1">Kelola akun Super Admin, Kasir, dan Pelanggan. Tambah akun baru, edit nama/kontak, atau reset password langsung.</p>
+      <p class="text-xs text-slate-500 mt-1">Kelola akun Admin, Pengawas, Kasir, dan Pelanggan. Tambah akun baru, edit nama/kontak, atau reset password langsung.</p>
     </div>
+    {{#unless isSupervisor}}
     <button type="button" onclick="openCreateModal()"
       class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-bold shadow-sm transition">
       <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -14,6 +15,7 @@
       </svg>
       Tambah Pengguna
     </button>
+    {{/unless}}
   </div>
 
   {{> alerts}}
@@ -31,7 +33,8 @@
       <div class="flex gap-2">
         <select name="role" class="px-3 py-2 border border-slate-300 rounded-xl text-xs bg-white focus:outline-none focus:ring-2 focus:ring-red-500">
           <option value="">Semua Role</option>
-          <option value="admin" {{#if (eq roleFilter 'admin')}}selected{{/if}}>Super Admin</option>
+          <option value="admin" {{#if (eq roleFilter 'admin')}}selected{{/if}}>Admin</option>
+          <option value="supervisor" {{#if (eq roleFilter 'supervisor')}}selected{{/if}}>Pengawas</option>
           <option value="cashier" {{#if (eq roleFilter 'cashier')}}selected{{/if}}>Kasir</option>
           <option value="customer" {{#if (eq roleFilter 'customer')}}selected{{/if}}>Pelanggan</option>
         </select>
@@ -84,7 +87,11 @@
               <td data-label="Role Akun" class="px-5 py-3.5">
                 {{#if (eq this.role 'admin')}}
                 <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-red-100 text-red-700 uppercase">
-                  Super Admin
+                  Admin
+                </span>
+                {{else if (eq this.role 'supervisor')}}
+                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-sky-100 text-sky-700 uppercase">
+                  Pengawas
                 </span>
                 {{else if (eq this.role 'cashier')}}
                 <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-blue-100 text-blue-700 uppercase">
@@ -111,6 +118,20 @@
                 {{formatDate this.created_at}}
               </td>
               <td data-label="Aksi" data-full class="px-5 py-3.5">
+                {{#if @root.isSupervisor}}
+                <div class="flex items-center justify-end gap-2">
+                  <a href="https://wa.me/{{waNumber this.phone}}" target="_blank" rel="noopener"
+                    class="inline-flex items-center px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg text-xs shadow-2xs transition">
+                    WhatsApp
+                  </a>
+                  {{#if (eq this.role 'customer')}}
+                  <a href="/admin/pesanan?search={{this.phone}}"
+                    class="inline-flex items-center px-3 py-1.5 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold rounded-lg text-xs shadow-2xs transition">
+                    Transaksi
+                  </a>
+                  {{/if}}
+                </div>
+                {{else}}
                 <div class="flex items-center justify-end gap-2">
                   <button type="button" onclick="openEditModal('{{this.id}}', this.dataset)"
                     data-name="{{this.name}}" data-phone="{{this.phone}}" data-email="{{this.email}}" data-username="{{this.username}}"
@@ -139,6 +160,7 @@
                   </form>
                   {{/unless}}
                 </div>
+                {{/if}}
               </td>
             </tr>
             {{/each}}
@@ -207,7 +229,8 @@
           class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-red-500">
           <option value="cashier">Kasir</option>
           <option value="customer">Pelanggan</option>
-          <option value="admin">Super Admin</option>
+          <option value="admin">Admin</option>
+          <option value="supervisor">Pengawas (hanya lihat &amp; ekspor laporan)</option>
         </select>
       </div>
 

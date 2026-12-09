@@ -86,7 +86,20 @@
 
         {{#if (eq currentUser.role 'admin')}}
         <div class="p-3.5 rounded-xl bg-slate-100 border border-slate-200 text-xs text-slate-600 font-semibold text-center">
-          Mode lihat saja. Akun Super Admin tidak dapat membuat pesanan.
+          Mode lihat saja. Akun admin tidak dapat membuat pesanan.
+        </div>
+        {{else}}
+        {{#if (eq currentUser.role 'supervisor')}}
+        {{!-- Pengawas: info stok + tautan ke panel pantauan --}}
+        <div class="space-y-2">
+          <p class="text-xs text-slate-600">
+            Stok saat ini:
+            <strong class="text-slate-900">{{#if (gt product.stock 0)}}{{formatStock product.stock product.unit product.bulk_unit product.bulk_content}}{{else}}Habis (pre-order){{/if}}</strong>
+          </p>
+          <div class="flex flex-wrap gap-2">
+            <a href="/admin/stok" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">Pantau stok &amp; mutasi</a>
+            <a href="/admin/laporan" class="px-3 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-bold transition">Laporan penjualan</a>
+          </div>
         </div>
         {{else}}
         {{#if (eq currentUser.role 'cashier')}}
@@ -148,6 +161,7 @@
             </button>
           </div>
         </form>
+        {{/if}}
         {{/if}}
         {{/if}}
 

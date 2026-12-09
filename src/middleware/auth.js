@@ -1,4 +1,5 @@
 const pool = require('../config/database');
+const { homePathFor, PANEL_ROLES } = require('../utils/roles');
 
 async function attachAuthData(req, res, next) {
   // Data login di sesi bisa usang: akun dinonaktifkan, dihapus, atau role/nama
@@ -16,7 +17,7 @@ async function attachAuthData(req, res, next) {
         if (cart) req.session.cart = cart;
         req.session.flash = {
           type: 'error',
-          message: 'Akun Anda dinonaktifkan atau tidak ditemukan. Silakan hubungi Super Admin.'
+          message: 'Akun Anda dinonaktifkan atau tidak ditemukan. Silakan hubungi admin.'
         };
         return req.session.save(() => res.redirect('/login'));
       }
@@ -35,6 +36,10 @@ async function attachAuthData(req, res, next) {
   }
 
   res.locals.currentUser = req.session.user || null;
+  // Panel /admin dibuka Admin & Pengawas; Pengawas hanya-lihat
+  const role = req.session.user ? req.session.user.role : null;
+  res.locals.isPanelUser = PANEL_ROLES.includes(role);
+  res.locals.isSupervisor = role === 'supervisor';
   
   // Hitung jumlah item di keranjang
   let cartCount = 0;
@@ -101,13 +106,7 @@ function requireRole(...roles) {
         message: 'Akses ditolak. Anda tidak memiliki izin untuk halaman ini.'
       };
 
-      if (req.session.user.role === 'admin') {
-        return res.redirect('/admin');
-      } else if (req.session.user.role === 'cashier') {
-        return res.redirect('/kasir');
-      } else {
-        return res.redirect('/katalog');
-      }
+      return res.redirect(homePathFor(req.session.user.role));
     }
 
     next();
@@ -116,13 +115,7 @@ function requireRole(...roles) {
 
 function redirectIfAuthenticated(req, res, next) {
   if (req.session.user) {
-    if (req.session.user.role === 'admin') {
-      return res.redirect('/admin');
-    } else if (req.session.user.role === 'cashier') {
-      return res.redirect('/kasir');
-    } else {
-      return res.redirect('/katalog');
-    }
+    return res.redirect(homePathFor(req.session.user.role));
   }
   next();
 }

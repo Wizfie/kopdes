@@ -15,6 +15,41 @@
         <p class="text-[11px] text-slate-400 mt-0.5">Semua perubahan stok akan tercatat otomatis di mutasi.</p>
       </div>
 
+      {{#if isSupervisor}}
+      {{!-- Pengawas: ringkasan stok menggantikan form penyesuaian --}}
+      <div class="grid grid-cols-3 gap-2 text-center">
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="text-xl font-black text-slate-900">{{stockSummary.total}}</div>
+          <div class="text-[10px] font-bold text-slate-500 uppercase">Produk aktif</div>
+        </div>
+        <div class="p-3 rounded-xl bg-amber-50 border border-amber-200">
+          <div class="text-xl font-black text-amber-700">{{stockSummary.menipis}}</div>
+          <div class="text-[10px] font-bold text-amber-700 uppercase">Menipis (1–5)</div>
+        </div>
+        <div class="p-3 rounded-xl bg-red-50 border border-red-200">
+          <div class="text-xl font-black text-red-700">{{stockSummary.habis}}</div>
+          <div class="text-[10px] font-bold text-red-700 uppercase">Habis</div>
+        </div>
+      </div>
+
+      <div>
+        <h4 class="text-xs font-bold text-slate-700 mb-2">Perlu restock segera</h4>
+        {{#if stockSummary.perluRestock.length}}
+        <ul class="divide-y divide-slate-100 border border-slate-200 rounded-xl">
+          {{#each stockSummary.perluRestock}}
+          <li class="flex items-center justify-between gap-3 px-3 py-2 text-xs">
+            <span class="font-semibold text-slate-800 truncate">{{this.name}}</span>
+            <span class="flex-shrink-0 font-bold {{#if (lte this.stock 0)}}text-red-600{{else}}text-amber-700{{/if}}">
+              {{#if (lte this.stock 0)}}Habis{{else}}{{formatStock this.stock this.unit this.bulk_unit this.bulk_content}}{{/if}}
+            </span>
+          </li>
+          {{/each}}
+        </ul>
+        {{else}}
+        <p class="text-xs text-emerald-700 font-semibold">Semua stok aman (di atas 5).</p>
+        {{/if}}
+      </div>
+      {{else}}
       <form action="/admin/stok/sesuaikan" method="POST" class="space-y-4">
         {{> csrf}}
         <div>
@@ -63,6 +98,7 @@
           Perbarui Stok Sekarang
         </button>
       </form>
+      {{/if}}
     </div>
 
     <!-- Right: Current Stock Overview Table -->

@@ -2,6 +2,7 @@ const bcrypt = require('bcryptjs');
 const pool = require('../config/database');
 const throttle = require('../services/loginThrottle');
 const { findUserByIdentifier, classifyIdentifier } = require('../utils/identity');
+const { homePathFor } = require('../utils/roles');
 const { validateAccountFields, findIdentityConflict, duplicateKeyMessage } = require('../services/accounts');
 
 // Hash pembanding untuk nomor yang tidak terdaftar (lihat login)
@@ -89,7 +90,7 @@ const authController = {
       if (!user.is_active) {
         req.session.flash = {
           type: 'error',
-          message: 'Akun Anda sedang dinonaktifkan. Hubungi Super Admin.'
+          message: 'Akun Anda sedang dinonaktifkan. Hubungi admin.'
         };
         return req.session.save(() => res.redirect('/login'));
       }
@@ -103,9 +104,7 @@ const authController = {
       );
 
       if (redirect) return res.redirect(redirect);
-      if (user.role === 'admin') return res.redirect('/admin');
-      if (user.role === 'cashier') return res.redirect('/kasir');
-      return res.redirect('/katalog');
+      return res.redirect(homePathFor(user.role));
     } catch (err) {
       console.error('Error saat login:', err);
       req.session.flash = {
